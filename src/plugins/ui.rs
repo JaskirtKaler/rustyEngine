@@ -9,6 +9,8 @@ use crate::{
     sim_state::{HZ, SimConfig, SimControl, SurfaceType},
     world::{Environment, WorldConfig},
 };
+#[cfg(feature = "agent-viewer")]
+pub mod agent_panel;
 mod forest_map;
 use bevy::{ecs::system::SystemParam, prelude::*};
 use bevy_egui::{EguiContexts, EguiPlugin, EguiPrimaryContextPass, egui};
@@ -49,7 +51,7 @@ struct Telemetry<'w, 's> {
     physics: Res<'w, PhysicsChunks>,
     visuals: Res<'w, VisualChunks>,
     ground: Query<'w, 's, &'static GroundChunk>,
-    camera: Single<'w, 's, &'static Transform, With<Camera3d>>,
+    camera: Single<'w, 's, &'static Transform, With<bevy_egui::PrimaryEguiContext>>,
 }
 
 /// Keep all tuning controls reachable on smaller displays via vertical scroll.
@@ -60,9 +62,14 @@ fn inspector(
     mut wireframes: ResMut<DebugRenderContext>,
     mut view: ResMut<ViewSettings>,
     telemetry: Telemetry,
+    #[cfg(feature = "agent-viewer")] mut panel: Option<ResMut<agent_panel::AgentPanel>>,
 ) -> Result {
     let ctx = contexts.ctx_mut()?;
     let forest = telemetry.world.environment == Environment::Forest;
+    #[cfg(feature = "agent-viewer")]
+    let controlled = panel.as_ref().is_some_and(|panel| panel.approved);
+    #[cfg(not(feature = "agent-viewer"))]
+    let controlled = false;
     egui::Window::new("Rover inspector")
         .anchor(egui::Align2::LEFT_TOP, [16., 16.])
         .title_bar(false)
@@ -81,31 +88,51 @@ fn inspector(
             ui.visuals_mut().widgets.inactive.weak_bg_fill = BORDER;
             ui.horizontal(|ui| {
                 ui.label(RichText::new("Rover lab").size(23.).strong());
-                let (status, color) = if control.paused { ("PAUSED", GOLD) } else { ("RUNNING", AQUA) };
+                let (status, color) = if controlled { ("AGENT", AQUA) } else if control.paused { ("PAUSED", GOLD) } else { ("RUNNING", AQUA) };
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.label(RichText::new(status).monospace().color(color).strong());
                 });
             });
             ui.label(RichText::new(format!("T + {:07.2} s     {} Hz     #{:06}",
                 control.tick as f64 / HZ as f64, HZ, control.tick)).monospace().color(DIM));
-            playback(ui, &mut control);
+            #[cfg(feature = "agent-viewer")]
+            if let Some(panel) = panel.as_deref_mut() {
+                panel.show(ui);
+            }
+            if !controlled { playback(ui, &mut control); }
+            ui.checkbox(&mut view.first_person, "Rover camera  [V]");
             if forest {
                 section(ui, "EARTH   /   TEMPERATE FOREST");
                 forest_controls(ui, &mut view, &telemetry);
             }
             section(ui, "ROVER TELEMETRY");
             show_telemetry(ui, &telemetry);
-            section(ui, "ENVIRONMENT");
-            environment(ui, &mut config, forest);
+            if !controlled {
+                section(ui, "ENVIRONMENT");
+                environment(ui, &mut config, forest);
+            }
             ui.separator();
             ui.horizontal(|ui| {
                 ui.checkbox(&mut control.debug, "Sensor gizmos");
                 ui.checkbox(&mut wireframes.enabled, "Colliders");
             });
-            ui.label(RichText::new("WASD  Drive     Shift  Half steer     F  Recenter\nLeft drag  Pan     Right drag  Orbit     Scroll  Zoom")
+            let help = if view.first_person && controlled {
+                "V  Return to orbit     Esc  Take back control"
+            } else if view.first_person {
+                "WASD  Drive     Shift  Half steer     V  Return to orbit"
+            } else if controlled {
+                "F  Recenter    Esc  Take back control\nLeft drag  Pan     Right drag  Orbit     Scroll  Zoom"
+            } else {
+                "WASD  Drive     Shift  Half steer     F  Recenter\nLeft drag  Pan     Right drag  Orbit     Scroll  Zoom"
+            };
+            ui.label(RichText::new(help)
                 .color(DIM).size(12.));
         });
-    if forest && view.map && ctx.content_rect().width() > 680. && ctx.content_rect().height() > 390.
+    if forest
+        && view.map
+        && !view.first_person
+        && ctx.content_rect().width() > 680.
+        && ctx.content_rect().height() > 390.
     {
         forest_map::show(ctx, &telemetry, view.full);
     }
@@ -118,7 +145,10 @@ fn forest_controls(ui: &mut Ui, view: &mut ViewSettings, data: &Telemetry) {
         data.world.seed, data.world.version
     ));
     ui.horizontal(|ui| {
-        ui.checkbox(&mut view.map, "Overhead map");
+        ui.add_enabled(
+            !view.first_person,
+            egui::Checkbox::new(&mut view.map, "Overhead map"),
+        );
         ui.checkbox(&mut view.diagnostics, "Diagnostics");
     });
     ui.collapsing("View distances", |ui| {

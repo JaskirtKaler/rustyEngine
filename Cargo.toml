@@ -24,8 +24,12 @@ viewer = [
     "bevy_rapier3d/debug-render-3d", "dep:bevy_egui",
 ]
 dev = ["viewer", "bevy/dynamic_linking"]
-mcp = ["dep:rmcp", "dep:tokio", "dep:serde", "dep:serde_json", "dep:schemars", "rand/thread_rng"]
-mcp-client = ["mcp", "rmcp/client", "rmcp/transport-child-process"]
+mcp = [
+    "dep:rmcp", "dep:tokio", "dep:serde", "dep:serde_json", "dep:schemars",
+    "rand/thread_rng", "dep:libc", "dep:windows-sys",
+]
+mcp-client = ["mcp", "rmcp/client", "rmcp/transport-child-process", "dep:base64"]
+agent-viewer = ["viewer", "mcp", "dep:image", "dep:base64", "dep:objc2-metal"]
 
 [dependencies]
 rand = { version = "0.10", default-features = false }
@@ -34,10 +38,21 @@ bevy = { version = "=0.20.1", default-features = false, features = ["std", "asyn
 bevy_rapier3d = { version = "=0.37.0", default-features = false, features = ["dim3", "parallel"] }
 bevy_egui = { version = "=0.43.2", optional = true, default-features = false, features = ["render", "default_fonts"] }
 rmcp = { version = "3.14", optional = true, default-features = false, features = ["server", "transport-io", "base64"] }
-tokio = { version = "1", optional = true, features = ["rt", "macros", "sync", "time"] }
+tokio = { version = "1", optional = true, features = ["rt", "macros", "sync", "time", "net", "io-util"] }
+base64 = { version = "0.23", optional = true }
+image = { version = "0.25", optional = true, default-features = false, features = ["png"] }
 serde = { version = "1", optional = true, features = ["derive"] }
 serde_json = { version = "1", optional = true }
 schemars = { version = "1", optional = true }
+
+[target.'cfg(unix)'.dependencies]
+libc = { version = "0.2", optional = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-metal = { version = "0.3", optional = true, default-features = false, features = ["MTLDevice"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", optional = true, features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization"] }
 
 [profile.dev]
 opt-level = 1

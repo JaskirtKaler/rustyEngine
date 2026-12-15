@@ -19,6 +19,10 @@ use sim_state::{DT, HZ, SimConfig, SimControl, SimSet};
 
 pub struct CoreSimPlugin;
 
+/// Input from an approved viewer connection must precede both reset and the clock.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct SimulationControl;
+
 impl Plugin for CoreSimPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<SimConfig>()
@@ -45,7 +49,7 @@ impl Plugin for CoreSimPlugin {
             .add_systems(
                 First,
                 (
-                    plugins::streaming::check_source,
+                    plugins::streaming::check_source.after(SimulationControl),
                     (
                         reset_physics_backend,
                         reset_episode,

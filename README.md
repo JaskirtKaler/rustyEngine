@@ -27,6 +27,7 @@ Try the 120-step run first. The rover starts at (0, 0.52, 6) m. It should travel
 | Release WASD | Brake all four wheels |
 | Right drag / left drag | Orbit / pan |
 | Scroll / F | Zoom / recenter |
+| V / Rover camera | Switch between the chassis-mounted view and the previous orbit. The map hides in the mounted view |
 | Pause, Step, Reset episode | Freeze, advance one tick, or return to spawn and recenter the camera |
 | Sensor gizmos / Colliders | Show rays, contact normals and forces / show Rapier shapes |
 
@@ -54,16 +55,24 @@ The north-up overhead map spans 68 m around the rover. Lavender lines show the l
 
 ## Drive with an MCP agent
 
-Build the local server and run the [Rust example agent](./examples/forest_agent.rs) from the project root.
+To watch an agent drive the rover on screen, run these commands from the project root in a desktop terminal.
 
 ```sh
 cargo build --locked --release --no-default-features --features mcp --bin rusty-engine-mcp
-cargo run --locked --no-default-features --features mcp-client --example forest_agent
+cargo run --locked --features agent-viewer -- --world forest --seed 12345 --agent-endpoint forest-demo
 ```
 
-The example launches one server over standard I/O, deliberately turns off course, then uses the goal bearing and gyroscope to steer toward the north waypoint. Append `-- --straight` to the second command for the reference drive. The server has its own headless forest. It advances only when the client steps, so a pause between decisions costs no simulated time.
+Keep the viewer open. [Connect Codex or another MCP client](./docs/mcp/README.md#connect-gpt-through-codex) to the release binary with `--mode attach --endpoint forest-demo`. Click **Allow control** in the viewer. The agent can drive, read sensors and capture the scene. Each action runs for up to 12 viewer updates. The clock pauses between decisions. **Take back control** or **Esc** stops the drive.
 
-See [local client setup and recorded runs](./docs/mcp/README.md) for the four tools, Codex configuration, retry rules and transcripts.
+For [camera and LiDAR navigation](./docs/mcp/README.md#navigate-with-the-rover-camera-and-lidar), append `--sensors-only` to the server arguments. The agent can request `first_person` frames without seeing the inspector, map, world pose or waypoint cue. You can still watch from outside. To check the camera with one short step, use `--first-person` in place of `--capture` in the example below.
+
+To test the same connection with the [Rust example controller](./examples/forest_agent.rs), use a second terminal with no other controller connected.
+
+```sh
+cargo run --locked --no-default-features --features mcp-client --example forest_agent -- --endpoint forest-demo --capture
+```
+
+Omit `--endpoint forest-demo --capture` for a private headless run. The example deliberately turns off course, then uses the goal bearing and gyroscope to steer toward the north waypoint. Add `--straight` for the reference drive. See the [tool contracts and recorded runs](./docs/mcp/README.md#environment-api-v1).
 
 ## System overview
 
@@ -88,7 +97,7 @@ flowchart LR
 - [Runtime](./src/README.md) covers the CLI, library entry points, clock, reset and configuration. Start at [CoreSimPlugin](./src/lib.rs) when changing system order.
 - [Plugins](./src/plugins/README.md) describes the physical model, terrain queries, sensor conventions, optional GLB props and viewer integration.
 - [Forest design and measurements](./FOREST_DESIGN.md) covers generation, residency, precision and verification. The [design review](./critic_report.md) records decisions and remaining risks.
-- [The MCP design guide](./MCP_AGENT_GUIDE.md) describes the implemented episode core and local server (A and B), plus future viewer attachment, capture and training work.
+- [The MCP design guide](./MCP_AGENT_GUIDE.md) describes the episode core, local server and attached viewer (A–C), plus future training work.
 - [Episode tests](./tests/episodes.rs) show how to control a headless Bevy app from Rust.
 
 ### Global invariants
@@ -109,6 +118,7 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 cargo test --locked --no-default-features
 cargo test --locked --no-default-features --features mcp
+cargo test --locked --features agent-viewer,mcp-client --all-targets
 ```
 
 The display-free viewer tests check material pipeline changes near the ford, feed keyboard input and click the inspector's reset button. [Forest tests](./tests/forest.rs) include physical travel, eviction and replay. Check lighting, crossfades and materials on a graphics-capable desktop.

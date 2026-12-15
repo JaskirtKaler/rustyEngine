@@ -11,6 +11,11 @@ use bevy::prelude::*;
 use bevy_rapier3d::prelude::*;
 
 pub const LIDAR_MOUNT: Vec3 = Vec3::new(0.0, 0.48, 0.0);
+/// Optical center in the chassis frame. Local -Z is forward, +Y is up.
+#[cfg(feature = "viewer")]
+pub const CAMERA_MOUNT: Vec3 = Vec3::new(0., 0.44, -0.65);
+#[cfg(feature = "viewer")]
+pub const CAMERA_PITCH: f32 = -9_f32.to_radians();
 pub(super) const HULL_SIZE: Vec3 = Vec3::new(1.04, 0.32, 1.56);
 pub(super) const HULL_MASS: f32 = 88.0;
 pub(super) const WHEEL_MASS: f32 = 6.0;
@@ -279,7 +284,17 @@ mod view {
         mut input: ResMut<DriveInput>,
         mut removed_rovers: RemovedComponents<Rover>,
         mut held_at_reset: Local<Vec<KeyCode>>,
+        #[cfg(feature = "agent-viewer")] panel: Option<
+            Res<crate::plugins::ui::agent_panel::AgentPanel>,
+        >,
     ) {
+        #[cfg(feature = "agent-viewer")]
+        if let Some(panel) = panel
+            && (panel.approved || panel.just_released)
+        {
+            *held_at_reset = keys.get_pressed().copied().collect();
+            return;
+        }
         // Do not reapply the previous episode's commands. Each key becomes
         // available independently when released, including during a pause.
         if removed_rovers.read().next().is_some() {
@@ -372,6 +387,29 @@ mod view {
             part(&drum, &alloy, Vec3::new(0.072, 0.14, 0.072), Vec3::Y * 0.35);
             part(&drum, &frame, Vec3::new(0.158, 0.16, 0.158), LIDAR_MOUNT);
             part(&drum, &lens, Vec3::new(0.16, 0.055, 0.16), LIDAR_MOUNT);
+            // Place the optics on the forward deck, ahead of the scanner.
+            // Only visual proxies have children so the physics order stays stable.
+            let tilt = Quat::from_rotation_x(CAMERA_PITCH);
+            part(
+                &block,
+                &frame,
+                Vec3::new(0.09, 0.22, 0.10),
+                Vec3::new(0., 0.32, -0.55),
+            );
+            for (material, size, offset) in [
+                (&frame, Vec3::new(0.24, 0.145, 0.14), 0.102),
+                (&alloy, Vec3::new(0.13, 0.105, 0.024), 0.027),
+                (&lens, Vec3::new(0.092, 0.076, 0.014), 0.008),
+            ] {
+                commands.spawn((
+                    ChildOf(entity),
+                    Mesh3d(block.clone()),
+                    MeshMaterial3d(material.clone()),
+                    Transform::from_translation(CAMERA_MOUNT + tilt * Vec3::Z * offset)
+                        .with_rotation(tilt)
+                        .with_scale(size),
+                ));
+            }
         }
         for (body, wheel) in &wheels {
             let entity = commands

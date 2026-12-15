@@ -24,6 +24,7 @@ pub struct ViewSettings {
     pub distance: f32,
     pub diagnostics: bool,
     pub map: bool,
+    pub first_person: bool,
 }
 
 impl Default for ViewSettings {
@@ -34,6 +35,7 @@ impl Default for ViewSettings {
             distance: 200.,
             diagnostics: false,
             map: true,
+            first_person: false,
         }
     }
 }
@@ -155,6 +157,14 @@ pub struct VisualChunks {
 }
 
 impl VisualChunks {
+    /// Meshes still fading out can make a stationary capture depend on frame rate.
+    pub fn settled(&self) -> bool {
+        !self.active.is_empty()
+            && self.pending == 0
+            && self.uploaded == 0
+            && self.active.values().all(|tile| tile.outgoing.is_empty())
+    }
+
     pub fn mesh_count(&self) -> usize {
         self.active.values().map(|tile| tile.parts().count()).sum()
     }
@@ -238,21 +248,31 @@ fn stream(
     physics: Res<PhysicsChunks>,
     mut cache: ResMut<VisualChunks>,
     mut assets: RenderAssets,
-    camera: Single<(&Transform, &mut DistanceFog), With<Camera3d>>,
+    mut cameras: Query<(&Transform, &mut DistanceFog), With<Camera3d>>,
 ) {
     let start = Instant::now();
-    let (camera, mut fog) = camera.into_inner();
-    let point = camera.translation.xz();
     let far = settings.distance.clamp(50., 250.);
-    fog.color = SKY;
-    fog.falloff = FogFalloff::Linear {
-        start: far * 0.42,
-        end: far,
-    };
+    let views: Vec<_> = cameras
+        .iter_mut()
+        .map(|(camera, mut fog)| {
+            fog.color = SKY;
+            fog.falloff = FogFalloff::Linear {
+                start: far * 0.42,
+                end: far,
+            };
+            (camera.translation.xz(), camera.forward().xz())
+        })
+        .collect();
+    if views.is_empty() {
+        return;
+    }
     let invalidate = cache.epoch != physics.epoch;
     cache.epoch = physics.epoch;
     cache.active.retain(|coord, tile| {
-        let keep = !invalidate && coord.distance_squared(point) <= (far + HYSTERESIS).powi(2);
+        let keep = !invalidate
+            && views
+                .iter()
+                .any(|&(p, _)| coord.distance_squared(p) <= (far + HYSTERESIS).powi(2));
         if !keep {
             tile.retire(&mut commands, &mut assets.meshes);
         }
@@ -261,17 +281,30 @@ fn stream(
 
     let radius = Vec2::splat(far);
     let mut needed = Vec::new();
-    for coord in config.tiles(point - radius, point + radius) {
-        let distance = coord.distance_squared(point).sqrt();
-        if distance > far {
-            continue;
-        }
-        let old = cache.active.get(&coord).map(|tile| tile.detail);
-        let detail = settings.detail(distance, old);
-        if old != Some(detail) {
-            let behind = (coord.center() - point).dot(camera.forward().xz()) < 0.;
-            let score = distance + if behind { 16. } else { 0. };
-            needed.push((score, coord, detail));
+    // An operator can pan far from the rover. Visit each camera's disk,
+    // sharing the finest detail in overlaps and one global upload budget.
+    for (i, &(point, _)) in views.iter().enumerate() {
+        for coord in config.tiles(point - radius, point + radius) {
+            if coord.distance_squared(point) > far * far
+                || views[..i]
+                    .iter()
+                    .any(|&(p, _)| coord.distance_squared(p) <= far * far)
+            {
+                continue;
+            }
+            let old = cache.active.get(&coord).map(|tile| tile.detail);
+            let mut distance = f32::INFINITY;
+            let mut score = f32::INFINITY;
+            for &(p, direction) in &views {
+                let d = coord.distance_squared(p).sqrt();
+                distance = distance.min(d);
+                let behind = (coord.center() - p).dot(direction) < 0.;
+                score = score.min(d + if behind { 16. } else { 0. });
+            }
+            let detail = settings.detail(distance, old);
+            if old != Some(detail) {
+                needed.push((score, coord, detail));
+            }
         }
     }
     needed.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
@@ -367,11 +400,13 @@ mod tests {
                     );
                 }
                 let cache = world.resource::<VisualChunks>();
+                let settled = cache.settled();
                 for (&coord, tile) in &cache.active {
                     for &(e, id) in tile.parts() {
                         assert!(world.resource::<Assets<Mesh>>().contains(id));
                         let range = world.get::<VisibilityRange>(e);
                         if let Some(r) = range {
+                            assert!(!settled, "tile {coord:?} still fading at {target}");
                             ranges.insert(r.clone());
                             let pos = world.get::<Transform>(e).unwrap().translation;
                             assert!(r.is_visible_at_all(pos.distance(target)));
@@ -383,7 +418,7 @@ mod tests {
                 }
             }
             let cache = app.world().resource::<VisualChunks>();
-            assert_eq!(cache.pending, 0);
+            assert!(cache.settled());
             let tile = &cache.active[&ChunkCoord::at(target.xz())];
             assert_eq!(tile.detail, 0);
             assert_eq!(tile.opaque.len(), 2);

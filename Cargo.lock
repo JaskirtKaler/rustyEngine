@@ -4725,9 +4725,13 @@ checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 name = "rusty-engine"
 version = "0.1.0"
 dependencies = [
+ "base64",
  "bevy",
  "bevy_egui",
  "bevy_rapier3d",
+ "image",
+ "libc",
+ "objc2-metal 0.3.2",
  "rand",
  "rand_distr",
  "rmcp",
@@ -4735,6 +4739,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tokio",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

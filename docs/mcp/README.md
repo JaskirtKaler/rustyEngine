@@ -1,8 +1,88 @@
 # Drive the forest over MCP
 
-Each client launches one local `rusty-engine-mcp` process over standard I/O. The process starts idle, owns one headless forest at a time and exits when the client closes stdin. No GPU, port, API key or desktop session is needed for the simulation. The desktop viewer remains independent. Viewer attachment and screenshots are later milestones in the [design guide](../../MCP_AGENT_GUIDE.md).
+An MCP client starts one `rusty-engine-mcp` process over standard I/O. Pick the mode for your drive.
 
-## Run the example
+| Mode | Where the rover lives | Good for |
+| --- | --- | --- |
+| `--mode attach --endpoint forest-demo` | The forest you see in the desktop window | Watching a GPT agent drive, taking rendered screenshots and taking back control |
+| `--mode local` (default) | A private headless simulation inside the server | Replaying actions and evaluating sensor policies without a GPU |
+
+## Watch a live drive
+
+Run from the repository root. Build the server once and rebuild after changes. Launch the viewer from a desktop session with GPU access, such as Terminal on the Mac.
+
+```sh
+cargo build --locked --release --no-default-features --features mcp --bin rusty-engine-mcp
+cargo run --locked --features agent-viewer -- --world forest --seed 12345 --agent-endpoint forest-demo
+```
+
+Leave the viewer open. Choose **one controller** below. The endpoint belongs to the local OS user. The viewer permits one connection at a time. Turning on the endpoint alone does not give the agent permission to drive. If you upgraded from the original live viewer, rebuild both binaries and restart the viewer and client together. The camera uses a new version of the private link.
+
+### Connect GPT through Codex
+
+1. In a second terminal at the repository root, get the absolute path with `printf '%s\n' "$PWD/target/release/rusty-engine-mcp"` on macOS or Linux. The Windows executable ends in `.exe`.
+2. In the [Codex MCP settings](https://learn.chatgpt.com/docs/extend/mcp?surface=cli), add a stdio server called `rusty_live`. Use the executable path as one value, even if it contains spaces. Set the four arguments in the order below. Alternatively, put this in the project's trusted `.codex/config.toml` after replacing the path. Keep machine-specific paths out of version control.
+
+```toml
+[mcp_servers.rusty_live]
+command = "/absolute/path/to/rustyEngine/target/release/rusty-engine-mcp"
+args = ["--mode", "attach", "--endpoint", "forest-demo"]
+```
+
+3. Restart the connection with the viewer open. Check that `rusty_live` offers five tools, including `rover_capture`. If you also have a headless `rusty_engine` entry, use only the tools under `rusty_live` for this run.
+4. When the viewer displays a request from the connection you just started, click **Allow control**. The first reset will replace the current manual drive. The inspector shows the latest throttle, turn and distance to the goal. To stop, click **Take back control** or press **Esc**. Disconnecting also leaves the viewer paused. Each new connection needs approval.
+
+Try this prompt in the connected chat.
+
+> Drive the rover I can see in Rusty Engine. Use the rusty_live MCP tools only. Call rover_status and verify attach mode. Wait for my approval in the viewer. If an episode is already active, report it and stop. Otherwise reset reach_north_v1 with the viewer_seed from status. Drive toward the waypoint until the episode ends. At each decision use the goal's right and forward components and the LiDAR mask to choose throttle and steering. Use the latest next_op and tick. Stop if I reclaim control. Capture a ford_side frame when the goal is about 16 m ahead and an overview when you arrive. Show me the images, final tick and outcome.
+
+The live window draws continuously. Each decision advances up to 12 physics ticks, one per viewer update. The rover holds still while the model thinks or the client awaits approval. At 60 viewer updates per second, 0.1 simulated seconds takes at least 0.2 wall-clock seconds. For smoother continuous movement, the example below makes the next decision locally.
+
+### Navigate with the rover camera and LiDAR
+
+Use the same viewer and replace the `args` line in the Codex configuration above. Reconnect and click **Allow control**. Use the same endpoint name in both processes.
+
+```toml
+args = ["--mode", "attach", "--endpoint", "forest-demo", "--sensors-only"]
+```
+
+The relay now offers only `first_person` in `rover_capture` and rejects the three outside views. Reset, step and observe return just `lidar_m`, `lidar_valid` and `lidar_age_ticks` in the observation. The goal vector, IMU, settings and reward are omitted. Operation numbers, timing, episode and ending information remain available. Status includes the seed for reset. This option filters this MCP connection. It leaves the operator's window and other applications under the user's control.
+
+> Use only rusty_live. Wait for approval and check that rover_capture lists only first_person. If idle, reset with the viewer seed. Inspect the first_person image at the returned tick. Pick a gap off the dirt path and drive through the trees using the camera and valid LiDAR ranges. Take small steps near obstacles and recheck the image after turning. Stop in a clearing or if I take back control.
+
+1. Call `rover_capture` with `view` set to `"first_person"`, the returned `episode_id` and the latest `tick` as `expected_tick`. Before reset, an approved client can use a null episode ID and the displayed `viewer_tick`. A capture returns one 960 × 540 RGB PNG at that tick. It consumes no physics ticks or operations.
+2. The lens sits 0.65 m forward and 0.44 m above the chassis origin. It follows chassis pitch and roll with a 9° downward tilt and 64° vertical field of view. It omits the inspector, map, debug lines and absolute pose. The two camera pose fields are null. You can press **V** to preview the mount in the viewer or keep watching from outside. The desktop inspector stays available.
+3. At reset the scan is unsampled (`lidar_age_ticks = -1`). If the camera shows room, make a short, slow first step. Read the 16 beams left to right across 180°. Ignore invalid beams. A valid 30 m reading is the range limit. The scan can predate the image by up to 11 ticks with default settings. Check the image for obstacles between beams and for slopes where the scanner can hit the ground.
+
+To test this mode without a model, disconnect other controllers and run the example below. Approve the connection. It resets the viewer, checks the first scan after one low-throttle step and saves `0000-first_person.png` and `0012-first_person.png` under `target/agent-captures/<episode_id>/`.
+
+```sh
+cargo run --locked --no-default-features --features mcp-client --example forest_agent -- --endpoint forest-demo --first-person
+```
+
+### Watch the Rust example controller
+
+With the same viewer open and other controllers disconnected, run this in a second terminal.
+
+```sh
+cargo run --locked --no-default-features --features mcp-client --example forest_agent -- --endpoint forest-demo --capture
+```
+
+Click **Allow control** within 90 seconds. The example uses the viewer's current seed, starts a fresh episode and drives using a fixed Rust policy. It works without GPT or a model API key. Add `--straight` to disable the steering challenge. Omit `--capture` for an uninterrupted demo.
+
+With capture enabled, check the PNGs under `target/agent-captures/<episode_id>/`. Expect a follow view at spawn, two views at the ford and an overview at the end. The two ford filenames should have the same tick. Look for the same rover position and crossing from the follow and side cameras. These are screenshots of the viewer including the inspector.
+
+### Check a live session
+
+| Symptom | What to check |
+| --- | --- |
+| The tool list has only four items | The client is in local mode or running an older executable. Rebuild, point it to the new release binary and restart the connection. |
+| Can't attach | Check the viewer is open, both processes use the same OS account and endpoint name, and another client hasn't reserved the connection. Close the example or disconnect the other server. |
+| The rover won't move | Verify `controller` is `approved`, then reset with the exact `viewer_seed` and send `rover_step`. Status and observation alone leave the clock still. |
+| No visible 3D scene | Launch the viewer where a graphics adapter is available. The attached process forwards commands. Running it alone cannot create a rendered window. |
+| Capture is unavailable | Check `capture_supported`, keep the window visible and let the terrain finish loading. Retry with the same episode and current tick. |
+
+## Run the headless example
 
 Run these commands at the repository root. The first builds the server. Each subsequent command starts a new server, drives one episode and reports the outcome.
 
@@ -14,7 +94,7 @@ cargo run --locked --no-default-features --features mcp-client --example forest_
 
 The [example](../../examples/forest_agent.rs) uses the Rust MCP SDK as a client. It holds full throttle, deliberately turns right for the first three actions, then uses the goal cue and measured gyroscope Y to correct its heading. The straight run removes the initial turn and all steering feedback. Both use fixed rules and seed `12345`. Neither trains a model or demonstrates general obstacle avoidance.
 
-## Connect a coding agent
+## Connect a headless coding agent
 
 Choose a standard I/O server in your MCP client. Set its command to the absolute path of the compiled executable, keeping the path as one value even if it contains spaces. The arguments are optional. For [Codex](https://developers.openai.com/codex/mcp/), the corresponding configuration is
 
@@ -30,7 +110,7 @@ Try this prompt in a connected client.
 
 > Check rover_status. If a session has an episode, report its state and stop. Otherwise reset reach_north_v1 with seed "12345", step once at throttle 1 and turn 0, then observe twice. Report each tick, the nearest valid LiDAR reading, its age, the reward from the step and the next operation number.
 
-### Environment API v1
+## Environment API v1
 
 | Tool | Inputs | Behavior |
 | --- | --- | --- |
@@ -38,13 +118,18 @@ Try this prompt in a connected client.
 | `rover_reset` | `instance_id`, `op`, `expected_episode_id`, `expected_tick`, `task`, `seed` | Replaces the episode after checking the previous state. Use the task from status and a canonical unsigned 64-bit decimal seed string. |
 | `rover_step` | `instance_id`, `op`, `episode_id`, `expected_tick`, `throttle`, `turn` | Applies controls in [−1, 1] for at most 12 ticks at 120 Hz. Positive turn points the nose right. Returns actual ticks advanced, reward, observation and ending flags. |
 | `rover_observe` | `episode_id` | Reads the last snapshot, including the final state. No reward or time advancement. |
+| `rover_capture` (attach only) | `episode_id`, `expected_tick`, `view` | Returns a PNG image block and metadata for `first_person`, `follow`, `ford_side` or `overview`. Leaves the tick and operation counter unchanged. |
+
+These descriptions cover the default tool set. [Camera and LiDAR mode](#navigate-with-the-rover-camera-and-lidar) restricts the views and observation fields and omits reward.
 
 1. Copy the latest `next_op` into `op` and `tick` into `expected_tick`. On reset, supply the current `episode_id` as `expected_episode_id`, including an explicit null when idle. Reset issues a new handle. The counter continues across resets.
 2. Use the returned `observation` as the policy input. The 16 LiDAR beams span left to right. Use `lidar_valid` to distinguish missing values from hits. Sensor age is −1 until the first sample. The two-element goal cue gives right and forward displacement in metres in the chassis frame. IMU readings use X right, Y up and Z backward.
 3. Stop on `terminated` (within 2 m of the north waypoint) or `truncated` (3,600 completed ticks). Progress reward is the decrease in horizontal distance divided by 64. Reaching the goal pays one additional point on the first successful tick.
 4. If a reply is lost, retry the **identical** last mutation or query status. Only the last mutation is cached. A duplicate reply repeats its reward, so count it once. A wrong instance, stale handle, skipped operation or conflicting request cannot advance the world. An application error sets `isError`. Read the error code and recovery message. A simulation fault requires reset.
 
-Calls are serialized by an owner thread with eight queue slots. The SDK accepts request lines up to 64 KiB. Tool results are capped at 32 KiB. A 30-second wait timeout does not cancel an accepted action. An episode can remain paused between requests indefinitely.
+In attach mode, status reports both the episode `tick` and the displayed `viewer_tick`. After approval, you can inspect a paused manual run before replacing it. Call `rover_capture` with `episode_id` set to null, `expected_tick` copied from `viewer_tick` and `view` set to `"first_person"`. Reset still uses the idle episode tick of zero. Once reset completes, the episode and viewer ticks agree. Check the returned tick, view and dimensions alongside each image. Only the developer views return a world-space camera pose.
+
+The server serializes calls through a bounded queue. The SDK accepts request lines up to 64 KiB. Normal results are capped at 32 KiB. A capture can also include a PNG up to 3 MiB, scaled to fit 1280 × 768. A timeout can leave the outcome of an accepted action uncertain. Check status or retry the identical operation before continuing. After a takeover or disconnect, a new connection needs approval. Inspect `interrupted_ticks` and `last_stop_tick` on status to see how far the interrupted action got. A new controller starts idle.
 
 ## Recorded local runs
 
@@ -64,6 +149,8 @@ The release server also completed both full routes using the Rust example client
 
 ```sh
 cargo test --locked --no-default-features --features mcp
+cargo test --locked --features agent-viewer
+cargo test --locked --no-default-features --features mcp-client --example forest_agent
 cargo test --locked --no-default-features
 cargo test --locked
 cargo clippy --locked --no-default-features --features mcp --all-targets -- -D warnings
@@ -71,4 +158,6 @@ cargo clippy --locked --no-default-features --features mcp-client --all-targets 
 cargo fmt --all -- --check
 ```
 
-The [episode tests](../../tests/agent_episode.rs) compare decisions to an independent single-tick simulation and check goal and time-limit behavior. The process tests check discovery, concurrent retries, invalid arguments, stale handles, process isolation, stdout hygiene and shutdown on EOF.
+The [episode tests](../../tests/agent_episode.rs) compare decisions to an independent single-tick simulation and check goal and time-limit behavior. The [process tests](../../tests/mcp_server.rs) check discovery, concurrent retries, invalid arguments, stale handles, process isolation, image blocks and shutdown on EOF.
+
+The [viewer tests](../../src/viewer/agent/tests.rs) exercise the local connection, approval, takeover and a full drive through the forest. [Capture tests](../../src/viewer/capture.rs) supply pixels in place of GPU readback. For a desktop check, run the example with `--capture`, inspect both ford views at the same tick, then run it again and take back control mid-drive. Confirm the tick stops and the next controller needs approval.

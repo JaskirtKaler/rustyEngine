@@ -12,13 +12,14 @@ use rusty_engine::{
 };
 
 const USAGE: &str = "rusty-engine [--world track|forest] [--seed N] [--diagnostics]
+             [--agent-endpoint NAME (requires agent-viewer and --world forest)]
              [--headless [--steps N] [--throttle -1..1] [--turn -1..1]]
   Default headless run: 600 ticks, no motor input. Positive turn steers right.";
 
 enum Mode {
     Help,
     #[cfg(feature = "viewer")]
-    Viewer(WorldConfig, bool),
+    Viewer(WorldConfig, bool, Option<String>),
     Headless {
         config: WorldConfig,
         diagnostics: bool,
@@ -30,6 +31,7 @@ enum Mode {
 fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Mode, String> {
     let mut config = WorldConfig::default();
     let mut diagnostics = false;
+    let mut endpoint = None;
     let mut steps = 600;
     let mut drive = DriveInput::default();
     let mut headless = false;
@@ -38,6 +40,15 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Mode, String> {
         match flag.as_str() {
             "--headless" => headless = true,
             "--diagnostics" => diagnostics = true,
+            "--agent-endpoint" => {
+                if !cfg!(feature = "agent-viewer") {
+                    return Err("Build the desktop viewer with --features agent-viewer".into());
+                }
+                if endpoint.is_some() {
+                    return Err("Choose a single viewer endpoint".into());
+                }
+                endpoint = Some(args.next().ok_or("Expected an endpoint name")?);
+            }
             "--world" => {
                 config.environment = match args.next().as_deref() {
                     Some("track") => Environment::Track,
@@ -75,6 +86,9 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Mode, String> {
             _ => return Err(format!("Unknown option {flag}")),
         }
     }
+    if endpoint.is_some() && (headless || config.environment != Environment::Forest) {
+        return Err("--agent-endpoint requires a desktop --world forest run".into());
+    }
     if headless {
         return Ok(Mode::Headless {
             config,
@@ -87,7 +101,7 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Mode, String> {
         return Err("Rollout options require --headless".into());
     }
     #[cfg(feature = "viewer")]
-    return Ok(Mode::Viewer(config, diagnostics));
+    return Ok(Mode::Viewer(config, diagnostics, endpoint));
     #[cfg(not(feature = "viewer"))]
     Err("Viewer disabled in this build. Pass --headless".into())
 }
@@ -102,7 +116,9 @@ fn main() -> AppExit {
             drive,
         }) => run_rollout(config, diagnostics, steps, drive),
         #[cfg(feature = "viewer")]
-        Ok(Mode::Viewer(config, diagnostics)) => return viewer::run(config, diagnostics),
+        Ok(Mode::Viewer(config, diagnostics, endpoint)) => {
+            return viewer::run(config, diagnostics, endpoint);
+        }
         Err(message) => {
             eprintln!("{message}\n{USAGE}");
             return AppExit::from(2);
@@ -168,29 +184,44 @@ fn run_rollout(config: WorldConfig, diagnostics: bool, steps: u64, drive: DriveI
 
 #[cfg(feature = "viewer")]
 mod viewer {
+    #[cfg(feature = "agent-viewer")]
+    mod agent;
+    #[cfg(feature = "agent-viewer")]
+    mod capture;
+    mod first_person;
     use super::*;
+    use bevy::camera::visibility::RenderLayers;
+    use bevy::gizmos::config::{DefaultGizmoConfigGroup, GizmoConfigStore};
     use bevy::input::mouse::{
         AccumulatedMouseMotion, AccumulatedMouseScroll, MouseScrollPixelsPerLine,
     };
-    use bevy_egui::input::EguiWantsInput;
+    use bevy_egui::{EguiGlobalSettings, PrimaryEguiContext, input::EguiWantsInput};
     use bevy_rapier3d::prelude::RapierDebugRenderPlugin;
     use rusty_engine::{
         CoreSimPlugin,
         plugins::{
-            robot::RobotViewPlugin, sensors::SensorViewPlugin, terrain::TerrainViewPlugin,
-            ui::InspectorUiPlugin,
+            forest_view::ViewSettings, robot::RobotViewPlugin, sensors::SensorViewPlugin,
+            terrain::TerrainViewPlugin, ui::InspectorUiPlugin,
         },
     };
 
-    pub fn run(config: WorldConfig, diagnostics: bool) -> AppExit {
+    pub fn run(config: WorldConfig, diagnostics: bool, endpoint: Option<String>) -> AppExit {
+        // Bevy would panic during startup if a sandbox hides all Metal devices.
+        #[cfg(all(feature = "agent-viewer", target_os = "macos"))]
+        if endpoint.is_some() && objc2_metal::MTLCopyAllDevices().is_empty() {
+            eprintln!(
+                "This session has no Metal GPU. Start the forest viewer in Mac Terminal, then connect the MCP agent to that window."
+            );
+            return AppExit::error();
+        }
         if config.environment == Environment::Forest {
             println!(
                 "world=forest seed={} version={}",
                 config.seed, config.version
             );
         }
-        App::new()
-            .insert_resource(config)
+        let mut app = App::new();
+        app.insert_resource(config)
             .insert_resource(rusty_engine::plugins::forest_view::ViewSettings {
                 diagnostics,
                 ..default()
@@ -203,14 +234,26 @@ mod viewer {
                 }),
                 ..default()
             }))
-            .add_plugins(ViewerPlugin)
-            .run()
+            .add_plugins(ViewerPlugin);
+        #[cfg(feature = "agent-viewer")]
+        if let Some(name) = endpoint
+            && let Err(error) = agent::install(&mut app, name)
+        {
+            eprintln!("Could not start the viewer endpoint: {error}");
+            return AppExit::error();
+        }
+        #[cfg(not(feature = "agent-viewer"))]
+        let _ = endpoint;
+        app.run()
     }
 
     struct ViewerPlugin;
 
     impl Plugin for ViewerPlugin {
         fn build(&self, app: &mut App) {
+            let orbit = orbit_camera.before(rusty_engine::plugins::forest_view::VisualStream);
+            #[cfg(feature = "agent-viewer")]
+            let orbit = orbit.run_if(not(capture::active));
             app.insert_resource(ClearColor(Color::srgb_u8(38, 49, 61)))
                 .add_plugins((
                     CoreSimPlugin,
@@ -224,10 +267,7 @@ mod viewer {
                     InspectorUiPlugin,
                 ))
                 .add_systems(Startup, setup_view)
-                .add_systems(
-                    Update,
-                    orbit_camera.before(rusty_engine::plugins::forest_view::VisualStream),
-                );
+                .add_systems(Update, orbit);
         }
     }
 
@@ -251,7 +291,12 @@ mod viewer {
     }
 
     /// Light the track from the side to make slopes and wheel contact readable.
-    fn setup_view(mut commands: Commands, config: Res<WorldConfig>) {
+    fn setup_view(
+        mut commands: Commands,
+        config: Res<WorldConfig>,
+        mut egui: ResMut<EguiGlobalSettings>,
+        mut gizmos: ResMut<GizmoConfigStore>,
+    ) {
         commands.insert_resource(GlobalAmbientLight {
             color: Color::srgb_u8(215, 233, 255),
             brightness: 500.0,
@@ -265,56 +310,85 @@ mod viewer {
             },
             Transform::from_xyz(6.0, 10.0, 4.0).looking_at(Vec3::ZERO, Vec3::Y),
         ));
+        // Both Rapier wireframes and the LiDAR rays use the default gizmo
+        // group. Only the operator's camera sees this second layer and egui.
+        egui.auto_create_primary_context = false;
+        gizmos
+            .config_mut::<DefaultGizmoConfigGroup>()
+            .0
+            .render_layers = RenderLayers::layer(1);
+        let mut desktop = commands.spawn((
+            Camera3d::default(),
+            Orbit::default(),
+            PrimaryEguiContext,
+            RenderLayers::layer(0).with(1),
+        ));
         if config.environment == Environment::Forest {
+            desktop.insert(DistanceFog::default());
             commands.insert_resource(ClearColor(rusty_engine::plugins::forest_view::SKY));
-            commands.spawn((
-                Camera3d::default(),
-                Orbit::default(),
-                DistanceFog::default(),
-            ));
-        } else {
-            commands.spawn((Camera3d::default(), Orbit::default()));
         }
     }
 
     #[derive(bevy::ecs::system::SystemParam)]
-    struct Pointer<'w> {
+    struct CameraInput<'w> {
+        keys: Res<'w, ButtonInput<KeyCode>>,
+        ui: Res<'w, EguiWantsInput>,
         buttons: Res<'w, ButtonInput<MouseButton>>,
         motion: Res<'w, AccumulatedMouseMotion>,
         scroll: Res<'w, AccumulatedMouseScroll>,
         pixels: Res<'w, MouseScrollPixelsPerLine>,
     }
 
-    /// Follow the chassis without copying pitch/roll. Mouse deltas already
-    /// represent per-frame movement, so orbit works even during a paused tick.
+    /// The mounted view copies the full chassis pose. Orbit keeps its own
+    /// pan and zoom while the operator looks through the rover camera.
     fn orbit_camera(
-        mut camera: Single<(&mut Transform, &mut Orbit), Without<Rover>>,
+        mut camera: Single<(&mut Transform, &mut Orbit, &mut Projection), Without<Rover>>,
         rover: Single<(&Transform, Ref<Rover>)>,
-        pointer: Pointer,
+        input: CameraInput,
         config: Res<WorldConfig>,
-        keys: Res<ButtonInput<KeyCode>>,
-        ui: Res<EguiWantsInput>,
+        mut settings: ResMut<ViewSettings>,
+        mut saved_projection: Local<Option<Projection>>,
     ) {
-        let (pose, orbit) = &mut *camera;
+        let (pose, orbit, projection) = &mut *camera;
         let (rover, body) = rover.into_inner();
+        let keyboard = !input.ui.wants_any_keyboard_input();
+        if keyboard && input.keys.just_pressed(KeyCode::KeyV) {
+            settings.first_person = !settings.first_person;
+        }
+        if settings.first_person {
+            if body.is_added() {
+                **orbit = Orbit::default();
+            }
+            if saved_projection.is_none() {
+                *saved_projection = Some(std::mem::replace(
+                    &mut **projection,
+                    first_person::projection(),
+                ));
+            }
+            **pose = first_person::pose(rover);
+            return;
+        }
+        if let Some(saved) = saved_projection.take() {
+            **projection = saved;
+        }
         // Recenter before the stream selects tiles. Ignore any accumulated
         // drag or zoom from the previous episode in this frame.
-        if body.is_added() || keys.just_pressed(KeyCode::KeyF) && !ui.wants_any_keyboard_input() {
+        if body.is_added() || input.keys.just_pressed(KeyCode::KeyF) && keyboard {
             **orbit = Orbit::default();
-        } else if !ui.wants_any_pointer_input() {
-            let delta = pointer.motion.delta;
-            if pointer.buttons.pressed(MouseButton::Right) {
+        } else if !input.ui.wants_any_pointer_input() {
+            let delta = input.motion.delta;
+            if input.buttons.pressed(MouseButton::Right) {
                 orbit.yaw -= delta.x * 0.005;
                 orbit.pitch = (orbit.pitch + delta.y * 0.005).clamp(0.10, 1.54);
             }
-            if pointer.buttons.pressed(MouseButton::Middle)
-                || pointer.buttons.pressed(MouseButton::Left)
+            if input.buttons.pressed(MouseButton::Middle)
+                || input.buttons.pressed(MouseButton::Left)
             {
                 let scale = 0.0013 * orbit.radius;
                 let rotation = Quat::from_rotation_y(orbit.yaw);
                 orbit.pan -= rotation * Vec3::new(delta.x, 0.0, delta.y) * scale;
             }
-            let zoom = pointer.scroll.to_lines(&pointer.pixels).delta.y;
+            let zoom = input.scroll.to_lines(&input.pixels).delta.y;
             orbit.radius = (orbit.radius * (-zoom * 0.10).exp()).clamp(2.5, 55.0);
         }
 

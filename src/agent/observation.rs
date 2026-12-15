@@ -10,9 +10,9 @@ use bevy::prelude::*;
 
 /// Keep privileged task state private. Only Snapshot leaves the owner.
 #[derive(Clone, Copy)]
-pub(super) struct Frame {
+pub struct Frame {
     pub snapshot: Snapshot,
-    pub distance: f32,
+    distance: f32,
 }
 
 fn age(tick: u64, stamp: Option<u64>) -> Option<i64> {
@@ -24,6 +24,16 @@ fn age(tick: u64, stamp: Option<u64>) -> Option<i64> {
 }
 
 impl Frame {
+    pub fn transition_from(&self, before: Self) -> super::Transition {
+        let snapshot = self.snapshot;
+        super::Transition {
+            from_tick: before.snapshot.tick,
+            ticks_advanced: snapshot.tick - before.snapshot.tick,
+            reward: reach_north::reward(before.distance, self.distance, snapshot.terminated),
+            snapshot,
+        }
+    }
+
     /// Read after the entire update, including sensor sampling and tick increment.
     /// A broken clock or an invalid reading cannot become a scored observation.
     pub fn read(world: &mut World, tick: u64) -> Option<Self> {

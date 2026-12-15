@@ -1,12 +1,10 @@
 # Connecting agents to RustyEngine with MCP
 
-**Implementation guide · proposed environment API v1 · 14 December 2026**
+**Implementation guide · environment API v1 · 14 December 2026**
 
-Build the first release around one question. Can a user connect an agent, start a seeded forest, drive for one decision, leave the agent thinking for a minute, and continue from exactly the same physics tick?
+**To watch an agent drive**, follow the [live setup and Codex prompt](docs/mcp/README.md#watch-a-live-drive). The episode core, headless MCP server and live viewer connection are implemented (increments A–C). The Gymnasium adapter and hosted service are future work.
 
-The existing Rust library can run that simulation today. The MCP server, viewer connection, task rewards and Gymnasium adapter below are proposed work. Start with the [baseline commands](#1-establish-the-baseline) in the current checkout. Later commands assume the corresponding milestone is built.
-
-**First deliverable.** Complete sections 1–6 to let a user connect an agent and drive by sensor readings. Section 7 connects the same tools to a visible desktop run. Section 8 covers training speed and evaluation.
+The engine pauses between actions. A user can connect an agent, start a seeded forest, drive for one decision, let the model think for a minute, and continue from the same physics tick. [Section 7](#7-connect-the-live-gpu-viewer) describes the viewer's control and capture lifecycle. GPU output must be checked on a graphics-capable desktop.
 
 [Run the baseline](#1-establish-the-baseline) · [Design the environment](#2-define-one-environment-contract) · [Build the server](#5-implement-the-local-mcp-server) · [Connect an agent](#6-connect-a-user-and-run-an-episode) · [See rendered frames](#7-connect-the-live-gpu-viewer) · [Train a policy](#8-train-and-evaluate-a-policy) · [Release checks](#9-ship-in-verifiable-increments)
 
@@ -58,19 +56,21 @@ Read these files before implementing the first tool.
 
 ## 2. Define one environment contract
 
-Keep the episode logic independent of MCP, Python and graphics. The first implementation can live in `src/agent/`, exported from `src/lib.rs`. The suggested files below group related responsibilities.
+Keep the episode logic independent of MCP, Python and graphics. The implementation lives in [src/agent](src/agent), exported from [src/lib.rs](src/lib.rs).
 
-| Proposed module | Responsibility |
+| Module | Responsibility |
 | --- | --- |
 | `types.rs` | Plain Rust types for actions, observations, episode settings, outcomes and errors. No Bevy entity IDs or references cross the interface. |
-| `episode.rs` | Validate requests, own the current task state, advance exact ticks and return immutable results. |
+| `mod.rs` | Validate requests, own the current task state, advance exact ticks and return immutable results. |
 | `observation.rs` | Copy sensor values and timestamps into a stable schema. Separate policy input from evaluator diagnostics. |
-| `tasks/reach_north.rs` | Compute the waypoint objective, progress, end conditions and versioned reward. |
+| `reach_north.rs` | Compute the waypoint objective, progress, end conditions and versioned reward. |
+| `session.rs` | Validate requests, own the current episode handle, operation counter and last reply in either mode. |
+| `link.rs` | Pair a local relay with the active desktop viewer. |
 | `src/bin/rusty-engine-mcp.rs` | Adapt the SDK to the episode interface. Select local mode by default and viewer attachment when requested. Keep transport dependencies optional. |
 
 ### Pilot task — `reach_north_v1`
 
-These are **proposed defaults** for testing the interface. Publish a new task version when the objective, observation meaning or reward changes.
+These are the version 1 defaults. Publish a new task version when the objective, observation meaning or reward changes.
 
 | Property | Definition |
 | --- | --- |
@@ -187,7 +187,7 @@ Suppose the returned episode ID is `e1`. Its initial observation has no sensor s
 }
 ```
 
-The proposed response below uses rounded values from the Rust harness. The envelope and timestamp fields illustrate the proposed API.
+The example below uses rounded values from the Rust harness. See the [client guide](docs/mcp/README.md#environment-api-v1) for the current wire format.
 
 ```json
 {
@@ -230,32 +230,11 @@ Give one local client exclusive control of one world. Keep the operation counter
 
 Use a dedicated executable named `rusty-engine-mcp`. A local client starts it over standard I/O. No listening port, desktop permission or GPU is necessary for sensor-only runs. Keep one process alive for the whole interaction. Separate launches produce separate environments.
 
-1. Merge the following entries into [Cargo.toml](Cargo.toml). Preserve existing sections. The `default-run` setting keeps ordinary `cargo run` unambiguous. This manifest sketch follows the [official Rust SDK](https://github.com/modelcontextprotocol/rust-sdk) and [rmcp feature list](https://docs.rs/rmcp/latest/rmcp/). Resolve compatible versions when implementing, review the lockfile diff and keep the tested lockfile.
-
-```toml
-[package]
-default-run = "rusty-engine"
-
-[[bin]]
-name = "rusty-engine-mcp"
-path = "src/bin/rusty-engine-mcp.rs"
-required-features = ["mcp"]
-
-[features]
-mcp = ["dep:rmcp", "dep:tokio", "dep:serde", "dep:serde_json", "dep:schemars"]
-
-[dependencies]
-rmcp = { version = "3", optional = true, default-features = false, features = ["server", "macros", "schemars", "transport-io", "base64"] }
-tokio = { version = "1", optional = true, features = ["rt-multi-thread", "macros", "sync", "io-std", "time"] }
-serde = { version = "1", optional = true, features = ["derive"] }
-serde_json = { version = "1", optional = true }
-schemars = { version = "1", optional = true }
-```
-
+1. [Cargo.toml](Cargo.toml) defines `mcp` for the server, `mcp-client` for the example controller and `agent-viewer` for the desktop connection. The server uses the [Rust MCP SDK](https://github.com/modelcontextprotocol/rust-sdk). Build the standalone binary with default features disabled to exclude graphics dependencies.
 2. Define typed tool parameters, schema generation and a small SDK router. Recheck numeric ranges, finiteness, ID lengths and seed overflow in Rust. Keep framework-specific wrappers outside the simulator. Set conservative request and reply size limits.
 3. Run an owner thread with a bounded channel and per-request reply channels. Construct the Bevy app on that thread. Route the four tools to the shared episode implementation. Shut down on stdin EOF, release the worker and join it. Fail clearly if a worker stops responding.
 4. Reserve stdout exclusively for MCP messages. Route diagnostics and logging to stderr. Exercise server discovery, listing and calls with a real client. Let the SDK handle protocol negotiation, including any supported legacy initialization. Record the versions actually tested. See [stdio transport](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio) and [version compatibility](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning).
-5. After adding the source and manifest entries, resolve dependencies once without `--locked`, then use locked builds. The following commands are for the **future implementation**.
+5. Build and test the locked dependency set.
 
 ```sh
 cargo check --no-default-features --features mcp --bin rusty-engine-mcp
@@ -271,7 +250,7 @@ Keep the binary dependency tree free of viewer-only dependencies in local mode. 
 
 ## 6. Connect a user and run an episode
 
-After the server exists, test it with the [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector). Use a supported Node version and a reviewed Inspector release. Launch the interactive Inspector **once** from the repository root.
+For interactive checks use the [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector). Use a supported Node version and a reviewed Inspector release. Launch the interactive Inspector **once** from the repository root.
 
 ```sh
 npx @modelcontextprotocol/inspector "$PWD/target/release/rusty-engine-mcp"
@@ -314,37 +293,38 @@ For a cheap regression run, make `policy` always return `[1, 0]`. A scripted cli
 
 ## 7. Connect the live GPU viewer
 
-After local MCP works, add visual review on the user's GPU. The current headless runner builds no rendered frame. Attaching to a viewer lets the agent see the same terrain, materials and LOD transitions as the user, even when the agent's shell has no graphics device.
+The [viewer driver](src/viewer/agent.rs) controls the rover already in the Bevy scene. The agent process can run without graphics access. The desktop viewer needs a working GPU.
 
-### Proposed startup sequence
+### Phase 3 startup
 
-1. Build the viewer with an optional `agent-viewer` feature. Start it in a graphics-capable desktop session. Enable the connection explicitly and show an on-screen control indicator with a local **Take back control** action.
-2. Have the viewer create a private, per-user local endpoint. Use a Unix domain socket in a private runtime directory on macOS or Linux and an ACL-restricted named pipe on Windows. Use a per-launch pairing credential, keep it out of model messages and logs, and require local approval before control. Reject a second controller.
-3. Start the MCP executable in attach mode. It forwards the same typed commands to the viewer. Let the viewer own the episode handle, operation counter and retry cache. Report the viewer's seed, build and adapter in the developer status. Fail clearly on incompatible versions, disconnect or missing GPU. Never silently switch to a fresh headless episode. For v1, require the same forest seed and task configuration in attach mode. Keep a manually driven run available for inspection, and require an explicit reset before scoring a new agent episode.
-4. Prefer a small typed command protocol. Bevy's [remote protocol example](https://bevy.org/news/bevy-0-15/#bevy-remote-protocol-brp) is another integration option. Keep generic entity mutation, arbitrary file paths, shell execution and open network listeners out of the agent interface.
-
-The following illustrates the **proposed** commands. The first launch creates the named endpoint. The second line represents the command and arguments the MCP client would launch.
+1. Build the server, then open the forest from a desktop terminal. The endpoint is opt-in. Without `--agent-endpoint`, the viewer runs normally.
 
 ```sh
+cargo build --locked --release --no-default-features --features mcp --bin rusty-engine-mcp
 cargo run --locked --features agent-viewer -- --world forest --seed 12345 --agent-endpoint forest-demo
-/absolute/path/to/rusty-engine-mcp --mode attach --endpoint forest-demo
 ```
+
+2. Keep the window open. [Configure the client](docs/mcp/README.md#connect-gpt-through-codex) to launch the release binary with `--mode attach --endpoint forest-demo`. The [private connection](src/agent/link.rs) uses a Unix domain socket on macOS and Linux, or a local named pipe on Windows. The viewer creates a per-launch credential. It accepts one controller and exposes only the rover commands. Missing or incompatible viewers fail the connection.
+3. Read `rover_status` to verify `mode`, `viewer_seed`, `adapter`, `engine_version` and `controller`. Click **Allow control** in the viewer to pause the current run. While approval is pending, only status is available.
+4. To inspect a manual drive, capture with a null episode ID and the displayed `viewer_tick`. To start scoring, explicitly reset `reach_north_v1` with the viewer's seed, idle episode tick zero and the current operation number. This restores the task defaults. Then use the same step and observe calls as local mode.
 
 ### Apply commands through ECS
 
-- Add an inbox to the viewer. While an agent owns control, pause the virtual clock at unit time scale and suppress WASD, inspector playback, reset and configuration edits that would override a command. Keep the user takeover action available. Queue the first requested tick only after reset has completed.
-- Before `update_clock` in `First`, request at most one fixed tick per viewer update for the initial implementation. Never call `app.update()` inside an ECS system. Collect post-step results after the fixed schedule, stop on task completion, and keep drawing while idle. Compare against local mode after every decision.
-- On takeover or connection loss, stop before the next tick, clear the remaining queue and neutralize input. Invalidate the old control lease. An interrupted action must report its completed tick count through recovery status. Do not resume an abandoned command when another agent connects.
+- The viewer owns the task, operation counter and retry cache. It disables WASD, playback and environment editing during agent control. The inspector shows the latest controls, activity and distance to the waypoint.
+- In `First`, before `update_clock`, request at most one fixed tick per viewer update. In `Last`, collect the resulting sensor values and stop at the first ending tick or the 12-tick budget. Drawing continues between decisions. Model latency and display refresh affect wall-clock duration.
+- **Take back control**, **Esc** and connection loss stop the drive, neutralize input, cancel any capture and leave the viewer paused. The next connection starts idle with a new instance ID and requires fresh approval. Read `interrupted_ticks` and `last_stop_tick` to check progress before interruption.
 
 ### Capture what the GPU renders
 
-Add `rover_capture(episode_id, expected_tick, view)` only for explicitly enabled visual sessions. Start with fixed presets such as `follow`, `ford_side` and `overview`. Keep developer views separate from a future camera-based learning task.
+`rover_capture(episode_id, expected_tick, view)` is the fifth tool in attach mode. Choose `first_person` for a 960 × 540 scene image from the [rover mount](src/viewer/first_person.rs). The lens follows the full chassis transform and looks down 9° with a 64° vertical field of view. The operator can preview it with **V**. The developer views `follow`, `ford_side` and `overview` capture the desktop window including the inspector and any visible overlays.
 
-1. Reserve the paused state until capture completes. Validate episode and tick. Reposition the existing orbit camera before `VisualStream`. The current system expects a single 3D camera.
-2. For a settled image, wait for `VisualChunks.pending == 0`, zero new uploads, no remaining fades and ready render pipelines. Add a fade count or readiness flag to [forest_view.rs](src/plugins/forest_view.rs). The current budget is four tile uploads per update and eight fade frames. Set a timeout and return a useful error if readiness never arrives.
-3. Use Bevy's [primary-window screenshot API](https://bevy.org/examples/window/screenshot/). Await `ScreenshotCaptured`, verify the frame matches the requested episode and tick, and encode a size-limited PNG. Include tick, view, actual pixel dimensions, camera pose and capture status. State whether the inspector is visible. A learning camera must exclude the inspector, minimap and debug overlays.
-4. Return the image as MCP image content plus structured metadata. Limit concurrent readbacks and image size. For a caller without image support, return an explicit capability message. Restore the previous camera afterward. No physics may advance while waiting.
-5. Test spawn, the ford near Z = −42 m and the far bank. Use a separate developer replay for exact internal ticks 1,300 and 1,960. The pilot ends earlier than 1,960 and its 12-tick decisions do not land on 1,300. Capture a short burst during a detail change as well as settled images. Look for vanishing tiles, water gaps, wrong shadows and black frames.
+For a [camera and LiDAR run](docs/mcp/README.md#navigate-with-the-rover-camera-and-lidar), append `--sensors-only` to the attach arguments. The relay restricts discovery and calls to `first_person`, omits reward and settings, and exposes only the LiDAR scan, validity and age in observations. The viewer still evaluates the standard task. The relay keeps the seed, cursor and ending information for episode management. The agent should use the image tick and LiDAR age separately because the scan can be older than the frame.
+
+1. [Capture](src/viewer/capture.rs) validates the episode and tick and reserves the paused world. Before `VisualStream`, it creates a temporary image camera for `first_person` or moves the window camera for a developer view. Only the window camera sees egui and the debug layer.
+2. [Visual streaming](src/plugins/forest_view.rs) covers both cameras and shares the upload budget. Capture waits for uploads and fades to finish, the target to reach the GPU and the render pipeline queue to clear. Three consecutive ready frames trigger one readback. The timeout is ten seconds.
+3. The viewer checks the tick, world generation and camera pose while awaiting readback. A worker encodes a PNG up to 1280 × 768 and 3 MiB. The relay returns MCP image content alongside metadata with the episode, tick, view, dimensions, inspector visibility and capture status. Both pose fields are null for `first_person`. The viewer releases the temporary camera or restores the previous window pose even on errors.
+4. Test the [Rust example with capture](docs/mcp/README.md#watch-the-rust-example-controller) at spawn, the ford near Z = −42 m and the far bank. Compare the two ford images at the same tick. Confirm the rover stays in place across views. Check for vanishing tiles, gaps around water, wrong shadows and black frames. The [viewer tests](src/viewer/agent/tests.rs) compare actions against the headless episode. [Capture tests](src/viewer/capture.rs) substitute the GPU readback and cannot verify actual lighting or materials.
+5. For separate rendering diagnostics at exact internal ticks 1,300 and 1,960, use a developer replay outside the pilot. The straight pilot ends earlier than 1,960 and its 12-tick decisions do not land on 1,300. Inspect transitions during a detail change as well as settled frames.
 
 Track CPU streaming time, frame interval and GPU cost separately. The [existing diagnostics](src/plugins/ui.rs) count chunks and CPU work. Use [Apple's Metal tools](https://developer.apple.com/documentation/xcode/analyzing-the-performance-of-your-metal-app) for GPU utilization on macOS. Benchmark without capture overhead, then measure the cost of capture separately.
 

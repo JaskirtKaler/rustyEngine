@@ -1,6 +1,8 @@
 //! One stdio connection, one simulation owner. Only the SDK writes to stdout.
-#[path = "mcp/session.rs"]
-mod session;
+use rusty_engine::agent::{
+    link::{CancelHandle, Client},
+    session::{self, Command, Local, View},
+};
 
 use rmcp::{
     ErrorData, RoleServer, ServerHandler, ServiceExt,
@@ -9,9 +11,9 @@ use rmcp::{
         tool::{schema_for_input, schema_for_output},
     },
     model::{
-        CallToolRequestParams, CallToolResponse, CallToolResult, Implementation, JsonObject,
-        ListToolsResult, PaginatedRequestParams, ServerCapabilities, ServerConfig, Tool,
-        ToolAnnotations,
+        CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, Implementation,
+        JsonObject, ListToolsResult, PaginatedRequestParams, ServerCapabilities, ServerConfig,
+        Tool, ToolAnnotations,
     },
     service::{QuitReason, RequestContext, ServerInitializeError},
     transport::{async_rw::AsyncRwTransport, stdio_pipes},
@@ -19,9 +21,19 @@ use rmcp::{
 use schemars::JsonSchema;
 use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::{Value, json};
-use session::{Command, Session};
-use std::{error::Error, sync::Arc, thread, time::Duration};
-use tokio::sync::{mpsc, oneshot};
+
+use std::{
+    error::Error,
+    pin::Pin,
+    sync::Arc,
+    task::{Context, Poll},
+    thread,
+    time::Duration,
+};
+use tokio::{
+    io::{AsyncRead, ReadBuf},
+    sync::{mpsc, oneshot},
+};
 
 const MAX_REQUEST_BYTES: usize = 64 * 1024;
 const MAX_RESULT_BYTES: usize = 32 * 1024;
@@ -72,13 +84,83 @@ fn tool<I: JsonSchema + 'static, O: JsonSchema + 'static>(
         )
 }
 
-fn tools() -> Vec<Tool> {
-    vec![
-        tool::<Status, session::StatusResult>(
-            "rover_status",
-            "Check the local forest session and current operation number without advancing time. Call this first.",
-            true,
-        ),
+// Derive the limited contract from the full contract so that the units,
+// array lengths, and bounds all track the simulator. The resulting schemas
+// also serve as the field allowlist when formatting replies.
+fn limit_to_sensors(tool: &mut Tool) {
+    fn retain(schema: &mut JsonObject, fields: &[&str]) {
+        schema["properties"]
+            .as_object_mut()
+            .unwrap()
+            .retain(|k, _| fields.contains(&k.as_str()));
+        schema["required"]
+            .as_array_mut()
+            .unwrap()
+            .retain(|k| fields.contains(&k.as_str().unwrap()));
+    }
+    let output = Arc::make_mut(tool.output_schema.as_mut().unwrap());
+    match tool.name.as_ref() {
+        "rover_capture" => {
+            for schema in [Arc::make_mut(&mut tool.input_schema), &mut *output] {
+                schema["properties"]["view"] = json!({"type":"string","enum":["first_person"]});
+            }
+            output["properties"]["camera_position_m"] = json!({"type":"null"});
+            output["properties"]["camera_xyzw"] = json!({"type":"null"});
+            output["properties"]["inspector_visible"] = json!({"type":"boolean","const":false});
+        }
+        "rover_reset" | "rover_observe" | "rover_step" => {
+            retain(
+                output,
+                &[
+                    "api_version",
+                    "instance_id",
+                    "next_op",
+                    "episode_id",
+                    "tick",
+                    "from_tick",
+                    "ticks_advanced",
+                    "observation",
+                    "terminated",
+                    "truncated",
+                    "reason",
+                ],
+            );
+            let defs = output["$defs"].as_object_mut().unwrap();
+            defs.remove("Settings");
+            let observation = defs["Observation"].as_object_mut().unwrap();
+            observation.remove("description");
+            retain(observation, &["lidar_m", "lidar_valid", "lidar_age_ticks"]);
+        }
+        _ => {}
+    }
+}
+
+fn retain_advertised_fields(tool: &Tool, value: &mut Value) {
+    let schema = tool.output_schema.as_ref().unwrap();
+    if let Some(object) = value.as_object_mut() {
+        object.retain(|key, _| schema["properties"].get(key).is_some());
+        if let Some(lidar) = object.get_mut("observation").and_then(Value::as_object_mut) {
+            let fields = &schema["$defs"]["Observation"]["properties"];
+            lidar.retain(|key, _| fields.get(key).is_some());
+        }
+    }
+}
+
+fn tools(attached: bool, sensors_only: bool) -> Vec<Tool> {
+    let mut tools = vec![
+        if attached {
+            tool::<Status, session::ViewerStatus>(
+                "rover_status",
+                "Check viewer seed, tick and control approval. Wait for local approval before resetting or driving. Use the viewer seed.",
+                true,
+            )
+        } else {
+            tool::<Status, session::StatusResult>(
+                "rover_status",
+                "Check the local forest session and current operation number without advancing time. Call this first.",
+                true,
+            )
+        },
         tool::<session::Reset, session::ResetResult>(
             "rover_reset",
             "Start a seeded forest at tick zero. Replaces the current episode. Copy instance_id, next_op (as op), episode_id and tick from status. An idle session has a null episode ID.",
@@ -86,7 +168,7 @@ fn tools() -> Vec<Tool> {
         ),
         tool::<session::Observe, session::ObserveResult>(
             "rover_observe",
-            "Read the latest observation without advancing time or awarding reward. Sensor age -1 means unsampled. Use lidar_valid to mask missing ranges.",
+            "Read the latest observation without advancing time. Sensor age -1 means unsampled. Use lidar_valid to mask missing ranges.",
             true,
         ),
         tool::<session::Step, session::StepResult>(
@@ -94,10 +176,25 @@ fn tools() -> Vec<Tool> {
             "Drive for up to 12 physics ticks, then pause. Use the last next_op as op and tick as expected_tick. Positive turn rotates right. Check both ending flags before stepping again.",
             false,
         ),
-    ]
+    ];
+    if attached {
+        tools.push(tool::<session::Capture, session::CaptureResult>(
+            "rover_capture",
+            if sensors_only {
+                "Get a first_person PNG without inspector or camera pose. Copy viewer_tick as expected_tick and the current episode_id (null before reset). Leaves physics paused."
+            } else {
+                "Get an approved viewer PNG. first_person hides the inspector and returns null camera pose. Other views include both. Copy viewer_tick as expected_tick and the current episode_id (null before reset). Leaves physics paused."
+            },
+            true,
+        ));
+    }
+    if sensors_only {
+        tools.iter_mut().for_each(limit_to_sensors);
+    }
+    tools
 }
 
-fn parse_request(request: CallToolRequestParams) -> Result<Command, ErrorData> {
+fn parse_request(request: CallToolRequestParams, sensors_only: bool) -> Result<Command, ErrorData> {
     fn parse<T: DeserializeOwned>(value: Value) -> Result<T, ErrorData> {
         serde_json::from_value(value).map_err(|err| {
             let detail = err.to_string().chars().take(200).collect::<String>();
@@ -110,6 +207,10 @@ fn parse_request(request: CallToolRequestParams) -> Result<Command, ErrorData> {
         "rover_reset" => parse(args).map(Command::Reset),
         "rover_observe" => parse(args).map(Command::Observe),
         "rover_step" => parse(args).map(Command::Step),
+        "rover_capture" if sensors_only && args["view"] != View::FirstPerson.name() => Err(
+            ErrorData::invalid_params("Only first_person is available.", None),
+        ),
+        "rover_capture" => parse(args).map(Command::Capture),
         _ => Err(ErrorData::invalid_params("Unknown rover tool", None)),
     }
 }
@@ -122,13 +223,18 @@ struct Job {
 struct Server {
     queue: mpsc::Sender<Job>,
     tools: Vec<Tool>,
+    sensors_only: bool,
 }
 
 impl ServerHandler for Server {
     fn get_info(&self) -> ServerConfig {
         ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
             .with_server_info(Implementation::new("rusty-engine-mcp", env!("CARGO_PKG_VERSION")))
-            .with_instructions("Use rover_status first. Send one mutation at a time. On an uncertain result, retry the identical operation or read status.")
+            .with_instructions(if self.sensors_only {
+                "Use rover_status first. Navigate using first_person PNGs and LiDAR only. Reset, observe and step return LiDAR in observation. Send one mutation at a time. On an uncertain result, retry the identical operation or read status."
+            } else {
+                "Use rover_status first. Send one mutation at a time. On an uncertain result, retry the identical operation or read status."
+            })
     }
 
     fn get_tool(&self, name: &str) -> Option<Tool> {
@@ -149,7 +255,14 @@ impl ServerHandler for Server {
         request: CallToolRequestParams,
         _: RequestContext<RoleServer>,
     ) -> Result<CallToolResponse, ErrorData> {
-        let command = parse_request(request)?;
+        let tool = self
+            .get_tool(&request.name)
+            .ok_or_else(|| ErrorData::invalid_params("Unknown rover tool", None))?;
+        let command = parse_request(request, self.sensors_only)?;
+        let view = match &command {
+            Command::Capture(capture) => Some(capture.view.name()),
+            _ => None,
+        };
         let (reply, receiver) = oneshot::channel();
         let stopped =
             || ErrorData::internal_error("Simulation owner stopped. Restart the server.", None);
@@ -165,14 +278,58 @@ impl ServerHandler for Server {
         }
         // Dropping a waiter never cancels an accepted simulation operation.
         let result = match tokio::time::timeout(Duration::from_secs(30), receiver).await {
-            Ok(Ok(Ok(value))) => CallToolResult::structured(value),
-            Ok(Ok(Err(error))) => CallToolResult::structured_error(error),
+            Ok(Ok(Ok(mut value))) => {
+                // Keep binary data out of the model's text and structured metadata.
+                let mut image = None;
+                if let Some(view) = view {
+                    let first_person = view == View::FirstPerson.name();
+                    if value["view"] != view
+                        || (first_person && value["inspector_visible"] != false)
+                    {
+                        return Err(ErrorData::internal_error(
+                            "Viewer returned an unexpected camera view.",
+                            None,
+                        ));
+                    }
+                    if first_person {
+                        value["camera_position_m"] = Value::Null;
+                        value["camera_xyzw"] = Value::Null;
+                    }
+                    let Some(Value::String(png)) =
+                        value.as_object_mut().and_then(|m| m.remove("_png"))
+                    else {
+                        return Err(ErrorData::internal_error(
+                            "Viewer did not return an image.",
+                            None,
+                        ));
+                    };
+                    image = Some(ContentBlock::image(png, "image/png"));
+                }
+                if self.sensors_only || view == Some(View::FirstPerson.name()) {
+                    retain_advertised_fields(&tool, &mut value);
+                }
+                let mut result = CallToolResult::structured(value);
+                result.content.extend(image);
+                result
+            }
+            Ok(Ok(Err(mut error))) => {
+                if self.sensors_only
+                    && let Some(fields) = error.as_object_mut()
+                {
+                    fields.retain(|key, _| matches!(key.as_str(), "code" | "message" | "status"));
+                    if let Some(status) = fields.get_mut("status") {
+                        retain_advertised_fields(&self.get_tool("rover_status").unwrap(), status);
+                    }
+                }
+                CallToolResult::structured_error(error)
+            }
             Ok(Err(_)) => return Err(stopped()),
             Err(_) => CallToolResult::structured_error(json!({
                 "code":"timeout", "message":"Outcome unknown. Read rover_status or retry the identical operation."
             })),
         };
-        if serde_json::to_vec(&result).expect("JSON tool result").len() > MAX_RESULT_BYTES {
+        let limit = MAX_RESULT_BYTES + if view.is_some() { 4 * 1024 * 1024 } else { 0 };
+        if serde_json::to_vec(&result).expect("JSON tool result").len() > limit {
             return Err(ErrorData::internal_error(
                 "Tool result exceeds byte limit. Check rover_status.",
                 None,
@@ -182,14 +339,50 @@ impl ServerHandler for Server {
     }
 }
 
+// rmcp drains pending calls on EOF. Revoke motion immediately, before that
+// grace period, even if the viewer is still executing an action or capture.
+struct ControllerInput<R> {
+    stream: R,
+    cancel: Option<CancelHandle>,
+}
+
+impl<R: AsyncRead + Unpin> AsyncRead for ControllerInput<R> {
+    fn poll_read(
+        mut self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+        buf: &mut ReadBuf<'_>,
+    ) -> Poll<std::io::Result<()>> {
+        let room = buf.remaining();
+        let result = Pin::new(&mut self.stream).poll_read(cx, buf);
+        if result.is_ready()
+            && room != 0
+            && buf.remaining() == room
+            && let Some(handle) = self.cancel.take()
+        {
+            handle.cancel();
+        }
+        result
+    }
+}
+
 #[tokio::main(flavor = "current_thread")]
-async fn serve(queue: mpsc::Sender<Job>) -> Result<(), Box<dyn Error>> {
+async fn serve(
+    queue: mpsc::Sender<Job>,
+    cancel: Option<CancelHandle>,
+    sensors_only: bool,
+) -> Result<(), Box<dyn Error>> {
     let (read, write) = stdio_pipes();
+    let attached = cancel.is_some();
+    let read = ControllerInput {
+        stream: read,
+        cancel,
+    };
     let transport =
         AsyncRwTransport::new_server(read, write).with_max_line_length(MAX_REQUEST_BYTES);
     let server = Server {
         queue,
-        tools: tools(),
+        tools: tools(attached, sensors_only),
+        sensors_only,
     };
     match server.serve(transport).await {
         Ok(service) => {
@@ -205,23 +398,60 @@ async fn serve(queue: mpsc::Sender<Job>) -> Result<(), Box<dyn Error>> {
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let args: Vec<_> = std::env::args_os().skip(1).collect();
-    if !args.is_empty() && args != ["--mode", "local"] {
-        return Err("Usage: rusty-engine-mcp [--mode local]".into());
+    let mut args: Vec<_> = std::env::args().skip(1).collect();
+    let sensors_only = args.last().is_some_and(|arg| arg == "--sensors-only");
+    if sensors_only {
+        args.pop();
     }
+    let client = match args.as_slice() {
+        [] if !sensors_only => None,
+        [mode, local] if !sensors_only && mode == "--mode" && local == "local" => None,
+        [mode, attach, flag, name]
+            if mode == "--mode" && attach == "attach" && flag == "--endpoint" =>
+        {
+            Some(Client::connect(name).map_err(|e| format!("Cannot attach to {name}: {e}"))?)
+        }
+        _ => {
+            return Err(
+                "Usage: rusty-engine-mcp [--mode local | --mode attach --endpoint NAME [--sensors-only]]".into(),
+            );
+        }
+    };
+    let cancel = client.as_ref().map(Client::cancel_handle);
     let (queue, mut jobs) = mpsc::channel::<Job>(QUEUE_SIZE);
     let owner = thread::Builder::new()
         .name("rover-owner".into())
         .spawn(move || {
-            let mut session = Session::new();
-            while let Some(job) = jobs.blocking_recv() {
-                let result = session.handle(job.command);
-                let _ = job.reply.send(result);
+            if let Some(mut client) = client {
+                while let Some(job) = jobs.blocking_recv() {
+                    let request = serde_json::to_value(job.command).expect("typed viewer command");
+                    match client.request(request) {
+                        Ok(result) => {
+                            let _ = job.reply.send(result);
+                        }
+                        Err(error) => {
+                            let message = format!(
+                                "Viewer connection ended ({error}). Reconnect and check status."
+                            );
+                            let _ = job
+                                .reply
+                                .send(Err(json!({"code":"viewer_disconnected","message":message})));
+                            break;
+                        }
+                    }
+                }
+            } else {
+                let mut local = Local::default();
+                while let Some(job) = jobs.blocking_recv() {
+                    let _ = job.reply.send(local.handle(job.command));
+                }
             }
         })?;
-    // EOF drops the async runtime and all senders. Drain accepted work and
-    // destroy Bevy on the same thread that created it.
-    let result = serve(queue);
+    // On EOF, stop an in-flight remote command as well as the stdio relay.
+    let result = serve(queue, cancel.clone(), sensors_only);
+    if let Some(cancel) = cancel {
+        cancel.cancel();
+    }
     owner.join().map_err(|_| "Simulation owner panicked")?;
     result
 }

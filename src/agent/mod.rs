@@ -4,11 +4,20 @@ mod observation;
 mod reach_north;
 mod types;
 
+#[cfg(feature = "mcp")]
+pub mod link;
+#[cfg(feature = "mcp")]
+pub mod session;
+
+#[cfg(feature = "agent-viewer")]
+pub use observation::Frame;
+
 pub use reach_north::{ACTION_TICKS, TASK, TIME_LIMIT};
 pub use types::{Action, EndReason, EpisodeError, Observation, Snapshot, Transition};
 
 use crate::{WorldConfig, headless_app_with, plugins::robot::DriveInput, sim_state::SimControl};
 use bevy::prelude::App;
+#[cfg(not(feature = "agent-viewer"))]
 use observation::Frame;
 
 /// Single owner of the paused Bevy app and its last confirmed physics state.
@@ -94,13 +103,7 @@ impl Episode {
             }
         }
         self.app.insert_resource(DriveInput::default());
-        let snapshot = self.frame.snapshot;
-        Ok(Transition {
-            from_tick: before.snapshot.tick,
-            ticks_advanced: snapshot.tick - before.snapshot.tick,
-            reward: reach_north::reward(before.distance, self.frame.distance, snapshot.terminated),
-            snapshot,
-        })
+        Ok(self.frame.transition_from(before))
     }
 
     fn fault(&mut self) -> EpisodeError {

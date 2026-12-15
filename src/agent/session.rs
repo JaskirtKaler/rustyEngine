@@ -1,6 +1,6 @@
-//! One local stdio connection owns one session. The simulation thread handles
-//! commands serially, including the retry check and the corresponding commit.
-use rusty_engine::{
+//! Shared MCP contract. Validate once, then commit only after physics finishes.
+//! The on-screen driver can span several display frames between the two.
+use crate::{
     agent::{ACTION_TICKS, Action, Episode, EpisodeError, Snapshot, TASK, TIME_LIMIT, Transition},
     sim_state::{HZ, SimConfig},
     world::VERSION,
@@ -26,7 +26,7 @@ impl Id {
 #[schemars(inline)]
 struct NullableId(Option<Id>);
 
-#[derive(Debug, PartialEq, Deserialize, JsonSchema)]
+#[derive(Debug, PartialEq, Deserialize, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Reset {
     instance_id: Id,
@@ -38,18 +38,19 @@ pub struct Reset {
     #[schemars(length(min = 1, max = 20), regex(pattern = "^(0|[1-9][0-9]{0,19})$"))]
     seed: String,
     /// Copy the current episode ID from status. Use null only when idle.
+    #[serde(deserialize_with = "NullableId::deserialize")]
     expected_episode_id: NullableId,
     #[schemars(range(max = TIME_LIMIT))]
     expected_tick: u64,
 }
 
-#[derive(Debug, PartialEq, Deserialize, JsonSchema)]
+#[derive(Debug, PartialEq, Deserialize, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Observe {
     episode_id: Id,
 }
 
-#[derive(Debug, PartialEq, Deserialize, JsonSchema)]
+#[derive(Debug, PartialEq, Deserialize, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Step {
     instance_id: Id,
@@ -66,12 +67,44 @@ pub struct Step {
     turn: f64,
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+#[schemars(inline)]
+pub enum View {
+    Follow,
+    FordSide,
+    Overview,
+    FirstPerson,
+}
+
+impl View {
+    pub fn name(&self) -> &'static str {
+        match self {
+            Self::Follow => "follow",
+            Self::FordSide => "ford_side",
+            Self::Overview => "overview",
+            Self::FirstPerson => "first_person",
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Deserialize, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Capture {
+    /// Null for a paused manual run. Copy viewer_tick as expected_tick.
+    #[serde(deserialize_with = "NullableId::deserialize")]
+    episode_id: NullableId,
+    pub expected_tick: u64,
+    pub view: View,
+}
+
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
 pub enum Command {
     Status,
     Reset(Reset),
     Observe(Observe),
     Step(Step),
+    Capture(Capture),
 }
 
 #[derive(Serialize, JsonSchema)]
@@ -165,24 +198,71 @@ pub struct StepResult {
     transition: Transition,
 }
 
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ViewerStatus {
+    #[serde(flatten)]
+    pub session: StatusResult,
+    pub controller: &'static str,
+    pub viewer_seed: String,
+    pub viewer_tick: u64,
+    pub engine_version: &'static str,
+    pub adapter: String,
+    pub interrupted_ticks: u64,
+    pub last_stop_tick: u64,
+}
+
+// Pose keys remain required for strict clients, including the first-person
+// view where neither absolute position nor orientation is disclosed.
+#[derive(Serialize, JsonSchema)]
+#[schemars(inline)]
+struct NullablePose<const N: usize>(Option<[f32; N]>)
+where
+    [f32; N]: Serialize + JsonSchema;
+
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct CaptureResult {
+    episode_id: NullableId,
+    tick: u64,
+    view: View,
+    width: u32,
+    height: u32,
+    camera_position_m: NullablePose<3>,
+    camera_xyzw: NullablePose<4>,
+    inspector_visible: bool,
+    capture_status: String,
+}
+
+pub enum Work {
+    Reply(Value),
+    Reset(u64),
+    Step(Action),
+    Capture,
+}
+
 struct Run {
     id: Id,
-    episode: Episode,
+    snapshot: Snapshot,
 }
 
 pub struct Session {
     instance_id: Id,
     next_op: u64,
     run: Option<Run>,
+    fault: Option<u64>,
+    attached: bool,
     last: Option<(Command, Value)>,
 }
 
 impl Session {
-    pub fn new() -> Self {
+    pub fn new(attached: bool) -> Self {
         Self {
             instance_id: Id::fresh(),
             next_op: 1,
             run: None,
+            fault: None,
+            attached,
             last: None,
         }
     }
@@ -195,32 +275,31 @@ impl Session {
         }
     }
 
-    fn tick(&self) -> u64 {
-        self.run.as_ref().map_or(0, |run| run.episode.tick())
+    pub fn tick(&self) -> u64 {
+        self.fault
+            .unwrap_or_else(|| self.run.as_ref().map_or(0, |run| run.snapshot.tick))
     }
 
-    fn status(&self) -> StatusResult {
+    pub fn status(&self) -> StatusResult {
         let state = match &self.run {
+            _ if self.fault.is_some() => State::Faulted,
             None => State::Idle,
-            Some(run) => match run.episode.observe() {
-                Err(_) => State::Faulted,
-                Ok(s) if s.terminated => State::Terminated,
-                Ok(s) if s.truncated => State::Truncated,
-                Ok(_) => State::Active,
-            },
+            Some(run) if run.snapshot.terminated => State::Terminated,
+            Some(run) if run.snapshot.truncated => State::Truncated,
+            Some(_) => State::Active,
         };
         StatusResult {
             cursor: self.cursor(self.next_op),
             task: TASK_INFO,
-            mode: "local",
-            capture_supported: false,
+            mode: if self.attached { "attach" } else { "local" },
+            capture_supported: self.attached,
             episode_id: NullableId(self.run.as_ref().map(|run| run.id.clone())),
             tick: self.tick(),
             state,
         }
     }
 
-    fn error(&self, code: &str, message: &str) -> Value {
+    pub fn error(&self, code: &str, message: &str) -> Value {
         json!({"code": code, "message": message, "status": self.status()})
     }
 
@@ -248,21 +327,53 @@ impl Session {
         }
     }
 
-    pub fn handle(&mut self, command: Command) -> Result<Value, Value> {
-        let (instance, op, expected_id, expected_tick) = match &command {
-            Command::Status => return Ok(json!(self.status())),
+    pub fn fault(&mut self, last_confirmed_tick: u64) -> Value {
+        self.fault = Some(last_confirmed_tick);
+        self.last = None;
+        self.episode_error(EpisodeError::Faulted {
+            last_confirmed_tick,
+        })
+    }
+
+    pub fn episode_id(&self) -> Value {
+        json!(self.run.as_ref().map(|r| &r.id))
+    }
+
+    pub fn snapshot(&self) -> Option<&Snapshot> {
+        self.run.as_ref().map(|run| &run.snapshot)
+    }
+
+    pub fn prepare(&self, command: &Command) -> Result<Work, Value> {
+        let (instance, op, expected_id, expected_tick) = match command {
+            Command::Status => return Ok(Work::Reply(json!(self.status()))),
+            Command::Capture(request) => {
+                if !self.attached {
+                    return Err(self.error(
+                        "capture_unavailable",
+                        "Attach to a viewer to capture a frame.",
+                    ));
+                }
+                if request.episode_id.0.as_ref() != self.run.as_ref().map(|r| &r.id) {
+                    return Err(self.stale_episode());
+                }
+                return Ok(Work::Capture);
+            }
             Command::Observe(request) => {
                 let run = self
                     .run
                     .as_ref()
                     .filter(|r| r.id == request.episode_id)
                     .ok_or_else(|| self.stale_episode())?;
-                let snapshot = run.episode.observe().map_err(|e| self.episode_error(e))?;
-                return Ok(json!(ObserveResult {
+                if let Some(last_confirmed_tick) = self.fault {
+                    return Err(self.episode_error(EpisodeError::Faulted {
+                        last_confirmed_tick,
+                    }));
+                }
+                return Ok(Work::Reply(json!(ObserveResult {
                     cursor: self.cursor(self.next_op),
                     episode_id: run.id.clone(),
-                    snapshot,
-                }));
+                    snapshot: run.snapshot,
+                })));
             }
             Command::Reset(r) => (
                 &r.instance_id,
@@ -283,9 +394,9 @@ impl Session {
         // Compare normalized, typed arguments before checking live state.
         if op != self.next_op {
             if let Some((previous, reply)) = &self.last
-                && previous == &command
+                && previous == command
             {
-                return Ok(reply.clone());
+                return Ok(Work::Reply(reply.clone()));
             }
             return Err(self.error(
                 "operation_conflict",
@@ -301,70 +412,61 @@ impl Session {
                 "Observe the current tick and choose an action for that state.",
             ));
         }
-        let next = op
-            .checked_add(1)
-            .ok_or_else(|| self.error("operation_limit", "Restart the local server."))?;
-        let cursor = self.cursor(next);
-        let result = match &command {
-            Command::Reset(r) => self.reset(r, cursor)?,
-            Command::Step(r) => {
-                let run = self.run.as_mut().expect("active episode ID checked above");
-                let action = Action {
-                    throttle: r.throttle,
-                    turn: r.turn,
-                };
-                let transition = run
-                    .episode
-                    .step(action)
-                    .map_err(|e| self.episode_error(e))?;
-                json!(StepResult {
-                    cursor,
-                    episode_id: r.episode_id.clone(),
-                    transition
-                })
+        op.checked_add(1)
+            .ok_or_else(|| self.error("operation_limit", "Restart the session."))?;
+        match command {
+            Command::Reset(request) => {
+                if request.task != TASK {
+                    return Err(self.error("invalid_task", "Use the task from rover_status."));
+                }
+                let seed = request
+                    .seed
+                    .parse::<u64>()
+                    .ok()
+                    .filter(|seed| seed.to_string() == request.seed)
+                    .ok_or_else(|| {
+                        self.error(
+                            "invalid_seed",
+                            "Use a decimal u64 string with no sign or leading zeros.",
+                        )
+                    })?;
+                Ok(Work::Reset(seed))
             }
-            _ => unreachable!("reads return before mutation checks"),
-        };
-        self.next_op = next;
-        self.last = Some((command, result.clone()));
-        Ok(result)
+            Command::Step(request) => {
+                if let Some(last_confirmed_tick) = self.fault {
+                    return Err(self.episode_error(EpisodeError::Faulted {
+                        last_confirmed_tick,
+                    }));
+                }
+                if self.run.as_ref().unwrap().snapshot.reason.is_some() {
+                    return Err(self.episode_error(EpisodeError::Finished));
+                }
+                let action = Action {
+                    throttle: request.throttle,
+                    turn: request.turn,
+                };
+                action.validate().map_err(|e| self.episode_error(e))?;
+                Ok(Work::Step(action))
+            }
+            _ => unreachable!("read-only commands return before mutation checks"),
+        }
     }
 
-    fn reset(&mut self, request: &Reset, cursor: Cursor) -> Result<Value, Value> {
-        if request.task != TASK {
-            return Err(self.error("invalid_task", "Use the task from rover_status."));
-        }
-        let seed = request
-            .seed
-            .parse::<u64>()
-            .ok()
-            .filter(|seed| seed.to_string() == request.seed)
-            .ok_or_else(|| {
-                self.error(
-                    "invalid_seed",
-                    "Use a decimal u64 string with no sign or leading zeros.",
-                )
-            })?;
-        let id = Id::fresh();
-        let snapshot = if let Some(run) = &mut self.run {
-            let result = run.episode.reset(seed);
-            if result.is_ok() {
-                run.id = id.clone();
-            }
-            result.map_err(|e| self.episode_error(e))?
-        } else {
-            let episode = Episode::new(seed).map_err(|e| self.episode_error(e))?;
-            let snapshot = episode.observe().map_err(|e| self.episode_error(e))?;
-            self.run = Some(Run {
-                id: id.clone(),
-                episode,
-            });
-            snapshot
+    pub fn commit_reset(&mut self, command: Command, snapshot: Snapshot) -> Value {
+        let Command::Reset(request) = &command else {
+            unreachable!()
         };
         let config = SimConfig::default();
-        Ok(json!(ResetResult {
+        let id = Id::fresh();
+        self.fault = None;
+        self.run = Some(Run {
+            id: id.clone(),
+            snapshot,
+        });
+        self.next_op += 1;
+        let value = json!(ResetResult {
             initial: ObserveResult {
-                cursor,
+                cursor: self.cursor(self.next_op),
                 episode_id: id,
                 snapshot
             },
@@ -377,7 +479,70 @@ impl Session {
                 lidar_period_ticks: config.lidar_period,
                 imu_period_ticks: config.imu_period,
             },
-        }))
+        });
+        self.last = Some((command, value.clone()));
+        value
+    }
+
+    pub fn commit_step(&mut self, command: Command, transition: Transition) -> Value {
+        let run = self
+            .run
+            .as_mut()
+            .expect("step was validated against a live episode");
+        run.snapshot = transition.snapshot;
+        let episode_id = run.id.clone();
+        self.next_op += 1;
+        let value = json!(StepResult {
+            cursor: self.cursor(self.next_op),
+            episode_id,
+            transition
+        });
+        self.last = Some((command, value.clone()));
+        value
+    }
+}
+
+pub struct Local {
+    session: Session,
+    episode: Option<Episode>,
+}
+
+impl Default for Local {
+    fn default() -> Self {
+        Self {
+            session: Session::new(false),
+            episode: None,
+        }
+    }
+}
+
+impl Local {
+    pub fn handle(&mut self, command: Command) -> Result<Value, Value> {
+        let s = &mut self.session;
+        let result = match s.prepare(&command)? {
+            Work::Reply(reply) => return Ok(reply),
+            Work::Reset(seed) => {
+                let snapshot = if let Some(ep) = &mut self.episode {
+                    ep.reset(seed)
+                } else {
+                    Episode::new(seed).and_then(|ep| self.episode.insert(ep).observe())
+                };
+                snapshot.map(|snapshot| s.commit_reset(command, snapshot))
+            }
+            Work::Step(action) => self
+                .episode
+                .as_mut()
+                .unwrap()
+                .step(action)
+                .map(|transition| s.commit_step(command, transition)),
+            Work::Capture => unreachable!("capture is exclusive to attached viewers"),
+        };
+        result.map_err(|e| match e {
+            EpisodeError::Faulted {
+                last_confirmed_tick,
+            } => s.fault(last_confirmed_tick),
+            _ => s.episode_error(e),
+        })
     }
 }
 
@@ -391,7 +556,10 @@ mod tests {
             schemars::schema_for!(Reset),
             schemars::schema_for!(Observe),
             schemars::schema_for!(Step),
+            schemars::schema_for!(Capture),
             schemars::schema_for!(StatusResult),
+            schemars::schema_for!(ViewerStatus),
+            schemars::schema_for!(CaptureResult),
             schemars::schema_for!(ResetResult),
             schemars::schema_for!(ObserveResult),
             schemars::schema_for!(StepResult),
@@ -417,7 +585,7 @@ mod tests {
 
     #[test]
     fn maximum_seed_round_trips_and_invalid_replacement_preserves_the_run() {
-        let mut session = Session::new();
+        let mut session = Local::default();
         let idle = session.handle(Command::Status).unwrap();
         let reset = |state: &Value, task: &str, seed: &str| {
             Command::Reset(

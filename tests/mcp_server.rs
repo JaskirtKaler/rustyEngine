@@ -1,6 +1,7 @@
 //! Black-box MCP tests. Each client keeps one real stdio process alive.
 #![cfg(feature = "mcp")]
 
+use rusty_engine::agent::link::{Event, Host};
 use serde_json::{Value, json};
 use std::{
     io::{self, BufRead, BufReader, Write},
@@ -356,5 +357,240 @@ fn malformed_and_invalid_actions_do_not_consume_ticks_or_operations() {
     let moved = client.call("rover_step", step(&start));
     assert_eq!(moved["from_tick"], 0);
     assert_eq!(moved["next_op"], 3);
+    client.close();
+}
+
+#[test]
+fn attach_requires_a_running_viewer() {
+    let name = format!("missing-{:016x}", rand::random::<u64>());
+    let run = Command::new(env!("CARGO_BIN_EXE_rusty-engine-mcp"))
+        .args(["--mode", "attach", "--endpoint", &name])
+        .stdin(Stdio::null())
+        .output()
+        .unwrap();
+    assert!(!run.status.success());
+    assert!(run.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&run.stderr).contains("Cannot attach"));
+}
+
+fn next_event(host: &Host) -> Event {
+    let deadline = Instant::now() + TIMEOUT;
+    loop {
+        if let Some(event) = host.poll() {
+            return event;
+        }
+        assert!(Instant::now() < deadline, "viewer event overdue");
+        thread::sleep(Duration::from_millis(1));
+    }
+}
+
+fn attach(sensors_only: bool) -> (Host, u64, Client, Value) {
+    let name = format!("stdio-{:016x}", rand::random::<u64>());
+    let host = Host::bind_for_seed(&name, 12345).unwrap();
+    let mut args = vec!["--mode", "attach", "--endpoint", &name];
+    if sensors_only {
+        args.push("--sensors-only");
+    }
+    let mut client = Client::connect(&args);
+    let Event::Connected(id) = next_event(&host) else {
+        panic!("expected attach")
+    };
+    let list = client.rpc("tools/list", json!({}));
+    let tools = list["result"]["tools"].as_array().unwrap();
+    assert_eq!(tools.len(), 5);
+    for tool in tools {
+        for schema in [&tool["inputSchema"], &tool["outputSchema"]] {
+            assert_eq!(schema["additionalProperties"], false);
+            for key in schema["properties"].as_object().unwrap().keys() {
+                assert!(
+                    schema["required"].as_array().unwrap().contains(&json!(key)),
+                    "{key} missing in {schema}"
+                );
+            }
+        }
+    }
+    (host, id, client, list["result"]["tools"].clone())
+}
+
+#[test]
+fn attached_relay_forwards_capture_as_image_and_revokes_on_eof() {
+    let (host, id, mut client, tools) = attach(false);
+    let capture = tools
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|t| t["name"] == "rover_capture")
+        .unwrap();
+    assert_eq!(
+        capture["inputSchema"]["properties"]["view"]["enum"],
+        json!(["follow", "ford_side", "overview", "first_person"])
+    );
+    let event = || next_event(&host);
+    let args = json!({"episode_id":null,"expected_tick":37,"view":"ford_side"});
+    let request = client.request(
+        "tools/call",
+        json!({"name":"rover_capture","arguments":args}),
+    );
+    let Event::Request(lease, cmd) = event() else {
+        panic!("expected capture")
+    };
+    assert_eq!(lease, id);
+    assert_eq!(cmd, json!({"Capture":args}));
+    // Substitute the GPU byte stream. The viewer tests exercise PNG encoding.
+    let png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=";
+    host.reply(id,Ok(json!({"_png":png,"episode_id":null,"tick":37,"view":"ford_side","width":1,"height":1,
+        "inspector_visible":true,"capture_status":"settled","camera_position_m":[9.,5.,-40.5],"camera_xyzw":[0.,0.,0.,1.]})));
+    let reply = client.receive();
+    assert_eq!(reply["id"], request);
+    let blocks = &reply["result"]["content"];
+    assert_eq!(
+        blocks[1],
+        json!({"type":"image","mimeType":"image/png","data":png})
+    );
+    let metadata = success(reply);
+    assert!(metadata.get("_png").is_none());
+    assert_eq!(metadata["tick"], 37);
+    assert_eq!(metadata["camera_position_m"], json!([9., 5., -40.5]));
+    client.request("tools/call", json!({"name":"rover_status","arguments":{}}));
+    assert!(matches!(event(), Event::Request(lease,cmd) if lease==id && cmd=="Status"));
+    // Closing stdin must interrupt even a pending viewer request.
+    let start = Instant::now();
+    drop(client.child.stdin.take());
+    assert!(matches!(event(),Event::Disconnected(lease) if lease==id));
+    assert!(
+        start.elapsed() < Duration::from_secs(2),
+        "cancel before the SDK drains calls"
+    );
+    assert!(client.child.wait().unwrap().success());
+}
+
+#[test]
+fn sensors_only_limits_both_discovery_and_actual_tool_results() {
+    use rusty_engine::agent::session::Local;
+    let (host, id, mut client, tools) = attach(true);
+    let tool = |name: &str| {
+        tools
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|t| t["name"] == name)
+            .unwrap()
+    };
+    let capture = tool("rover_capture");
+    for schema in [&capture["inputSchema"], &capture["outputSchema"]] {
+        assert_eq!(
+            schema["properties"]["view"]["enum"],
+            json!(["first_person"])
+        );
+    }
+    for field in ["camera_position_m", "camera_xyzw"] {
+        assert_eq!(capture["outputSchema"]["properties"][field]["type"], "null");
+    }
+    for view in ["overview", "ford_side", "follow", "unknown"] {
+        let reply = client.rpc(
+            "tools/call",
+            json!({"name":"rover_capture","arguments":{
+                "episode_id":null,"expected_tick":0,"view":view
+            }}),
+        );
+        assert_eq!(reply["error"]["code"], -32602);
+        assert!(!reply.to_string().contains("ford_side"));
+    }
+    assert!(host.poll().is_none(), "forbidden views reached the viewer");
+    client.request("tools/call", json!({"name":"rover_status","arguments":{}}));
+    assert!(matches!(next_event(&host),Event::Request(_, cmd) if cmd=="Status"));
+    host.reply(
+        id,
+        Err(json!({
+            "code":"busy","message":"Retry later.","reward":7,
+            "status":{"tick":17,"world_pose":[1,2,3]}
+        })),
+    );
+    let error = client.receive();
+    assert_eq!(error["result"]["isError"], true);
+    let body: Value =
+        serde_json::from_str(error["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+    assert_eq!(
+        body,
+        json!({"code":"busy","message":"Retry later.","status":{"tick":17}})
+    );
+
+    // Stand in for the viewer with a full, unrestricted session. Both the
+    // JSON text and structuredContent must contain only the advertised keys.
+    let mut local = Local::default();
+    let mut state = local
+        .handle(rusty_engine::agent::session::Command::Status)
+        .unwrap();
+    for name in ["rover_reset", "rover_observe", "rover_step"] {
+        let args = match name {
+            "rover_reset" => reset(&state),
+            "rover_observe" => json!({"episode_id":state["episode_id"]}),
+            _ => step(&state),
+        };
+        client.request("tools/call", json!({"name":name, "arguments":args}));
+        let Event::Request(lease, command) = next_event(&host) else {
+            panic!("missing request")
+        };
+        assert_eq!(lease, id);
+        let mut full = local
+            .handle(serde_json::from_value(command).unwrap())
+            .unwrap();
+        assert!(full["observation"]["goal_right_forward_m"].is_array());
+        full["observation"]["future_sensor"] = json!(42);
+        host.reply(id, Ok(full.clone()));
+        state = success(client.receive());
+        let schema = &tool(name)["outputSchema"];
+        let lidar = &schema["$defs"]["Observation"];
+        assert_eq!(
+            lidar["required"],
+            json!(["lidar_m", "lidar_valid", "lidar_age_ticks"])
+        );
+        assert_eq!(lidar["properties"].as_object().unwrap().len(), 3);
+        assert!(schema["$defs"].get("Settings").is_none());
+        assert_eq!(state["observation"].as_object().unwrap().len(), 3);
+        let ranges = |v: &Value| {
+            serde_json::from_value::<Vec<f32>>(v["observation"]["lidar_m"].clone()).unwrap()
+        };
+        assert_eq!(ranges(&state), ranges(&full));
+        for key in ["lidar_valid", "lidar_age_ticks"] {
+            assert_eq!(state["observation"][key], full["observation"][key]);
+        }
+        for key in ["settings", "reward"] {
+            assert!(schema["properties"].get(key).is_none());
+            full.as_object_mut().unwrap().remove(key);
+        }
+        full["observation"] = state["observation"].clone();
+        assert_eq!(state, full);
+    }
+    let args = json!({"episode_id":state["episode_id"],"expected_tick":state["tick"],"view":"first_person"});
+    for (view, inspector) in [
+        ("follow", false),
+        ("first_person", true),
+        ("first_person", false),
+    ] {
+        client.request(
+            "tools/call",
+            json!({"name":"rover_capture","arguments":args}),
+        );
+        assert!(
+            matches!(next_event(&host), Event::Request(lease,cmd) if lease == id && cmd == json!({"Capture":args}))
+        );
+        host.reply(id, Ok(json!({
+            "_png":"YWJj","episode_id":state["episode_id"],"tick":state["tick"],
+            "width":1,"height":1,"view":view,"inspector_visible":inspector,"capture_status":"settled",
+            "camera_position_m":[9.,5.,-40.5],"camera_xyzw":[0.,0.,0.,1.],"extra_pose":[1.,2.,3.]
+        })));
+        let reply = client.receive();
+        if view != "first_person" || inspector {
+            assert!(reply["error"].is_object() && !reply.to_string().contains("YWJj"));
+        } else {
+            assert_eq!(reply["result"]["content"][1]["data"], "YWJj");
+            let metadata = success(reply);
+            assert_eq!(metadata["inspector_visible"], false);
+            assert_eq!(metadata.get("camera_position_m"), Some(&Value::Null));
+            assert_eq!(metadata.get("camera_xyzw"), Some(&Value::Null));
+            assert!(metadata.get("extra_pose").is_none());
+        }
+    }
     client.close();
 }

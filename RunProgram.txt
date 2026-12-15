@@ -3,11 +3,70 @@ Run all commands below from that folder.
 
 Drive the rover yourself in the 3D forest
 cargo run --locked -- --world forest --seed 12345
+Press V to switch between the rover camera and orbit. The rover view hides the map.
+
+
+Watch a GPT agent drive in the 3D forest
+========================================
+1. In a desktop terminal with GPU access, build the server, then launch
+the viewer. Keep the forest window open.
+
+cargo build --locked --release --no-default-features --features mcp --bin rusty-engine-mcp
+cargo run --locked --features agent-viewer -- --world forest --seed 12345 --agent-endpoint forest-demo
+
+2. In a second terminal at the repository root, print the server path.
+macOS or Linux
+printf '%s\n' "$PWD/target/release/rusty-engine-mcp"
+Windows PowerShell
+(Resolve-Path .\target\release\rusty-engine-mcp.exe).Path
+
+3. Add this MCP server in Codex, or see docs/mcp/README.md for the TOML.
+  Name       rusty_live
+  Transport  stdio
+  Command    Paste the full server path above as one value.
+  Arguments  --mode attach --endpoint forest-demo
+
+4. Restart the connection. Click Allow control in the viewer when your
+agent requests access. Take back control stops the drive.
+
+Try this prompt in a connected agent chat
+  Use rusty_live only. Check rover_status for attach mode and approval.
+  If idle, reset reach_north_v1 with viewer_seed from status. Drive the
+  rover toward the waypoint using rover_step, the goal cue and LiDAR.
+  Capture the ford_side view about 16 m before the goal and an overview
+  at the end. Stop if I take back control. Show the images and result.
+
+The rover pauses between decisions, including while GPT thinks.
+
+Drive using only the mounted camera and LiDAR
+============================================
+Use the same viewer. Change the MCP server arguments in step 3 and reconnect.
+  Arguments  --mode attach --endpoint forest-demo --sensors-only
+
+  Use rusty_live only. After approval, reset the idle viewer with its seed.
+  Capture first_person at the returned tick. Drive off the trail using
+  only the camera and valid LiDAR beams. Stop in a clearing.
+
+To check two images and one short action without GPT, disconnect other
+controllers, run this command and click Allow control.
+
+cargo run --locked --no-default-features --features mcp-client --example forest_agent -- --endpoint forest-demo --first-person
+
+
+Watch a live test drive without GPT
+===================================
+Run step 1 above. Leave the viewer open and disconnect other controllers.
+In a second terminal run the Rust demo and click Allow control within 90 s.
+
+cargo run --locked --no-default-features --features mcp-client --example forest_agent -- --endpoint forest-demo --capture
+
+The demo saves PNGs under target/agent-captures. Omit --capture for
+continuous driving. Append --straight to skip the steering challenge.
 
 
 Test the local MCP server
 =========================
-MCP runs its own forest without a 3D window. The desktop rover stays separate.
+Local mode runs its own forest without a 3D window.
 
 1. Build the server once and repeat after changing the server or simulation.
 cargo build --locked --release --no-default-features --features mcp --bin rusty-engine-mcp
@@ -23,8 +82,8 @@ on the last line. If the server executable is missing, repeat step 1.
 cargo run --locked --no-default-features --features mcp-client --example forest_agent -- --straight
 
 
-Test with an AI agent
-=====================
+Test a headless AI agent
+========================
 After step 1, print the server's full path using the command for your system.
 
 macOS or Linux
