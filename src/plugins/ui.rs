@@ -1,0 +1,305 @@
+//! Viewer-only inspector. Controls enqueue simulation changes for the next frame.
+use super::{
+    forest_view::{ViewSettings, VisualChunks},
+    robot::{DriveTelemetry, Rover, Wheel},
+    sensors::{ImuReading, LidarScan, MAX_RANGE, RAY_COUNT},
+    streaming::{GroundChunk, PhysicsChunks},
+};
+use crate::{
+    sim_state::{HZ, SimConfig, SimControl, SurfaceType},
+    world::{Environment, WorldConfig},
+};
+mod forest_map;
+use bevy::{ecs::system::SystemParam, prelude::*};
+use bevy_egui::{EguiContexts, EguiPlugin, EguiPrimaryContextPass, egui};
+use bevy_rapier3d::prelude::{DebugRenderContext, Velocity};
+use egui::{Color32, RichText, Slider, Ui};
+
+const AQUA: Color32 = Color32::from_rgb(93, 225, 211);
+const DIM: Color32 = Color32::from_rgb(162, 180, 197);
+const PANEL: Color32 = Color32::from_rgb(20, 28, 38);
+const BORDER: Color32 = Color32::from_rgb(56, 72, 89);
+const GOLD: Color32 = Color32::from_rgb(255, 183, 80);
+
+pub struct InspectorUiPlugin;
+
+impl Plugin for InspectorUiPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_plugins(EguiPlugin::default())
+            .add_systems(EguiPrimaryContextPass, inspector);
+    }
+}
+
+#[derive(SystemParam)]
+struct Telemetry<'w, 's> {
+    chassis: Single<
+        'w,
+        's,
+        (
+            &'static Transform,
+            &'static Velocity,
+            &'static DriveTelemetry,
+        ),
+        With<Rover>,
+    >,
+    wheels: Query<'w, 's, (&'static Transform, &'static Wheel)>,
+    lidar: Res<'w, LidarScan>,
+    imu: Res<'w, ImuReading>,
+    world: Res<'w, WorldConfig>,
+    physics: Res<'w, PhysicsChunks>,
+    visuals: Res<'w, VisualChunks>,
+    ground: Query<'w, 's, &'static GroundChunk>,
+    camera: Single<'w, 's, &'static Transform, With<Camera3d>>,
+}
+
+/// Keep all tuning controls reachable on smaller displays via vertical scroll.
+fn inspector(
+    mut contexts: EguiContexts,
+    mut control: ResMut<SimControl>,
+    mut config: ResMut<SimConfig>,
+    mut wireframes: ResMut<DebugRenderContext>,
+    mut view: ResMut<ViewSettings>,
+    telemetry: Telemetry,
+) -> Result {
+    let ctx = contexts.ctx_mut()?;
+    let forest = telemetry.world.environment == Environment::Forest;
+    egui::Window::new("Rover inspector")
+        .anchor(egui::Align2::LEFT_TOP, [16., 16.])
+        .title_bar(false)
+        .resizable(false)
+        .default_width(294.0)
+        .max_height((ctx.content_rect().height() - 68.).max(100.))
+        .vscroll(true)
+        .frame(egui::Frame::new().inner_margin(16).fill(PANEL)
+            .corner_radius(12).stroke((1.0, BORDER)))
+        .show(ctx, |ui| {
+            ui.set_width(294.0);
+            ui.spacing_mut().item_spacing = egui::vec2(8., 7.);
+            ui.spacing_mut().slider_width = 125.;
+            ui.visuals_mut().override_text_color = Some(Color32::from_rgb(223, 233, 242));
+            ui.visuals_mut().selection.bg_fill = Color32::from_rgb(41, 130, 138);
+            ui.visuals_mut().widgets.inactive.weak_bg_fill = BORDER;
+            ui.horizontal(|ui| {
+                ui.label(RichText::new("Rover lab").size(23.).strong());
+                let (status, color) = if control.paused { ("PAUSED", GOLD) } else { ("RUNNING", AQUA) };
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    ui.label(RichText::new(status).monospace().color(color).strong());
+                });
+            });
+            ui.label(RichText::new(format!("T + {:07.2} s     {} Hz     #{:06}",
+                control.tick as f64 / HZ as f64, HZ, control.tick)).monospace().color(DIM));
+            playback(ui, &mut control);
+            if forest {
+                section(ui, "EARTH   /   TEMPERATE FOREST");
+                forest_controls(ui, &mut view, &telemetry);
+            }
+            section(ui, "ROVER TELEMETRY");
+            show_telemetry(ui, &telemetry);
+            section(ui, "ENVIRONMENT");
+            environment(ui, &mut config, forest);
+            ui.separator();
+            ui.horizontal(|ui| {
+                ui.checkbox(&mut control.debug, "Sensor gizmos");
+                ui.checkbox(&mut wireframes.enabled, "Colliders");
+            });
+            ui.label(RichText::new("WASD  Drive     Shift  Half steer     F  Recenter\nLeft drag  Pan     Right drag  Orbit     Scroll  Zoom")
+                .color(DIM).size(12.));
+        });
+    if forest && view.map && ctx.content_rect().width() > 680. && ctx.content_rect().height() > 390.
+    {
+        forest_map::show(ctx, &telemetry, view.full);
+    }
+    Ok(())
+}
+
+fn forest_controls(ui: &mut Ui, view: &mut ViewSettings, data: &Telemetry) {
+    ui.monospace(format!(
+        "Seed {}   ·   v{}",
+        data.world.seed, data.world.version
+    ));
+    ui.horizontal(|ui| {
+        ui.checkbox(&mut view.map, "Overhead map");
+        ui.checkbox(&mut view.diagnostics, "Diagnostics");
+    });
+    ui.collapsing("View distances", |ui| {
+        ui.add(
+            Slider::new(&mut view.full, 5.0..=50.)
+                .suffix(" m")
+                .text("Full detail"),
+        );
+        ui.add(
+            Slider::new(&mut view.medium, view.full..=140.)
+                .suffix(" m")
+                .text("Medium"),
+        );
+        ui.add(
+            Slider::new(&mut view.distance, view.medium.max(50.)..=250.)
+                .suffix(" m")
+                .text("Draw distance"),
+        );
+    });
+    if view.diagnostics {
+        let p = &data.physics;
+        let v = &data.visuals;
+        let [near, mid, far] = v.levels;
+        ui.monospace(format!(
+            "Physics   {} tiles · {} colliders\nVisual    {near} / {mid} / {far}   ·   {} meshes\nUploads   {} now · {} waiting\nJobs      0   ·   tile max {:.2} ms",
+            p.len(), p.colliders(), v.mesh_count(), v.uploaded, v.pending, p.max_generation.as_secs_f64() * 1000.));
+    }
+}
+
+fn section(ui: &mut Ui, title: &str) {
+    ui.separator();
+    ui.label(RichText::new(title).color(AQUA).strong().size(11.5));
+}
+
+fn playback(ui: &mut Ui, control: &mut SimControl) {
+    ui.horizontal(|ui| {
+        let label = if control.paused { "Play" } else { "Pause" };
+        let play = egui::Button::new(RichText::new(label).strong().color(PANEL)).fill(AQUA);
+        if ui.add_sized([86., 29.], play).clicked() {
+            control.paused = !control.paused;
+        }
+        if ui
+            .add_sized([74., 29.], egui::Button::new("Step"))
+            .clicked()
+        {
+            control.step_requested = true;
+        }
+        if ui
+            .add_sized([116., 29.], egui::Button::new("Reset episode"))
+            .clicked()
+        {
+            control.reset_requested = true;
+        }
+    });
+    ui.add(
+        Slider::new(&mut control.time_scale, 0.25..=10.0)
+            .step_by(0.25)
+            .suffix("×")
+            .text("Time scale"),
+    );
+}
+
+fn xyz(v: Vec3) -> String {
+    format!("{:6.2} {:6.2} {:6.2}", v.x, v.y, v.z)
+}
+
+/// Report wheel patches in front-left, front-right, rear-left, rear-right order.
+fn show_telemetry(ui: &mut Ui, data: &Telemetry) {
+    let (pose, velocity, drive) = *data.chassis;
+    let mut patches = [String::new(), String::new(), String::new(), String::new()];
+    for (pose, wheel) in &data.wheels {
+        let i = usize::from(wheel.axle_z > 0.0) * 2 + usize::from(wheel.side > 0.0);
+        let patch = data.world.sample(pose.translation.x, pose.translation.z);
+        patches[i] = if patch.water.is_some() && patch.material != SurfaceType::Water {
+            format!("Wet {:?}", patch.material)
+        } else {
+            format!("{:?}", patch.material)
+        };
+    }
+    egui::Grid::new("telemetry")
+        .spacing([10., 5.])
+        .show(ui, |ui| {
+            for (label, value) in [
+                (
+                    "Drive / turn",
+                    format!(
+                        "{:+.2} m/s  {:+.0}°/s",
+                        drive.forward_speed,
+                        drive.yaw_rate.to_degrees()
+                    ),
+                ),
+                (
+                    "Grade / load",
+                    format!(
+                        "{:+.0}%   {}/4 tires",
+                        100. * drive.grade,
+                        drive.loaded_wheels
+                    ),
+                ),
+                ("Position  m", xyz(pose.translation)),
+                ("Velocity  m/s", xyz(velocity.linear)),
+                ("Front  L / R", format!("{} / {}", patches[0], patches[1])),
+                ("Rear   L / R", format!("{} / {}", patches[2], patches[3])),
+                (
+                    "LiDAR  m",
+                    data.lidar.min_max().map_or_else(
+                        || "No returns".into(),
+                        |(lo, hi)| format!("{lo:.2} min   {hi:.2} max"),
+                    ),
+                ),
+            ] {
+                ui.colored_label(DIM, label);
+                ui.monospace(value);
+                ui.end_row();
+            }
+        });
+    if drive.water_depth > 0. {
+        ui.horizontal(|ui| {
+            ui.colored_label(DIM, "Water depth");
+            ui.monospace(format!("{:.2} m", drive.water_depth));
+            if drive.loaded_wheels == 0 {
+                ui.colored_label(GOLD, "No tire traction");
+            }
+        });
+    }
+    // A bar per azimuth. Dropouts leave gaps and a full-height bar is 30 m.
+    let (rect, _) =
+        ui.allocate_exact_size(egui::vec2(ui.available_width(), 38.), egui::Sense::hover());
+    ui.painter()
+        .rect_filled(rect, 4, Color32::from_rgb(11, 18, 26));
+    let width = (rect.width() - 8.) / RAY_COUNT as f32;
+    for (i, distance) in data.lidar.distances.iter().enumerate() {
+        if let Some(d) = distance {
+            let h = (d / MAX_RANGE * (rect.height() - 8.)).max(1.);
+            let p = rect.left_bottom() + egui::vec2(6. + i as f32 * width, -4. - h);
+            let bar = egui::Rect::from_min_size(p, egui::vec2(width - 4., h));
+            ui.painter()
+                .rect_filled(bar, 2, if *d < 2.0 { GOLD } else { AQUA });
+        }
+    }
+    ui.collapsing("Inertial sensors", |ui| {
+        ui.monospace(format!(
+            "m/s²   {}\nrad/s  {}",
+            xyz(data.imu.acceleration),
+            xyz(data.imu.angular_velocity)
+        ));
+    });
+}
+
+fn environment(ui: &mut Ui, cfg: &mut SimConfig, forest: bool) {
+    ui.add(Slider::new(&mut cfg.gravity, 0.0..=25.0).text("Gravity  m/s²"));
+    ui.add(
+        Slider::new(&mut cfg.lidar_noise, 0.0..=0.5)
+            .fixed_decimals(3)
+            .text("LiDAR σ  m"),
+    );
+    ui.collapsing("Surface friction", |ui| {
+        for (label, multiplier) in [
+            ("Asphalt", &mut cfg.asphalt_grip),
+            ("Mud", &mut cfg.mud_grip),
+            ("Ice", &mut cfg.ice_grip),
+        ] {
+            if forest && label != "Mud" {
+                continue;
+            }
+            ui.add(Slider::new(multiplier, 0.0..=3.0).suffix("×").text(label));
+        }
+    });
+    ui.collapsing("Wind and water", |ui| {
+        let Vec3 { x, y, z } = &mut cfg.wind;
+        for (axis, value) in [("X", x), ("Y", y), ("Z", z)] {
+            ui.add(Slider::new(value, -20.0..=20.0).text(format!("Wind {axis}  m/s")));
+        }
+        ui.add(Slider::new(&mut cfg.water_density, 0.0..=1500.0).text("Density  kg/m³"));
+        ui.add(Slider::new(&mut cfg.water_drag, 0.0..=3.0).text("Drag Cd"));
+    });
+    ui.collapsing("Sensor sampling", |ui| {
+        ui.add(Slider::new(&mut cfg.lidar_period, 1..=HZ).text("LiDAR ticks"));
+        ui.add(Slider::new(&mut cfg.dropout, 0.0..=1.0).text("Dropout"));
+        ui.add(Slider::new(&mut cfg.imu_period, 1..=HZ).text("IMU ticks"));
+        ui.add(Slider::new(&mut cfg.imu_noise, 0.0..=0.5).text("IMU σ"));
+        ui.add(Slider::new(&mut cfg.imu_drift, -0.1..=0.1).text("Drift  rad/s²"));
+    });
+}

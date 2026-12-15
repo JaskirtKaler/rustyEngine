@@ -1,0 +1,48 @@
+[package]
+name = "rusty-engine"
+default-run = "rusty-engine"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97.1"
+license = "MIT"
+description = "A fixed-step rover simulator with a desktop inspector and a headless runner"
+
+[[bin]]
+name = "rusty-engine-mcp"
+path = "src/bin/rusty-engine-mcp.rs"
+required-features = ["mcp"]
+
+[[example]]
+name = "forest_agent"
+required-features = ["mcp-client"]
+
+[features]
+default = ["viewer"]
+viewer = [
+    "bevy/default_app", "bevy/bevy_winit", "bevy/x11", "bevy/keyboard", "bevy/mouse",
+    "bevy/3d_bevy_render", "bevy/scene",
+    "bevy_rapier3d/debug-render-3d", "dep:bevy_egui",
+]
+dev = ["viewer", "bevy/dynamic_linking"]
+mcp = ["dep:rmcp", "dep:tokio", "dep:serde", "dep:serde_json", "dep:schemars", "rand/thread_rng"]
+mcp-client = ["mcp", "rmcp/client", "rmcp/transport-child-process"]
+
+[dependencies]
+rand = { version = "0.10", default-features = false }
+rand_distr = "0.6"
+bevy = { version = "=0.20.1", default-features = false, features = ["std", "async_executor", "multi_threaded"] }
+bevy_rapier3d = { version = "=0.37.0", default-features = false, features = ["dim3", "parallel"] }
+bevy_egui = { version = "=0.43.2", optional = true, default-features = false, features = ["render", "default_fonts"] }
+rmcp = { version = "3.14", optional = true, default-features = false, features = ["server", "transport-io", "base64"] }
+tokio = { version = "1", optional = true, features = ["rt", "macros", "sync", "time"] }
+serde = { version = "1", optional = true, features = ["derive"] }
+serde_json = { version = "1", optional = true }
+schemars = { version = "1", optional = true }
+
+[profile.dev]
+opt-level = 1
+debug = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+debug = 0

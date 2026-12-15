@@ -1,0 +1,65 @@
+Open a terminal in the repository root, the folder containing Cargo.toml.
+Run all commands below from that folder.
+
+Drive the rover yourself in the 3D forest
+cargo run --locked -- --world forest --seed 12345
+
+
+Test the local MCP server
+=========================
+MCP runs its own forest without a 3D window. The desktop rover stays separate.
+
+1. Build the server once and repeat after changing the server or simulation.
+cargo build --locked --release --no-default-features --features mcp --bin rusty-engine-mcp
+
+2. Run a test drive. The example starts and stops the server automatically.
+cargo run --locked --no-default-features --features mcp-client --example forest_agent
+
+This uses a Rust controller on seed 12345. It turns right, then steers back
+toward the goal. No GPT model or API key is needed. Look for reason="goal"
+on the last line. If the server executable is missing, repeat step 1.
+
+3. Optional comparison drive with steering turned off
+cargo run --locked --no-default-features --features mcp-client --example forest_agent -- --straight
+
+
+Test with an AI agent
+=====================
+After step 1, print the server's full path using the command for your system.
+
+macOS or Linux
+printf '%s\n' "$PWD/target/release/rusty-engine-mcp"
+
+Windows PowerShell
+(Resolve-Path .\target\release\rusty-engine-mcp.exe).Path
+
+Add a local server in your MCP client. This uses standard input and output
+(stdio), so you do not need an IP address or port.
+
+  Name       rusty_engine
+  Transport  stdio
+  Command    Paste the full path printed above as a single value.
+  Arguments  --mode local
+
+Keep the full path in your local client settings. The client starts the server.
+Keep the same connection open for the drive. Disconnecting ends the episode.
+
+Try this prompt in a connected agent chat
+  Call rover_status. If an episode already exists, report its state and stop.
+  Otherwise, call rover_reset with task reach_north_v1 and seed "12345".
+  Call rover_step once with throttle 1 and turn 0, then call rover_observe
+  twice. Report the tick and nearest valid LiDAR reading for each observation.
+
+Expect tick 12 and about 10.12 m on both reads. Only rover_step advances time.
+
+Optional standalone startup check
+=================================
+macOS or Linux
+./target/release/rusty-engine-mcp --mode local
+
+Windows PowerShell
+.\target\release\rusty-engine-mcp.exe --mode local
+
+It waits silently for MCP messages. Press Ctrl+C to stop it.
+
+See docs/mcp/README.md for the Codex configuration and recorded test runs.

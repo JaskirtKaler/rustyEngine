@@ -1,0 +1,130 @@
+# Rusty Engine
+
+A local 3D rover simulator in Rust. Drive a four-wheel differential rover on a 24 × 30 m test track or explore a streaming temperate forest on Earth. Both environments run without asset downloads and support headless episodes.
+
+## First run
+
+Use stable Rust 1.97.1 or newer. On macOS use the Xcode command-line tools. On Windows use the MSVC toolchain with the C++ build tools and Windows SDK. The viewer needs a graphics adapter. The first build compiles the Bevy dependencies with optimizations enabled.
+
+| Goal | Command |
+| --- | --- |
+| Drive on the default test track | `cargo run --locked` |
+| Explore the forest | `cargo run --locked -- --world forest --seed 12345` |
+| Run the same binary without a window | `cargo run --locked -- --headless --steps 120 --throttle 1` |
+| Build without graphics or windowing dependencies | `cargo run --locked --no-default-features -- --headless --steps 720 --throttle 1` |
+| Iterate with Bevy dynamic linking | `cargo run --locked --features dev` |
+| Build the standalone desktop executable | `cargo build --locked --release` |
+
+Try the 120-step run first. The rover starts at (0, 0.52, 6) m. It should travel about 2.4 m down the asphalt in one simulated second. The 720-step run reaches the basin. Add `--turn 0.75` to steer right. Without input the rover stays at the launch point. Each run prints final position, velocity and LiDAR range extrema.
+
+## Drive and inspect
+
+| Control | Action |
+| --- | --- |
+| W / S | Forward / reverse |
+| A / D | Rotate the nose left / right. Use alone to pivot or with W / S to drive a curve |
+| Shift + A / D | Half steering for small corrections, with the same throttle input |
+| Release WASD | Brake all four wheels |
+| Right drag / left drag | Orbit / pan |
+| Scroll / F | Zoom / recenter |
+| Pause, Step, Reset episode | Freeze, advance one tick, or return to spawn and recenter the camera |
+| Sensor gizmos / Colliders | Show rays, contact normals and forces / show Rapier shapes |
+
+On the track, ice is on the left and mud is on the right. Drive straight past the amber markings to enter the water. The inspector reports the surface under each wheel. Its 16 bars show LiDAR distances from left to right. A full bar represents 30 m and an empty slot represents a missing sample.
+
+**Drive / turn** shows forward speed and turn rate. Positive values mean forward and right. **Grade / load** shows the slope along the rover's heading and how many tires are supporting weight. A positive grade means the nose points uphill. In water the panel also shows the depth to the bed under the chassis. Once all four tires lose contact, the wheels cannot propel or steer the floating rover. Use the shallow ford to cross.
+
+**Reset episode** keeps your environment, pause state and time scale. It clears the scan, motion and physics history. Release any drive keys held during reset and press them again to move. If paused, use **Step** or **Play** for a new scan.
+
+## Drive the forest route
+
+These commands use **Earth · temperate forest**, seed **12345**, generator **v1**. The second runs the same start and 20 seconds of full throttle without a display.
+
+```sh
+cargo run --locked -- --world forest --seed 12345
+cargo run --locked --no-default-features -- --headless --world forest --seed 12345 --steps 2400 --throttle 1
+```
+
+1. Start at X = 0, Z = 6 facing north (−Z). Look right for the 13 m fir at (8.60, −0.25). Its trunk crosses the chunk edge. The first scan sees it about 10.13 m away with noise disabled.
+2. Hold **W** along the dirt trail. To take the east spur at full speed, start holding **D** near Z = −8.75 m. Release **D** when the heading at the top of the map reaches **082°**. Momentum should carry you close to east (090°) on the trail at Z = −16. Use **Shift + A / D** to correct your line. The lake lies north of the spur's end at (48, −16).
+3. For the ford, continue straight at the junction. The crossing at (0, −42) is 14 cm deep. The wheel display marks submerged mud as **Wet Mud**. At 20 seconds the powered test reaches Z ≈ −73.62.
+4. To see regeneration, set **View distances** to 25 / 50 / 50 m. Drive north to about Z = −116 (29 seconds from spawn). The starting fir's tile has left both streams. Reverse with **S** and follow the trail back to the clearing. The same fir should reappear. Use **F** to recenter the camera.
+
+The north-up overhead map spans 68 m around the rover. Lavender lines show the last LiDAR scan and dots show measurements under 30 m. The orange ring shows the camera's full-detail radius. Pan while paused to move the ring independently. The map hides on small windows. Add `--diagnostics` to either command for chunk counts and timings, or enable **Diagnostics** in the inspector.
+
+## Drive with an MCP agent
+
+Build the local server and run the [Rust example agent](./examples/forest_agent.rs) from the project root.
+
+```sh
+cargo build --locked --release --no-default-features --features mcp --bin rusty-engine-mcp
+cargo run --locked --no-default-features --features mcp-client --example forest_agent
+```
+
+The example launches one server over standard I/O, deliberately turns off course, then uses the goal bearing and gyroscope to steer toward the north waypoint. Append `-- --straight` to the second command for the reference drive. The server has its own headless forest. It advances only when the client steps, so a pause between decisions costs no simulated time.
+
+See [local client setup and recorded runs](./docs/mcp/README.md) for the four tools, Codex configuration, retry rules and transcripts.
+
+## System overview
+
+The project pins Bevy 0.20.1, bevy_rapier3d 0.37.0 with parallel physics, and bevy_egui 0.43.2. The default build includes the desktop viewer. The `dev` feature opts into a separate Bevy dynamic library for iteration. See [Cargo.toml](./Cargo.toml) and the [linker settings](./.cargo/config.toml).
+
+```mermaid
+flowchart LR
+    Window["Viewer · WASD and inspector"] --> Core["CoreSimPlugin"]
+    CLI["Headless · fixed actions"] --> Core
+    Core --> Physics["Rover and scanner coverage"]
+    Physics --> Loads["Motors and environmental forces"]
+    Course["World source"] --> Physics
+    Course --> Render["Camera-dependent meshes"]
+    Window --> Render
+    Loads --> Step["Rapier · two substeps"]
+    Step --> Sensors["LiDAR and IMU"]
+    Sensors --> Output["Telemetry"]
+```
+
+### Subdirectories and system boundaries
+
+- [Runtime](./src/README.md) covers the CLI, library entry points, clock, reset and configuration. Start at [CoreSimPlugin](./src/lib.rs) when changing system order.
+- [Plugins](./src/plugins/README.md) describes the physical model, terrain queries, sensor conventions, optional GLB props and viewer integration.
+- [Forest design and measurements](./FOREST_DESIGN.md) covers generation, residency, precision and verification. The [design review](./critic_report.md) records decisions and remaining risks.
+- [The MCP design guide](./MCP_AGENT_GUIDE.md) describes the implemented episode core and local server (A and B), plus future viewer attachment, capture and training work.
+- [Episode tests](./tests/episodes.rs) show how to control a headless Bevy app from Rust.
+
+### Global invariants
+
+- One world unit equals one metre. Y is up, forward is local −Z, and right is +X. Positions use metres, mass uses kilograms and angular rates use radians per second. [src/plugins/robot.rs:spawn_robot] [src/lib.rs:update_gravity]
+- Physics runs at 120 Hz. Every tick samples forces, advances Rapier twice at 1/240 s, writes back poses, samples due sensors and increments the tick. The time-scale control changes how many ticks run. [src/lib.rs:CoreSimPlugin] [src/lib.rs:update_clock] [src/sim_state.rs:HZ]
+- Per-tick noise seeds support replay. The tests compare trajectories and ranges with tolerances on the same machine. Floating-point and parallel solver behavior can vary across platforms. [src/plugins/sensors.rs:sample_lidar] [src/plugins/sensors.rs:sample_imu]
+
+### Global side effects
+
+The viewer creates a window, reads input and can load optional local props. Headless runs use in-memory state and print one summary to stdout. Reset clears motion, joints, sensor history and the episode counter. [src/main.rs:viewer::run] [src/main.rs:run_rollout] [src/lib.rs:reset_episode]
+
+## System verification
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+cargo test --locked --no-default-features
+cargo test --locked --no-default-features --features mcp
+```
+
+The display-free viewer tests check material pipeline changes near the ford, feed keyboard input and click the inspector's reset button. [Forest tests](./tests/forest.rs) include physical travel, eviction and replay. Check lighting, crossfades and materials on a graphics-capable desktop.
+
+Run `cargo test --locked --no-default-features --test surfaces -- --nocapture` to compare [one-second launches](./tests/surfaces.rs) on dirt, grass and the submerged ford bed. The test repeats the wet run with only water drag disabled to separate drag from mud grip and soil resistance.
+
+Run `cargo test --locked --no-default-features --test terrain_driving -- --nocapture` to replay the [steering and braking trials](./tests/terrain_driving.rs). These include the east turn, a hill start, a shallow crossing and a floating rover. For a single run, append `--diagnostics` to a headless command to print the drive readings.
+
+## What still needs validation
+
+1. Measure speed, braking distance and turning radius on each dry surface. The motor, grip and soil coefficients are starting estimates. The four-point buoyancy model assumes modest hull tilt.
+2. Run the same scenarios on macOS and Windows and record tolerances, including repeatability after resets. Test the release viewer on each GPU.
+3. Before training, define observations, action duration, reward, termination and episode seeds. The planned Python Gymnasium bridge can use `headless_app()`. PyO3 and training code are outside this first milestone.
+
+## Keeping the code map current
+
+When updating a plugin, revise its interface, invariants and side effects in the nearest README. In [Graphify](https://app.graphify.com), select the repository or fork you're working on under Repositories. Compare the indexed commit with `git rev-parse HEAD` before relying on the graph. Inspect local changes directly until a push is indexed.
+
+[MIT license](./LICENSE)
