@@ -134,7 +134,7 @@ The scene scanner needs the `zstd` executable. The [release checker](../../tools
 
 The local locked suites passed with 83 headless tests, 98 default viewer tests, 99 headless MCP tests and 133 tests across all targets with viewer, agent and client. The suites overlap. Formatting, Clippy with warnings denied, Git whitespace checks, all 72 package entries and all three remapped release programs passed.
 
-The [CI workflow](../../.github/workflows/verification.yml) covers the two locked feature suites, reset checks and linting on macOS and Windows. It also checks the expanded Blender scene, Cargo archive, model conversion, dependency advisories and redacted secret scans. These jobs require a push or a workflow run. Local tests here used macOS. Windows execution and hosted CI remain unverified.
+The [verification workflow](../../.github/workflows/verification.yml) runs only on manual request. Pushes and pull requests leave it idle. To request the hosted checks, choose **Actions → Simulator verification → Run workflow**. The jobs cover the locked feature suites, reset checks and linting on macOS and Windows, plus asset privacy, packaging, model conversion and dependency checks. The results above come from local macOS tests.
 
 For intentional asset changes, inspect the source changes and regenerate the resolved data first. Update the checked-in fingerprints and review the diff before release.
 
