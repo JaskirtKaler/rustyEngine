@@ -1,13 +1,17 @@
 //! Private, one-controller transport between a local MCP relay and the viewer.
 //! Only owned JSON crosses the thread boundary. Pairing authenticates the local
 //! process. The viewer still decides whether to grant it control.
+use super::session::Profile;
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::Value;
 use std::{
     fs::{self, File, OpenOptions},
     io::{self, ErrorKind, Write},
     path::PathBuf,
-    sync::{Arc, Mutex},
+    sync::{
+        Arc, Mutex,
+        atomic::{AtomicBool, Ordering},
+    },
     thread,
     time::Duration,
 };
@@ -18,9 +22,9 @@ use tokio::{
     time::timeout,
 };
 
-// Version 2 requires the independent first-person render target. An older
-// viewer cannot fulfill the capture schema exposed by this relay.
-const VERSION: &str = concat!("rover-link-2/", env!("CARGO_PKG_VERSION"));
+// Only the wire revision and effective profile are public before approval.
+// Older relays and viewers must fail closed instead of exchanging a seed.
+const VERSION: &str = "rover-link-3";
 const MAX_REQUEST: usize = 64 * 1024;
 const MAX_REPLY: usize = 6 * 1024 * 1024;
 const HANDSHAKE: Duration = Duration::from_secs(2);
@@ -29,7 +33,7 @@ type Reply = Result<Value, Value>;
 
 #[derive(Debug)]
 pub enum Event {
-    Connected(u64),
+    Connected(u64, Profile),
     Disconnected(u64),
     Request(u64, Value),
 }
@@ -304,25 +308,34 @@ async fn paired(
 async fn serve(
     mut listener: local::Listener,
     token: String,
-    seed: u64,
+    sensors_only: Arc<AtomicBool>,
     tx: mpsc::Sender<Event>,
     mut rx: Outbox,
 ) -> io::Result<()> {
     let mut id = 0;
     loop {
         let mut stream = local::accept(&mut listener).await?;
-        let hello = timeout(HANDSHAKE, receive::<(String, String)>(&mut stream, 256)).await;
-        let Ok(Ok((version, key))) = hello else {
+        let hello = timeout(
+            HANDSHAKE,
+            receive::<(String, String, Profile)>(&mut stream, 256),
+        )
+        .await;
+        let Ok(Ok((version, key, requested))) = hello else {
             continue;
         };
         if version != VERSION || key != token {
             continue;
         }
-        if send(&mut stream, &(VERSION, seed), 256).await.is_err() {
+        let profile = if sensors_only.load(Ordering::Relaxed) {
+            Profile::SensorsOnly
+        } else {
+            requested
+        };
+        if send(&mut stream, &(VERSION, profile), 256).await.is_err() {
             continue;
         }
         id += 1;
-        if tx.send(Event::Connected(id)).await.is_err() {
+        if tx.send(Event::Connected(id, profile)).await.is_err() {
             break;
         }
         let accept_result = {
@@ -355,6 +368,7 @@ fn runtime() -> io::Result<Runtime> {
 
 /// The ECS polls this bounded inbox each frame. Transport work runs off-thread.
 pub struct Host {
+    sensors_only: Arc<AtomicBool>,
     events: Mutex<mpsc::Receiver<Event>>,
     replies: mpsc::Sender<(u64, Option<Reply>)>,
     stop: Arc<Notify>,
@@ -363,7 +377,7 @@ pub struct Host {
 }
 
 impl Host {
-    pub fn bind_for_seed(name: &str, seed: u64) -> io::Result<Self> {
+    pub fn bind(name: &str) -> io::Result<Self> {
         let rt = runtime()?;
         let (endpoint, listener, token) = {
             let _entered = rt.enter();
@@ -373,13 +387,15 @@ impl Host {
         let (replies, rx) = mpsc::channel(8);
         let stop = Arc::new(Notify::new());
         let shutdown = stop.clone();
+        let sensors_only = Arc::new(AtomicBool::new(false));
+        let limit = sensors_only.clone();
         let worker = thread::Builder::new()
             .name("rover-viewer-link".into())
             .spawn(move || {
                 rt.block_on(async {
                     tokio::select! {
                         _ = shutdown.notified() => {},
-                        result = serve(listener, token, seed, tx, rx) => {
+                        result = serve(listener, token, limit, tx, rx) => {
                             if let Err(error) = result {
                                 eprintln!("Viewer endpoint stopped: {error}");
                             }
@@ -388,12 +404,18 @@ impl Host {
                 });
             })?;
         Ok(Self {
+            sensors_only,
             events: Mutex::new(events),
             replies,
             stop,
             worker: Some(worker),
             _endpoint: endpoint,
         })
+    }
+
+    /// Changes only future handshakes, never an existing lease.
+    pub fn restrict_to_sensors(&self, enabled: bool) {
+        self.sensors_only.store(enabled, Ordering::Relaxed);
     }
 
     pub fn poll(&self) -> Option<Event> {
@@ -433,11 +455,15 @@ pub struct Client {
     stream: Option<local::Stream>,
     rt: Runtime,
     cancel: Arc<Notify>,
-    seed: u64,
+    profile: Profile,
 }
 
 impl Client {
     pub fn connect(name: &str) -> io::Result<Self> {
+        Self::connect_with_profile(name, Profile::Developer)
+    }
+
+    pub fn connect_with_profile(name: &str, requested: Profile) -> io::Result<Self> {
         let path = endpoint(name)?;
         let key = fs::read_to_string(&path).map_err(|e| {
             io::Error::new(
@@ -454,14 +480,14 @@ impl Client {
         let rt = runtime()?;
         let handshake = async {
             let mut stream = local::connect(&path, &key).await?;
-            send(&mut stream, &(VERSION, &key), 256).await?;
-            let (version, seed) = receive::<(String, u64)>(&mut stream, 256).await?;
-            if version != VERSION {
+            send(&mut stream, &(VERSION, &key, requested), 256).await?;
+            let (version, profile) = receive::<(String, Profile)>(&mut stream, 256).await?;
+            if version != VERSION || (requested == Profile::SensorsOnly && profile != requested) {
                 return Err(io::Error::other("Viewer protocol mismatch."));
             }
-            Ok((stream, seed))
+            Ok((stream, profile))
         };
-        let (stream, seed) = rt
+        let (stream, profile) = rt
             .block_on(async { timeout(HANDSHAKE, handshake).await })?
             .map_err(|e| {
                 io::Error::new(
@@ -473,12 +499,12 @@ impl Client {
             stream: Some(stream),
             rt,
             cancel: Arc::new(Notify::new()),
-            seed,
+            profile,
         })
     }
 
-    pub fn seed(&self) -> u64 {
-        self.seed
+    pub fn profile(&self) -> Profile {
+        self.profile
     }
 
     pub fn cancel_handle(&self) -> CancelHandle {
@@ -542,7 +568,7 @@ mod tests {
         }
         let name = name();
         let key = endpoint(&name).unwrap();
-        let host = Host::bind_for_seed(&name, 12345).unwrap();
+        let host = Host::bind(&name).unwrap();
         let original = fs::read_to_string(&key).unwrap();
         #[cfg(unix)]
         {
@@ -553,10 +579,10 @@ mod tests {
                 0o700
             );
         }
-        assert!(Host::bind_for_seed(&name, 12345).is_err());
+        assert!(Host::bind(&name).is_err());
         drop(host);
         assert!(!key.exists());
-        let host = Host::bind_for_seed(&name, 9).unwrap();
+        let host = Host::bind(&name).unwrap();
         assert_ne!(fs::read_to_string(&key).unwrap(), original);
         fs::write(key, original).unwrap();
         assert!(Client::connect(&name).is_err());
@@ -564,12 +590,37 @@ mod tests {
     }
 
     #[test]
+    fn handshake_returns_only_a_wire_version_and_the_operator_limited_profile() {
+        let name = name();
+        let host = Host::bind(&name).unwrap();
+        host.restrict_to_sensors(true);
+        let path = endpoint(&name).unwrap();
+        let key = fs::read_to_string(&path).unwrap();
+        runtime().unwrap().block_on(async {
+            let mut stream = local::connect(&path, &key).await.unwrap();
+            send(&mut stream, &(VERSION, &key, Profile::Developer), 256)
+                .await
+                .unwrap();
+            let reply = timeout(HANDSHAKE, receive::<Value>(&mut stream, 256))
+                .await
+                .unwrap()
+                .unwrap();
+            assert_eq!(reply, json!(["rover-link-3", "sensors_only"]));
+        });
+        assert!(matches!(
+            event(&host),
+            Event::Connected(_, Profile::SensorsOnly)
+        ));
+        assert!(matches!(event(&host), Event::Disconnected(_)));
+    }
+
+    #[test]
     fn single_relay_carries_errors_and_large_images_and_releases_on_eof() {
         let name = name();
-        let host = Host::bind_for_seed(&name, u64::MAX).unwrap();
+        let host = Host::bind(&name).unwrap();
         let mut client = Client::connect(&name).unwrap();
-        assert_eq!(client.seed(), u64::MAX);
-        let Event::Connected(id) = event(&host) else {
+        assert_eq!(client.profile(), Profile::Developer);
+        let Event::Connected(id, Profile::Developer) = event(&host) else {
             panic!()
         };
         assert!(Client::connect(&name).is_err());
@@ -590,9 +641,9 @@ mod tests {
     #[test]
     fn oversized_request_cannot_reach_the_viewer() {
         let name = name();
-        let host = Host::bind_for_seed(&name, 12345).unwrap();
+        let host = Host::bind(&name).unwrap();
         let mut client = Client::connect(&name).unwrap();
-        let Event::Connected(id) = event(&host) else {
+        let Event::Connected(id, Profile::Developer) = event(&host) else {
             panic!()
         };
         let error = client.request(json!("x".repeat(MAX_REQUEST))).unwrap_err();
@@ -604,10 +655,10 @@ mod tests {
     #[test]
     fn cancellation_and_takeover_release_even_while_a_request_is_in_flight() {
         let name = name();
-        let host = Host::bind_for_seed(&name, 12345).unwrap();
+        let host = Host::bind(&name).unwrap();
         for takeover in [false, true] {
             let mut client = Client::connect(&name).unwrap();
-            let Event::Connected(id) = event(&host) else {
+            let Event::Connected(id, Profile::Developer) = event(&host) else {
                 panic!()
             };
             let cancel = client.cancel_handle();

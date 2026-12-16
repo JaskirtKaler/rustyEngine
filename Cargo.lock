@@ -4729,6 +4729,7 @@ dependencies = [
  "bevy",
  "bevy_egui",
  "bevy_rapier3d",
+ "gltf",
  "image",
  "libc",
  "objc2-metal 0.3.2",
@@ -4738,7 +4739,10 @@ dependencies = [
  "schemars",
  "serde",
  "serde_json",
+ "serde_path_to_error",
+ "sha2",
  "tokio",
+ "toml",
  "windows-sys 0.61.2",
 ]
 

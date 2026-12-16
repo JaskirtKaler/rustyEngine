@@ -1,7 +1,7 @@
 //! One stdio connection, one simulation owner. Only the SDK writes to stdout.
 use rusty_engine::agent::{
     link::{CancelHandle, Client},
-    session::{self, Command, Local, View},
+    session::{self, Command, Local, Profile, SENSOR_RESET_SEED, View},
 };
 
 use rmcp::{
@@ -100,6 +100,28 @@ fn limit_to_sensors(tool: &mut Tool) {
     }
     let output = Arc::make_mut(tool.output_schema.as_mut().unwrap());
     match tool.name.as_ref() {
+        "rover_status" => {
+            retain(
+                output,
+                &[
+                    "api_version",
+                    "instance_id",
+                    "next_op",
+                    "task",
+                    "task_version",
+                    "tick_hz",
+                    "action_ticks",
+                    "time_limit_ticks",
+                    "mode",
+                    "capture_supported",
+                    "episode_id",
+                    "tick",
+                    "state",
+                    "controller",
+                    "profile",
+                ],
+            );
+        }
         "rover_capture" => {
             for schema in [Arc::make_mut(&mut tool.input_schema), &mut *output] {
                 schema["properties"]["view"] = json!({"type":"string","enum":["first_person"]});
@@ -109,6 +131,12 @@ fn limit_to_sensors(tool: &mut Tool) {
             output["properties"]["inspector_visible"] = json!({"type":"boolean","const":false});
         }
         "rover_reset" | "rover_observe" | "rover_step" => {
+            if tool.name == "rover_reset" {
+                Arc::make_mut(&mut tool.input_schema)["properties"]["seed"] = json!({
+                    "type":"string", "enum":[SENSOR_RESET_SEED],
+                    "description":"Fixed placeholder. The viewer reuses its private forest seed."
+                });
+            }
             retain(
                 output,
                 &[
@@ -135,9 +163,32 @@ fn limit_to_sensors(tool: &mut Tool) {
     }
 }
 
+// The paired endpoint only exposes mode and approval state until the
+// operator grants this lease. Advertise both shapes without optional data
+// sneaking into the pending response.
+fn attach_status_schema(tool: &mut Tool, sensors_only: bool) {
+    let schema = Arc::make_mut(tool.output_schema.as_mut().unwrap());
+    schema["properties"]["mode"] = json!({"const":"attach"});
+    schema["properties"]["profile"] =
+        json!({"const": if sensors_only { Profile::SensorsOnly } else { Profile::Developer }});
+    schema.insert(
+        "oneOf".into(),
+        json!([
+            {"properties":{"controller":{"const":"pending"}}, "maxProperties":2},
+            {"properties":{"controller":{"const":"approved"}}, "required":schema["required"]},
+        ]),
+    );
+    schema.insert("required".into(), json!(["mode", "controller"]));
+}
+
 fn retain_advertised_fields(tool: &Tool, value: &mut Value) {
     let schema = tool.output_schema.as_ref().unwrap();
     if let Some(object) = value.as_object_mut() {
+        if tool.name == "rover_status" && object.get("controller").is_some_and(|v| v != "approved")
+        {
+            object.retain(|key, _| matches!(key.as_str(), "controller" | "mode"));
+            return;
+        }
         object.retain(|key, _| schema["properties"].get(key).is_some());
         if let Some(lidar) = object.get_mut("observation").and_then(Value::as_object_mut) {
             let fields = &schema["$defs"]["Observation"]["properties"];
@@ -151,7 +202,7 @@ fn tools(attached: bool, sensors_only: bool) -> Vec<Tool> {
         if attached {
             tool::<Status, session::ViewerStatus>(
                 "rover_status",
-                "Check viewer seed, tick and control approval. Wait for local approval before resetting or driving. Use the viewer seed.",
+                "Check viewer approval. While pending only mode and controller are available. Wait for local approval before resetting or driving.",
                 true,
             )
         } else {
@@ -163,7 +214,11 @@ fn tools(attached: bool, sensors_only: bool) -> Vec<Tool> {
         },
         tool::<session::Reset, session::ResetResult>(
             "rover_reset",
-            "Start a seeded forest at tick zero. Replaces the current episode. Copy instance_id, next_op (as op), episode_id and tick from status. An idle session has a null episode ID.",
+            if sensors_only {
+                "Reset the current forest at tick zero with seed placeholder \"0\". Copy instance_id, next_op (as op), episode_id and tick from approved status."
+            } else {
+                "Start a seeded forest at tick zero. Replaces the current episode. Copy instance_id, next_op (as op), episode_id and tick from status. Use viewer_seed when attached. An idle session has a null episode ID."
+            },
             false,
         ),
         tool::<session::Observe, session::ObserveResult>(
@@ -181,7 +236,7 @@ fn tools(attached: bool, sensors_only: bool) -> Vec<Tool> {
         tools.push(tool::<session::Capture, session::CaptureResult>(
             "rover_capture",
             if sensors_only {
-                "Get a first_person PNG without inspector or camera pose. Copy viewer_tick as expected_tick and the current episode_id (null before reset). Leaves physics paused."
+                "After reset, get a first_person PNG without inspector or camera pose. Copy tick as expected_tick and use the current episode_id. Leaves physics paused."
             } else {
                 "Get an approved viewer PNG. first_person hides the inspector and returns null camera pose. Other views include both. Copy viewer_tick as expected_tick and the current episode_id (null before reset). Leaves physics paused."
             },
@@ -190,6 +245,9 @@ fn tools(attached: bool, sensors_only: bool) -> Vec<Tool> {
     }
     if sensors_only {
         tools.iter_mut().for_each(limit_to_sensors);
+    }
+    if attached {
+        attach_status_schema(&mut tools[0], sensors_only);
     }
     tools
 }
@@ -204,6 +262,9 @@ fn parse_request(request: CallToolRequestParams, sensors_only: bool) -> Result<C
     let args = Value::Object(request.arguments.unwrap_or_default());
     match request.name.as_ref() {
         "rover_status" => parse::<Status>(args).map(|_| Command::Status),
+        "rover_reset" if sensors_only && args["seed"] != SENSOR_RESET_SEED => Err(
+            ErrorData::invalid_params("Use seed placeholder \"0\".", None),
+        ),
         "rover_reset" => parse(args).map(Command::Reset),
         "rover_observe" => parse(args).map(Command::Observe),
         "rover_step" => parse(args).map(Command::Step),
@@ -305,7 +366,10 @@ impl ServerHandler for Server {
                     };
                     image = Some(ContentBlock::image(png, "image/png"));
                 }
-                if self.sensors_only || view == Some(View::FirstPerson.name()) {
+                if self.sensors_only
+                    || view == Some(View::FirstPerson.name())
+                    || tool.name == "rover_status"
+                {
                     retain_advertised_fields(&tool, &mut value);
                 }
                 let mut result = CallToolResult::structured(value);
@@ -409,7 +473,15 @@ fn main() -> Result<(), Box<dyn Error>> {
         [mode, attach, flag, name]
             if mode == "--mode" && attach == "attach" && flag == "--endpoint" =>
         {
-            Some(Client::connect(name).map_err(|e| format!("Cannot attach to {name}: {e}"))?)
+            let requested = if sensors_only {
+                Profile::SensorsOnly
+            } else {
+                Profile::Developer
+            };
+            Some(
+                Client::connect_with_profile(name, requested)
+                    .map_err(|e| format!("Cannot attach to {name}: {e}"))?,
+            )
         }
         _ => {
             return Err(
@@ -417,6 +489,10 @@ fn main() -> Result<(), Box<dyn Error>> {
             );
         }
     };
+    // Use the narrower of the viewer's ceiling and the relay's request.
+    let sensors_only = client
+        .as_ref()
+        .is_some_and(|c| c.profile() == Profile::SensorsOnly);
     let cancel = client.as_ref().map(Client::cancel_handle);
     let (queue, mut jobs) = mpsc::channel::<Job>(QUEUE_SIZE);
     let owner = thread::Builder::new()

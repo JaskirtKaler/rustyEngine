@@ -1,5 +1,5 @@
 use super::{AQUA, DIM, GOLD, RichText, Ui, egui};
-use crate::agent::Action;
+use crate::agent::{Action, session::Profile};
 use bevy::prelude::*;
 
 /// The local decision is consumed in First, before the next possible tick.
@@ -7,6 +7,9 @@ use bevy::prelude::*;
 pub struct AgentPanel {
     pub endpoint: String,
     pub connected: bool,
+    pub sensors_only: bool,
+    pub profile: Option<Profile>,
+    pub last_stop: Option<(u64, u64)>,
     pub approved: bool,
     pub just_released: bool,
     pub decision: Option<bool>,
@@ -21,6 +24,16 @@ impl AgentPanel {
             let color = if self.connected { AQUA } else { DIM };
             ui.label(RichText::new("MCP").monospace().strong().color(color));
             ui.label(RichText::new(&self.endpoint).monospace());
+            if let Some(profile) = self.profile {
+                ui.label(
+                    RichText::new(match profile {
+                        Profile::Developer => "Developer",
+                        Profile::SensorsOnly => "Sensors only",
+                    })
+                    .strong()
+                    .color(color),
+                );
+            }
         });
         if self.approved {
             ui.horizontal(|ui| {
@@ -48,8 +61,13 @@ impl AgentPanel {
             }
         } else if self.connected {
             ui.label(
-                RichText::new("A local agent wants to drive, reset and capture this window.")
-                    .color(GOLD),
+                RichText::new(match self.profile {
+                    Some(Profile::Developer) => {
+                        "Allow reset, drive, seed, task data, camera and window captures?"
+                    }
+                    _ => "Allow reset, drive, LiDAR and rover camera only?",
+                })
+                .color(GOLD),
             );
             ui.horizontal(|ui| {
                 if ui
@@ -63,6 +81,14 @@ impl AgentPanel {
                 }
             });
         } else {
+            ui.checkbox(&mut self.sensors_only, "Limit new agents to sensors only")
+                .on_hover_text("Restrict every new connection to LiDAR and the rover camera. Reset and driving still require approval.");
+            if let Some((tick, progress)) = self.last_stop {
+                ui.label(
+                    RichText::new(format!("Stopped at #{tick} · {progress} ticks in action"))
+                        .color(DIM),
+                );
+            }
             ui.label(RichText::new("Waiting for a local agent").color(DIM));
         }
         ui.separator();

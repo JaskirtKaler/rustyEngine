@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "drop": {
+    "height_m": 2.0,
+    "pitch_deg": -18.0,
+    "roll_deg": 9.0,
+    "shape": "rock",
+    "material": "granite"
+  },
+  "mount_limit_ns": 190.0,
+  "bracket": { "limit_ns": 245.0, "lidar_yaw_deg": 12.0, "camera_yaw_deg": 12.0 }
+}

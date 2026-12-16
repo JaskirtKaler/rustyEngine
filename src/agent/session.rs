@@ -11,6 +11,17 @@ use serde_json::{Value, json};
 
 const API_VERSION: u32 = 1;
 
+/// In the sensors-only profile reset always reuses the viewer's private seed.
+pub const SENSOR_RESET_SEED: &str = "0";
+
+#[derive(Copy, Clone, Debug, Eq, PartialEq, Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+#[schemars(inline)]
+pub enum Profile {
+    Developer,
+    SensorsOnly,
+}
+
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize, JsonSchema)]
 #[schemars(inline)]
 struct Id(#[schemars(length(equal = 32), regex(pattern = "^[0-9a-f]{32}$"))] String);
@@ -204,12 +215,9 @@ pub struct ViewerStatus {
     #[serde(flatten)]
     pub session: StatusResult,
     pub controller: &'static str,
+    pub profile: Profile,
     pub viewer_seed: String,
     pub viewer_tick: u64,
-    pub engine_version: &'static str,
-    pub adapter: String,
-    pub interrupted_ticks: u64,
-    pub last_stop_tick: u64,
 }
 
 // Pose keys remain required for strict clients, including the first-person
@@ -252,6 +260,7 @@ pub struct Session {
     run: Option<Run>,
     fault: Option<u64>,
     attached: bool,
+    profile: Profile,
     last: Option<(Command, Value)>,
 }
 
@@ -263,8 +272,58 @@ impl Session {
             run: None,
             fault: None,
             attached,
+            profile: Profile::Developer,
             last: None,
         }
+    }
+
+    pub fn for_viewer(profile: Profile) -> Self {
+        Self {
+            profile,
+            ..Self::new(true)
+        }
+    }
+
+    pub fn profile(&self) -> Profile {
+        self.profile
+    }
+
+    pub fn viewer_status(&self, seed: u64, tick: u64) -> Value {
+        if self.profile == Profile::SensorsOnly {
+            let mut status = json!(self.status());
+            status["profile"] = json!(self.profile);
+            status["controller"] = json!("approved");
+            return status;
+        }
+        json!(ViewerStatus {
+            session: self.status(),
+            controller: "approved",
+            profile: self.profile,
+            viewer_seed: seed.to_string(),
+            viewer_tick: tick,
+        })
+    }
+
+    // Build restricted responses directly. The retry cache and the local
+    // transport only ever receive the materialized sensor projection.
+    fn sensor_observation(&self, run: &Run) -> Value {
+        let snapshot = run.snapshot;
+        let scan = snapshot.observation;
+        json!({
+            "api_version": API_VERSION,
+            "instance_id": self.instance_id,
+            "next_op": self.next_op,
+            "episode_id": run.id,
+            "tick": snapshot.tick,
+            "observation": {
+                "lidar_m": scan.lidar_m,
+                "lidar_valid": scan.lidar_valid,
+                "lidar_age_ticks": scan.lidar_age_ticks,
+            },
+            "terminated": snapshot.terminated,
+            "truncated": snapshot.truncated,
+            "reason": snapshot.reason,
+        })
     }
 
     fn cursor(&self, next_op: u64) -> Cursor {
@@ -353,6 +412,14 @@ impl Session {
                         "Attach to a viewer to capture a frame.",
                     ));
                 }
+                if self.profile == Profile::SensorsOnly {
+                    if request.view != View::FirstPerson {
+                        return Err(self.error("view_forbidden", "Only first_person is available."));
+                    }
+                    if self.run.is_none() {
+                        return Err(self.error("reset_required", "Reset before capturing a frame."));
+                    }
+                }
                 if request.episode_id.0.as_ref() != self.run.as_ref().map(|r| &r.id) {
                     return Err(self.stale_episode());
                 }
@@ -368,6 +435,9 @@ impl Session {
                     return Err(self.episode_error(EpisodeError::Faulted {
                         last_confirmed_tick,
                     }));
+                }
+                if self.profile == Profile::SensorsOnly {
+                    return Ok(Work::Reply(self.sensor_observation(run)));
                 }
                 return Ok(Work::Reply(json!(ObserveResult {
                     cursor: self.cursor(self.next_op),
@@ -419,6 +489,11 @@ impl Session {
                 if request.task != TASK {
                     return Err(self.error("invalid_task", "Use the task from rover_status."));
                 }
+                if self.profile == Profile::SensorsOnly && request.seed != SENSOR_RESET_SEED {
+                    return Err(
+                        self.error("invalid_seed", "Use the fixed reset placeholder \"0\".")
+                    );
+                }
                 let seed = request
                     .seed
                     .parse::<u64>()
@@ -464,22 +539,26 @@ impl Session {
             snapshot,
         });
         self.next_op += 1;
-        let value = json!(ResetResult {
-            initial: ObserveResult {
-                cursor: self.cursor(self.next_op),
-                episode_id: id,
-                snapshot
-            },
-            settings: Settings {
-                task: TASK_INFO,
-                world: "forest",
-                seed: request.seed.clone(),
-                generator_version: VERSION,
-                engine_version: env!("CARGO_PKG_VERSION"),
-                lidar_period_ticks: config.lidar_period,
-                imu_period_ticks: config.imu_period,
-            },
-        });
+        let value = if self.profile == Profile::SensorsOnly {
+            self.sensor_observation(self.run.as_ref().unwrap())
+        } else {
+            json!(ResetResult {
+                initial: ObserveResult {
+                    cursor: self.cursor(self.next_op),
+                    episode_id: id,
+                    snapshot
+                },
+                settings: Settings {
+                    task: TASK_INFO,
+                    world: "forest",
+                    seed: request.seed.clone(),
+                    generator_version: VERSION,
+                    engine_version: env!("CARGO_PKG_VERSION"),
+                    lidar_period_ticks: config.lidar_period,
+                    imu_period_ticks: config.imu_period,
+                },
+            })
+        };
         self.last = Some((command, value.clone()));
         value
     }
@@ -492,11 +571,18 @@ impl Session {
         run.snapshot = transition.snapshot;
         let episode_id = run.id.clone();
         self.next_op += 1;
-        let value = json!(StepResult {
-            cursor: self.cursor(self.next_op),
-            episode_id,
-            transition
-        });
+        let value = if self.profile == Profile::SensorsOnly {
+            let mut value = self.sensor_observation(self.run.as_ref().unwrap());
+            value["from_tick"] = json!(transition.from_tick);
+            value["ticks_advanced"] = json!(transition.ticks_advanced);
+            value
+        } else {
+            json!(StepResult {
+                cursor: self.cursor(self.next_op),
+                episode_id,
+                transition
+            })
+        };
         self.last = Some((command, value.clone()));
         value
     }

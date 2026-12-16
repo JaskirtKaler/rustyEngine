@@ -1,0 +1,57 @@
+name: Simulator verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulation:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: rustup update stable --no-self-update
+      - run: rustup default stable
+      - run: rustup component add rustfmt clippy
+      - run: cargo fmt --all -- --check
+      - run: cargo test --locked --no-default-features --features mcp
+      - run: cargo test --locked --features agent-viewer,mcp-client --all-targets
+      - run: cargo clippy --locked --features agent-viewer,mcp-client --all-targets -- -D warnings
+      - run: cargo run --locked --no-default-features --features mcp --example reset_soak -- 2000
+      - name: Check the archive and remapped binaries
+        if: runner.os == 'macOS'
+        run: python3 tools/release_check.py --binaries
+
+  privacy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan history and expanded assets without printing secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o "$RUNNER_TEMP/gitleaks.tar.gz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact=100 --log-opts="--all --full-history" .
+          python3 tools/blender_privacy.py
+          zstd -dc assets/robots/rover_mk1/rover.blend | strings | "$RUNNER_TEMP/gitleaks" stdin --redact=100
+          strings assets/robots/rover_mk1/rover.glb | "$RUNNER_TEMP/gitleaks" stdin --redact=100
+      - run: rustup update stable --no-self-update
+      - run: rustup default stable
+      - run: cargo test --locked --no-default-features --lib shipped_robot_packages_reproduce
+      - run: python3 tools/release_check.py
+      - run: cargo install cargo-audit --locked --version 0.23.0
+      - run: cargo audit

@@ -1,7 +1,10 @@
 //! Black-box MCP tests. Each client keeps one real stdio process alive.
 #![cfg(feature = "mcp")]
 
-use rusty_engine::agent::link::{Event, Host};
+use rusty_engine::agent::{
+    link::{Event, Host},
+    session::{Profile, SENSOR_RESET_SEED},
+};
 use serde_json::{Value, json};
 use std::{
     io::{self, BufRead, BufReader, Write},
@@ -385,31 +388,124 @@ fn next_event(host: &Host) -> Event {
 }
 
 fn attach(sensors_only: bool) -> (Host, u64, Client, Value) {
+    attach_with_limit(sensors_only, false)
+}
+
+fn attach_with_limit(sensors_only: bool, restricted: bool) -> (Host, u64, Client, Value) {
     let name = format!("stdio-{:016x}", rand::random::<u64>());
-    let host = Host::bind_for_seed(&name, 12345).unwrap();
+    let host = Host::bind(&name).unwrap();
+    host.restrict_to_sensors(restricted);
     let mut args = vec!["--mode", "attach", "--endpoint", &name];
     if sensors_only {
         args.push("--sensors-only");
     }
     let mut client = Client::connect(&args);
-    let Event::Connected(id) = next_event(&host) else {
+    let Event::Connected(id, profile) = next_event(&host) else {
         panic!("expected attach")
     };
+    assert_eq!(profile == Profile::SensorsOnly, sensors_only || restricted);
     let list = client.rpc("tools/list", json!({}));
     let tools = list["result"]["tools"].as_array().unwrap();
     assert_eq!(tools.len(), 5);
     for tool in tools {
         for schema in [&tool["inputSchema"], &tool["outputSchema"]] {
             assert_eq!(schema["additionalProperties"], false);
+            let mut required = &schema["required"];
+            if tool["name"] == "rover_status" && schema.get("oneOf").is_some() {
+                assert_eq!(*required, json!(["mode", "controller"]));
+                assert_eq!(schema["oneOf"][0]["maxProperties"], 2);
+                required = &schema["oneOf"][1]["required"];
+            }
             for key in schema["properties"].as_object().unwrap().keys() {
                 assert!(
-                    schema["required"].as_array().unwrap().contains(&json!(key)),
+                    required.as_array().unwrap().contains(&json!(key)),
                     "{key} missing in {schema}"
                 );
             }
         }
     }
     (host, id, client, list["result"]["tools"].clone())
+}
+
+// Exercise the real relay with a CPU-only simulation owner. The test can
+// inspect the owner's damage log while the client sees only v1 observations.
+#[test]
+fn mk1_mount_failure_is_committed_once_across_stdio_retries() {
+    use rusty_engine::{
+        WorldConfig,
+        agent::{
+            ACTION_TICKS, Frame,
+            session::{Session, Work},
+        },
+        damage::{DamageConfig, DamageState, Part},
+        headless_app_with_robot,
+        materials::MaterialRegistry,
+        plugins::robot::DriveInput,
+        robotics::{MK1, Robot},
+        sim_state::SimControl,
+    };
+    let (host, id, mut client, _) = attach(true);
+    let robot = Robot::load(MK1, MaterialRegistry::reference()).unwrap();
+    let mut app = headless_app_with_robot(WorldConfig::forest(12345), Default::default(), robot);
+    app.insert_resource(DamageConfig::from_json(include_str!("fixtures/d03_tick3.json")).unwrap());
+    app.world_mut().resource_mut::<SimControl>().paused = true;
+    let mut session = Session::new(true);
+    let request = |client: &mut Client, name: &str, arguments: Value| {
+        client.request("tools/call", json!({"name": name, "arguments":arguments}));
+        let Event::Request(lease, value) = next_event(&host) else {
+            panic!("missing {name} request")
+        };
+        assert_eq!(lease, id);
+        serde_json::from_value(value).unwrap()
+    };
+    let mut args = reset(&json!(session.status()));
+    args["seed"] = json!(SENSOR_RESET_SEED);
+    let command = request(&mut client, "rover_reset", args);
+    assert!(matches!(session.prepare(&command), Ok(Work::Reset(0))));
+    app.world_mut().resource_mut::<SimControl>().reset_requested = true;
+    app.update();
+    let before = Frame::read(app.world_mut(), 0).unwrap();
+    host.reply(id, Ok(session.commit_reset(command, before.snapshot)));
+    let args = step(&success(client.receive()));
+    let mut original = None;
+    for retry in [false, true] {
+        let command = request(&mut client, "rover_step", args.clone());
+        let reply = match session.prepare(&command).unwrap() {
+            Work::Step(action) if !retry => {
+                app.insert_resource(DriveInput {
+                    throttle: action.throttle as f32,
+                    turn: action.turn as f32,
+                });
+                for _ in 0..ACTION_TICKS {
+                    app.world_mut().resource_mut::<SimControl>().step_requested = true;
+                    app.update();
+                }
+                app.insert_resource(DriveInput::default());
+                let after = Frame::read(app.world_mut(), ACTION_TICKS).unwrap();
+                session.commit_step(command, after.transition_from(before))
+            }
+            Work::Reply(cached) if retry => cached,
+            _ => panic!("only the first request should schedule physics"),
+        };
+        host.reply(id, Ok(reply));
+        let state = success(client.receive());
+        assert_eq!(state["tick"], 12);
+        assert_eq!(state["observation"].as_object().unwrap().len(), 3);
+        assert!(state.get("reward").is_none());
+        if let Some(previous) = original.replace(state.clone()) {
+            assert_eq!(state, previous);
+        }
+        let damage = app.world().resource::<DamageState>();
+        assert_eq!(app.world().resource::<SimControl>().tick, 12);
+        assert_eq!(damage.events().len(), 1);
+        assert_eq!(damage.transitions().len(), 1);
+        assert_eq!(damage.detached_count(), 1);
+        assert_eq!(damage.pending_count(), 0);
+        let failed = damage.transitions().front().unwrap();
+        assert_eq!(failed.part, Part::WheelFl);
+        assert_eq!((failed.impact_tick, failed.effective_tick), (3, 4));
+    }
+    client.close();
 }
 
 #[test]
@@ -465,6 +561,58 @@ fn attached_relay_forwards_capture_as_image_and_revokes_on_eof() {
 }
 
 #[test]
+fn viewer_limit_restricts_developer_relay_discovery_status_and_reset() {
+    let (host, id, mut client, tools) = attach_with_limit(false, true);
+    let tool = |name: &str| {
+        tools
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|t| t["name"] == name)
+            .unwrap()
+    };
+    let schema = &tool("rover_status")["outputSchema"]["properties"];
+    assert_eq!(schema["profile"]["const"], "sensors_only");
+    assert!(schema.get("viewer_seed").is_none() && schema.get("viewer_tick").is_none());
+    assert_eq!(
+        tool("rover_reset")["inputSchema"]["properties"]["seed"]["enum"],
+        json!(["0"])
+    );
+    assert_eq!(
+        tool("rover_capture")["inputSchema"]["properties"]["view"]["enum"],
+        json!(["first_person"])
+    );
+    for controller in ["pending", "approved"] {
+        client.request("tools/call", json!({"name":"rover_status","arguments":{}}));
+        assert!(matches!(next_event(&host),Event::Request(_, cmd) if cmd=="Status"));
+        host.reply(
+            id,
+            Ok(json!({
+                "controller":controller,"mode":"attach","profile":"sensors_only",
+                "viewer_seed":"12345","viewer_tick":37,"tick":0,
+                "adapter":"gpu","interrupted_ticks":3,"last_stop_tick":37
+            })),
+        );
+        let state = success(client.receive());
+        assert_eq!(
+            state,
+            if controller == "approved" {
+                json!({"mode":"attach","controller":"approved","profile":"sensors_only","tick":0})
+            } else {
+                json!({"mode":"attach","controller":"pending"})
+            }
+        );
+    }
+    let rejected = client.rpc(
+        "tools/call",
+        json!({"name":"rover_reset","arguments":{"seed":"12345"}}),
+    );
+    assert_eq!(rejected["error"]["code"], -32602);
+    assert!(host.poll().is_none());
+    client.close();
+}
+
+#[test]
 fn sensors_only_limits_both_discovery_and_actual_tool_results() {
     use rusty_engine::agent::session::Local;
     let (host, id, mut client, tools) = attach(true);
@@ -503,7 +651,7 @@ fn sensors_only_limits_both_discovery_and_actual_tool_results() {
         id,
         Err(json!({
             "code":"busy","message":"Retry later.","reward":7,
-            "status":{"tick":17,"world_pose":[1,2,3]}
+            "status":{"tick":17,"world_pose":[1,2,3],"detached_count":1}
         })),
     );
     let error = client.receive();
@@ -523,7 +671,11 @@ fn sensors_only_limits_both_discovery_and_actual_tool_results() {
         .unwrap();
     for name in ["rover_reset", "rover_observe", "rover_step"] {
         let args = match name {
-            "rover_reset" => reset(&state),
+            "rover_reset" => {
+                let mut args = reset(&state);
+                args["seed"] = json!(SENSOR_RESET_SEED);
+                args
+            }
             "rover_observe" => json!({"episode_id":state["episode_id"]}),
             _ => step(&state),
         };
@@ -536,7 +688,8 @@ fn sensors_only_limits_both_discovery_and_actual_tool_results() {
             .handle(serde_json::from_value(command).unwrap())
             .unwrap();
         assert!(full["observation"]["goal_right_forward_m"].is_array());
-        full["observation"]["future_sensor"] = json!(42);
+        full["observation"]["mount_impulse_ns"] = json!(42.);
+        full["damage"] = json!({"part":"wheel_fl","impact_tick":3});
         host.reply(id, Ok(full.clone()));
         state = success(client.receive());
         let schema = &tool(name)["outputSchema"];
@@ -555,7 +708,7 @@ fn sensors_only_limits_both_discovery_and_actual_tool_results() {
         for key in ["lidar_valid", "lidar_age_ticks"] {
             assert_eq!(state["observation"][key], full["observation"][key]);
         }
-        for key in ["settings", "reward"] {
+        for key in ["settings", "reward", "damage"] {
             assert!(schema["properties"].get(key).is_none());
             full.as_object_mut().unwrap().remove(key);
         }

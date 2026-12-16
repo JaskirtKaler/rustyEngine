@@ -1,13 +1,13 @@
 //! The desktop app owns the active ECS world and the command cursor. The relay
 //! has no physics world. Each approved step spans up to twelve display frames.
 use super::capture;
-use bevy::{prelude::*, render::renderer::RenderAdapterInfo};
+use bevy::prelude::*;
 use rusty_engine::{
     SimulationControl, WorldConfig,
     agent::{
         ACTION_TICKS, Action, Frame,
         link::{Event, Host},
-        session::{Command, Session, ViewerStatus, Work},
+        session::{Command, Profile, Session, View, Work},
     },
     plugins::{robot::DriveInput, ui::agent_panel::AgentPanel},
     sim_state::{SimConfig, SimControl},
@@ -31,20 +31,15 @@ struct Driver {
     lease: Option<u64>,
     session: Session,
     pending: Option<Pending>,
-    interrupted_ticks: u64,
-    last_stop_tick: u64,
 }
 
 pub fn install(app: &mut App, endpoint: String) -> std::io::Result<()> {
-    let seed = app.world().resource::<WorldConfig>().seed;
-    let host = Host::bind_for_seed(&endpoint, seed)?;
+    let host = Host::bind(&endpoint)?;
     app.insert_resource(Driver {
         host,
         lease: None,
         session: Session::new(true),
         pending: None,
-        interrupted_ticks: 0,
-        last_stop_tick: 0,
     })
     .insert_resource(AgentPanel {
         endpoint,
@@ -68,6 +63,7 @@ fn receive(world: &mut World) {
     world.resource_scope(|world, mut driver: Mut<Driver>| {
         world.resource_scope(|world, mut panel: Mut<AgentPanel>| {
             panel.just_released = false;
+            driver.host.restrict_to_sensors(panel.sensors_only);
             let escape = world
                 .resource::<ButtonInput<KeyCode>>()
                 .just_pressed(KeyCode::Escape);
@@ -90,7 +86,15 @@ fn receive(world: &mut World) {
             let mut incoming = None;
             while let Some(event) = driver.host.poll() {
                 match event {
-                    Event::Connected(id) => {
+                    Event::Connected(id, profile) => {
+                        // A handshake can race the operator setting a stricter
+                        // limit. Reject it rather than approve wider access.
+                        if panel.sensors_only && profile == Profile::Developer {
+                            driver.host.disconnect(id);
+                            continue;
+                        }
+                        driver.session = Session::for_viewer(profile);
+                        panel.profile = Some(profile);
                         driver.lease = Some(id);
                         panel.connected = true;
                     }
@@ -125,16 +129,19 @@ fn receive(world: &mut World) {
 impl Driver {
     fn release(&mut self, world: &mut World, panel: &mut AgentPanel) {
         if panel.approved {
-            self.last_stop_tick = world.resource::<SimControl>().tick;
-            self.interrupted_ticks = match self.pending {
-                Some(Pending::Step { completed, .. }) => completed,
-                _ => 0,
-            };
+            panel.last_stop = Some((
+                world.resource::<SimControl>().tick,
+                match self.pending {
+                    Some(Pending::Step { completed, .. }) => completed,
+                    _ => 0,
+                },
+            ));
             freeze(world);
             capture::cancel(world);
             panel.just_released = true;
         }
         panel.approved = false;
+        panel.profile = None;
         panel.connected = false;
         panel.decision = None;
         panel.goal_m = None;
@@ -150,6 +157,17 @@ impl Driver {
         panel: &mut AgentPanel,
         value: Value,
     ) -> Result<Option<Value>, Value> {
+        if !panel.approved {
+            let status = json!({"mode":"attach", "controller":"pending"});
+            if value == "Status" {
+                return Ok(Some(status));
+            }
+            return Err(json!({
+                "code":"approval_required",
+                "message":"Allow control in the viewer first.",
+                "status":status,
+            }));
+        }
         let cmd: Command = serde_json::from_value(value).map_err(|_| {
             self.session
                 .error("invalid_request", "Invalid viewer command.")
@@ -157,29 +175,7 @@ impl Driver {
         let config = *world.resource::<WorldConfig>();
         let tick = world.resource::<SimControl>().tick;
         if cmd == Command::Status {
-            let adapter = world.get_resource::<RenderAdapterInfo>().map_or_else(
-                || "unavailable".into(),
-                |gpu| format!("{} ({:?})", gpu.name, gpu.backend),
-            );
-            return Ok(Some(json!(ViewerStatus {
-                session: self.session.status(),
-                controller: if panel.approved {
-                    "approved"
-                } else {
-                    "pending"
-                },
-                viewer_seed: config.seed.to_string(),
-                viewer_tick: tick,
-                adapter,
-                engine_version: env!("CARGO_PKG_VERSION"),
-                interrupted_ticks: self.interrupted_ticks,
-                last_stop_tick: self.last_stop_tick,
-            })));
-        }
-        if !panel.approved {
-            return Err(self
-                .session
-                .error("approval_required", "Allow control in the viewer first."));
+            return Ok(Some(self.session.viewer_status(config.seed, tick)));
         }
         if self.pending.is_some() {
             return Err(self
@@ -189,6 +185,12 @@ impl Driver {
         match self.session.prepare(&cmd)? {
             Work::Reply(value) => return Ok(Some(value)),
             Work::Reset(seed) => {
+                // The sensor placeholder was validated by the session. Never
+                // compare client guesses against the actual seed in that mode.
+                let seed = match self.session.profile() {
+                    Profile::Developer => seed,
+                    Profile::SensorsOnly => config.seed,
+                };
                 if config != WorldConfig::forest(seed) {
                     return Err(self
                         .session
@@ -223,7 +225,7 @@ impl Driver {
                 if request.expected_tick != tick {
                     return Err(self.session.error(
                         "tick_conflict",
-                        "Read viewer_tick before requesting an image.",
+                        "Read the current tick before requesting an image.",
                     ));
                 }
                 capture::begin(world, request.view.name())
@@ -275,10 +277,32 @@ impl Driver {
                 };
                 Some(
                     result
-                        .map(|mut image| {
+                        .and_then(|mut image| {
+                            if self.session.profile() == Profile::SensorsOnly {
+                                if image["view"] != View::FirstPerson.name()
+                                    || image["inspector_visible"] != false
+                                    || !image["camera_position_m"].is_null()
+                                    || !image["camera_xyzw"].is_null()
+                                {
+                                    return Err("Invalid onboard capture.".to_owned());
+                                }
+                                image.as_object_mut().unwrap().retain(|key, _| {
+                                    matches!(
+                                        key.as_str(),
+                                        "_png"
+                                            | "view"
+                                            | "width"
+                                            | "height"
+                                            | "capture_status"
+                                            | "inspector_visible"
+                                            | "camera_position_m"
+                                            | "camera_xyzw"
+                                    )
+                                });
+                            }
                             image["tick"] = json!(world.resource::<SimControl>().tick);
                             image["episode_id"] = self.session.episode_id();
-                            image
+                            Ok(image)
                         })
                         .map_err(|message| self.session.error("capture_unavailable", &message)),
                 )

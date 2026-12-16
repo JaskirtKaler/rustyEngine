@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "mount_limit_ns": 190.0,
+  "bracket": { "limit_ns": 245.0, "lidar_yaw_deg": 12.0, "camera_yaw_deg": 12.0 }
+}

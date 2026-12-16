@@ -149,6 +149,7 @@ impl VisualTile {
 #[derive(Resource, Default)]
 pub struct VisualChunks {
     active: BTreeMap<ChunkCoord, VisualTile>,
+    source: Option<WorldConfig>,
     epoch: u64,
     pub levels: [usize; 3],
     pub pending: usize,
@@ -266,13 +267,28 @@ fn stream(
     if views.is_empty() {
         return;
     }
-    let invalidate = cache.epoch != physics.epoch;
+    let reset = cache.epoch != physics.epoch;
+    let same_world = cache.source == Some(*config);
+    cache.source = Some(*config);
     cache.epoch = physics.epoch;
     cache.active.retain(|coord, tile| {
-        let keep = !invalidate
-            && views
-                .iter()
-                .any(|&(p, _)| coord.distance_squared(p) <= (far + HYSTERESIS).powi(2));
+        // Static geometry survives a same-world reset only if a cold start
+        // would select exactly this tile and LOD. Discard fades, hysteresis
+        // and distant tiles from the previous camera. A reseed replaces all.
+        let keep = same_world
+            && if reset {
+                let distance = views
+                    .iter()
+                    .map(|&(p, _)| coord.distance_squared(p))
+                    .fold(f32::INFINITY, f32::min);
+                tile.outgoing.is_empty()
+                    && distance <= far * far
+                    && tile.detail == settings.detail(distance.sqrt(), None)
+            } else {
+                views
+                    .iter()
+                    .any(|&(p, _)| coord.distance_squared(p) <= (far + HYSTERESIS).powi(2))
+            };
         if !keep {
             tile.retire(&mut commands, &mut assets.meshes);
         }

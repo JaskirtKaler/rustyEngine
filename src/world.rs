@@ -2,7 +2,11 @@
 //! Nothing in this module depends on the renderer, an ECS entity ID or a clock.
 mod forest;
 
-use crate::{plugins::terrain, sim_state::SurfaceType};
+use crate::{
+    materials::{Condition, MaterialId},
+    plugins::terrain,
+    sim_state::SurfaceType,
+};
 use bevy::prelude::*;
 
 pub const SIZE: i32 = 32;
@@ -103,12 +107,12 @@ impl WorldConfig {
             Environment::Track => {
                 let (height, normal) = terrain::ground_at(x, z);
                 let material = terrain::surface_at(x, z);
-                GroundSample {
+                GroundSample::new(
                     height,
                     normal,
-                    water: (material == SurfaceType::Water).then_some(terrain::WATER_LEVEL),
                     material,
-                }
+                    (material == SurfaceType::Water).then_some(terrain::WATER_LEVEL),
+                )
             }
         }
     }
@@ -123,11 +127,49 @@ impl WorldConfig {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FluidLayer {
+    pub material: MaterialId,
+    /// Free surface elevation in metres, in the same frame as the bed.
+    pub level: f32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct GroundSample {
     pub height: f32,
     pub normal: Vec3,
+    pub bed: MaterialId,
+    pub fluid: Option<FluidLayer>,
+    /// Legacy display and sampling fields. Physics uses `bed` and `fluid`.
     pub water: Option<f32>,
     pub material: SurfaceType,
+}
+
+impl GroundSample {
+    fn new(height: f32, normal: Vec3, material: SurfaceType, water: Option<f32>) -> Self {
+        Self {
+            height,
+            normal,
+            bed: MaterialId::bed(material),
+            fluid: water.map(|level| FluidLayer {
+                material: MaterialId::Freshwater,
+                level,
+            }),
+            water,
+            material,
+        }
+    }
+
+    pub fn fluid_depth(self) -> f32 {
+        self.fluid.map_or(0., |f| (f.level - self.height).max(0.))
+    }
+
+    pub fn condition_at(self, y: f32) -> Condition {
+        if self.fluid.is_some_and(|f| y < f.level) {
+            Condition::Wet
+        } else {
+            Condition::Dry
+        }
+    }
 }
 
 /// Shared shading normals use a one-sample halo. The water plane is below
@@ -145,6 +187,16 @@ pub enum ObstacleKind {
     Pine,
     Fir,
     Boulder,
+}
+
+impl ObstacleKind {
+    pub fn material(self) -> MaterialId {
+        match self {
+            Self::Pine => MaterialId::Pine,
+            Self::Fir => MaterialId::Fir,
+            Self::Boulder => MaterialId::Granite,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]

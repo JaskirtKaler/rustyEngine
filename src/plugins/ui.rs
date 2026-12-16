@@ -1,11 +1,14 @@
 //! Viewer-only inspector. Controls enqueue simulation changes for the next frame.
 use super::{
+    contacts::TireContacts,
     forest_view::{ViewSettings, VisualChunks},
     robot::{DriveTelemetry, Rover, Wheel},
     sensors::{ImuReading, LidarScan, MAX_RANGE, RAY_COUNT},
     streaming::{GroundChunk, PhysicsChunks},
 };
 use crate::{
+    damage::{DamageConfig, DamageState, Effect},
+    materials::{MaterialId, MaterialRegistry, SCHEMA_VERSION},
     sim_state::{HZ, SimConfig, SimControl, SurfaceType},
     world::{Environment, WorldConfig},
 };
@@ -28,6 +31,7 @@ pub struct InspectorUiPlugin;
 impl Plugin for InspectorUiPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(EguiPlugin::default())
+            .add_systems(Update, crate::damage::fixture::draw_target)
             .add_systems(EguiPrimaryContextPass, inspector);
     }
 }
@@ -44,7 +48,16 @@ struct Telemetry<'w, 's> {
         ),
         With<Rover>,
     >,
-    wheels: Query<'w, 's, (&'static Transform, &'static Wheel)>,
+    wheels: Query<
+        'w,
+        's,
+        (&'static Transform, &'static Wheel, &'static TireContacts),
+        Without<crate::damage::Detached>,
+    >,
+    damage: Res<'w, DamageState>,
+    preset: Res<'w, DamageConfig>,
+    materials: Res<'w, MaterialRegistry>,
+    robot: Res<'w, crate::robotics::Robot>,
     lidar: Res<'w, LidarScan>,
     imu: Res<'w, ImuReading>,
     world: Res<'w, WorldConfig>,
@@ -70,12 +83,14 @@ fn inspector(
     let controlled = panel.as_ref().is_some_and(|panel| panel.approved);
     #[cfg(not(feature = "agent-viewer"))]
     let controlled = false;
+    let panel_height = (ctx.content_rect().height() - 68.).max(100.);
     egui::Window::new("Rover inspector")
         .anchor(egui::Align2::LEFT_TOP, [16., 16.])
         .title_bar(false)
         .resizable(false)
         .default_width(294.0)
-        .max_height((ctx.content_rect().height() - 68.).max(100.))
+        .default_height(panel_height)
+        .max_height(panel_height)
         .vscroll(true)
         .frame(egui::Frame::new().inner_margin(16).fill(PANEL)
             .corner_radius(12).stroke((1.0, BORDER)))
@@ -100,11 +115,17 @@ fn inspector(
                 panel.show(ui);
             }
             if !controlled { playback(ui, &mut control); }
+            if telemetry.preset.enabled() {
+                show_damage(ui, &telemetry, control.tick);
+            }
             ui.checkbox(&mut view.first_person, "Rover camera  [V]");
             if forest {
                 section(ui, "EARTH   /   TEMPERATE FOREST");
                 forest_controls(ui, &mut view, &telemetry);
             }
+            egui::CollapsingHeader::new("Physical materials")
+                .default_open(true)
+                .show(ui, |ui| show_materials(ui, &telemetry, &config));
             section(ui, "ROVER TELEMETRY");
             show_telemetry(ui, &telemetry);
             if !controlled {
@@ -113,7 +134,7 @@ fn inspector(
             }
             ui.separator();
             ui.horizontal(|ui| {
-                ui.checkbox(&mut control.debug, "Sensor gizmos");
+                ui.checkbox(&mut control.debug, "Sensors & axles").on_hover_text("Red +X hinge and right, green +Y up, blue −Z forward");
                 ui.checkbox(&mut wireframes.enabled, "Colliders");
             });
             let help = if view.first_person && controlled {
@@ -137,6 +158,97 @@ fn inspector(
         forest_map::show(ctx, &telemetry, view.full);
     }
     Ok(())
+}
+
+fn show_damage(ui: &mut Ui, data: &Telemetry, tick: u64) {
+    let state = &data.damage;
+    section(ui, "D03   /   SYNTHETIC LIMITS");
+    if let Some(label) = data.preset.drop_label() {
+        ui.colored_label(GOLD, label);
+        if tick == 0 {
+            ui.small("Reset repeats this landing with an intact rover.");
+        }
+    }
+    ui.monospace(format!(
+        "{} wheels attached   ·   {:.1} kg",
+        4 - state.detached_count(),
+        state.attached_mass(&data.robot)
+    ));
+    for change in state.transitions() {
+        let effect = match change.effect {
+            Effect::Detach => "Wheel detached".to_owned(),
+            Effect::Disconnect => "Motor off".to_owned(),
+            Effect::Bracket {
+                lidar_failed,
+                lidar_yaw_deg,
+                camera_yaw_deg,
+            } => {
+                let lidar = if lidar_failed {
+                    "offline".into()
+                } else {
+                    format!("{lidar_yaw_deg:+.0}°")
+                };
+                format!("LiDAR {lidar}  ·  Camera {camera_yaw_deg:+.0}°")
+            }
+        };
+        let queued = if change.effective_tick > tick {
+            "Queued · "
+        } else {
+            ""
+        };
+        ui.colored_label(
+            GOLD,
+            format!(
+                "{}   ·   hit #{}   ·   active #{}",
+                change.part.label(),
+                change.impact_tick,
+                change.effective_tick
+            ),
+        );
+        ui.monospace(format!("{queued}{effect}"));
+        let metric = if matches!(change.effect, Effect::Bracket { .. }) {
+            "Contact"
+        } else {
+            "Mount"
+        };
+        ui.label(format!(
+            "{metric} {:.2} N·s  /  {:.2} N·s limit",
+            change.measured_ns, change.limit_ns
+        ));
+    }
+    ui.collapsing(
+        format!("Impact history  ({})", state.events().len()),
+        |ui| {
+            if ui.button("Copy JSON report").clicked() {
+                let report = state.report(
+                    &data.preset,
+                    &data.world,
+                    &data.robot,
+                    &data.materials,
+                    tick,
+                );
+                ui.ctx().copy_text(report.to_string());
+            }
+            ui.small("Uncalibrated fixture · contact and mount impulses in N·s");
+            for e in state.events().iter().rev() {
+                ui.label(format!(
+                    "#{}.{}   {}   ·   {}",
+                    e.tick,
+                    e.substep,
+                    e.part.label(),
+                    e.material.id()
+                ))
+                .on_hover_text(format!("{:?} at {:.2?} m", e.other, e.point_m));
+                let mount = e
+                    .mount_impulse_ns
+                    .map_or_else(|| "—".into(), |v| format!("{v:.2}"));
+                ui.monospace(format!(
+                    "Contact {:.2}   Mount {mount}",
+                    e.normal_impulse_ns
+                ));
+            }
+        },
+    );
 }
 
 fn forest_controls(ui: &mut Ui, view: &mut ViewSettings, data: &Telemetry) {
@@ -215,11 +327,100 @@ fn xyz(v: Vec3) -> String {
     format!("{:6.2} {:6.2} {:6.2}", v.x, v.y, v.z)
 }
 
+/// Show the solver result separately from the bed under each tire. A wheel
+/// can be airborne, or have several contacts even with only one bed sample.
+fn show_materials(ui: &mut Ui, data: &Telemetry, config: &SimConfig) {
+    let registry = &data.materials;
+    if data.robot.imported() {
+        ui.colored_label(
+            AQUA,
+            format!(
+                "{}   ·   {:.1} kg   ·   GLB",
+                data.robot.id(),
+                data.damage.attached_mass(&data.robot)
+            ),
+        );
+    }
+    ui.small(format!(
+        "{}  ·  schema {SCHEMA_VERSION}  ·  hull {}",
+        registry.preset(),
+        data.robot.hull_material.id()
+    ));
+    let mut wheels: Vec<_> = data.wheels.iter().collect();
+    wheels.sort_by_key(|(_, w, _)| (w.axle_z > 0., w.side > 0.));
+    let mut sources = std::collections::BTreeSet::new();
+    let mut fluids = std::collections::BTreeSet::new();
+    egui::Grid::new("tire contacts")
+        .spacing([9., 3.])
+        .show(ui, |ui| {
+            for label in ["", MaterialId::TireRubber.id(), "Grip μ", "Depth"] {
+                ui.colored_label(DIM, label);
+            }
+            ui.end_row();
+            for (pose, wheel, contacts) in wheels {
+                let pos = pose.translation;
+                let patch = data.world.sample(pos.x, pos.z);
+                if let Some(fluid) = patch.fluid {
+                    fluids.insert(fluid.material);
+                }
+                let index = usize::from(wheel.axle_z > 0.) * 2 + usize::from(wheel.side > 0.);
+                ui.monospace(["FL", "FR", "RL", "RR"][index]);
+                if contacts.pairs.is_empty() {
+                    ui.label("No contact");
+                    ui.label("—");
+                }
+                let mut previous = None;
+                for c in &contacts.pairs {
+                    let key = (c.solid, c.condition, c.grip);
+                    if previous == Some(key) {
+                        continue;
+                    }
+                    if previous.is_some() {
+                        ui.label("");
+                        ui.end_row();
+                        ui.label("");
+                    }
+                    previous = Some(key);
+                    let source = registry.tire_source(c.solid, c.condition);
+                    sources.insert(source);
+                    ui.label(format!("{} · {:?}", c.solid.id(), c.condition))
+                        .on_hover_text(source);
+                    ui.monospace(format!("{:.3}", c.grip));
+                }
+                ui.monospace(format!("{:.3} m", patch.fluid_depth()));
+                ui.end_row();
+            }
+        });
+    for id in fluids {
+        let (density, drag) = super::physics_modules::fluid_parameters(registry, config, id);
+        ui.small(format!("{}   {density:.0} kg/m³   Cd {drag:.2}", id.id()));
+        sources.insert(registry.fluid_source(id));
+    }
+    for source in sources {
+        ui.small(format!("Source · {source}"));
+    }
+    let defaults = MaterialRegistry::reference();
+    if config.water_density != defaults.fluid_density(MaterialId::Freshwater)
+        || config.water_drag != defaults.fluid_drag(MaterialId::Freshwater)
+    {
+        ui.small("Water overrides · environment controls");
+    }
+    if [config.asphalt_grip, config.mud_grip, config.ice_grip]
+        .iter()
+        .any(|&s| s != 1.)
+    {
+        ui.small(format!(
+            "Grip scales · asphalt {:.2}×  mud {:.2}×  ice {:.2}×",
+            config.asphalt_grip, config.mud_grip, config.ice_grip
+        ));
+    }
+}
+
 /// Report wheel patches in front-left, front-right, rear-left, rear-right order.
 fn show_telemetry(ui: &mut Ui, data: &Telemetry) {
     let (pose, velocity, drive) = *data.chassis;
-    let mut patches = [String::new(), String::new(), String::new(), String::new()];
-    for (pose, wheel) in &data.wheels {
+    let mut patches = std::array::from_fn::<_, 4, _>(|_| "Detached".to_owned());
+    for (pose, wheel, _) in &data.wheels {
         let i = usize::from(wheel.axle_z > 0.0) * 2 + usize::from(wheel.side > 0.0);
         let patch = data.world.sample(pose.translation.x, pose.translation.z);
         patches[i] = if patch.water.is_some() && patch.material != SurfaceType::Water {
@@ -243,9 +444,10 @@ fn show_telemetry(ui: &mut Ui, data: &Telemetry) {
                 (
                     "Grade / load",
                     format!(
-                        "{:+.0}%   {}/4 tires",
+                        "{:+.0}%   {}/{} tires",
                         100. * drive.grade,
-                        drive.loaded_wheels
+                        drive.loaded_wheels,
+                        4 - data.damage.detached_count()
                     ),
                 ),
                 ("Position  m", xyz(pose.translation)),

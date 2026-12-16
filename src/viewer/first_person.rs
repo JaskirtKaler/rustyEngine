@@ -1,12 +1,11 @@
 //! Shared optics for the desktop preview and the independent MCP image.
 use bevy::prelude::*;
-use rusty_engine::plugins::robot::{CAMERA_MOUNT, CAMERA_PITCH};
+use rusty_engine::{damage::DamageState, robotics::Robot};
 
 /// Use the post-physics chassis transform, including the grade and body roll.
 /// Parenting a camera to a rigid body changes the ECS layout used by Rapier.
-pub fn pose(rover: &Transform) -> Transform {
-    Transform::from_translation(rover.transform_point(CAMERA_MOUNT))
-        .with_rotation(rover.rotation * Quat::from_rotation_x(CAMERA_PITCH))
+pub fn pose(rover: &Transform, robot: &Robot, damage: &DamageState) -> Transform {
+    *rover * damage.camera(robot)
 }
 
 pub fn projection() -> Projection {
@@ -35,7 +34,7 @@ mod tests {
             0.3,
             -0.2,
         ));
-        let camera = pose(&body);
+        let camera = pose(&body, &Robot::default(), &DamageState::default());
         let local = body.rotation.inverse() * (camera.translation - body.translation);
         assert!(local.abs_diff_eq(Vec3::new(0., 0.44, -0.65), 1e-5));
         assert!(camera.right().abs_diff_eq(*body.right(), 1e-5));
@@ -60,7 +59,9 @@ mod tests {
             pose(
                 w.query_filtered::<&Transform, With<Rover>>()
                     .single(w)
-                    .unwrap()
+                    .unwrap(),
+                &Robot::default(),
+                &DamageState::default(),
             )
         );
         assert_ne!(orbit, actual);
@@ -84,6 +85,8 @@ mod tests {
             w.query_filtered::<&Transform, With<Rover>>()
                 .single(w)
                 .unwrap(),
+            &Robot::default(),
+            &DamageState::default(),
         );
         assert_eq!(w.get::<Transform>(camera), Some(&expected));
         assert_eq!(w.resource::<SimControl>().tick, 0);

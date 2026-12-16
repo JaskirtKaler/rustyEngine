@@ -1,4 +1,5 @@
 //! SI parameters shared by the viewer and by headless rollouts.
+use crate::materials::{Condition, MaterialId, MaterialRegistry};
 use bevy::prelude::*;
 
 pub const HZ: u32 = 120;
@@ -75,14 +76,15 @@ pub struct SimConfig {
 
 impl Default for SimConfig {
     fn default() -> Self {
+        let reference = MaterialRegistry::reference();
         Self {
             gravity: 9.81,
             wind: Vec3::ZERO,
             asphalt_grip: 1.0,
             mud_grip: 1.0,
             ice_grip: 1.0,
-            water_density: 1000.0,
-            water_drag: 0.9,
+            water_density: reference.fluid_density(MaterialId::Freshwater),
+            water_drag: reference.fluid_drag(MaterialId::Freshwater),
             lidar_noise: 0.015,
             dropout: 0.0,
             lidar_period: HZ / 10,
@@ -94,23 +96,13 @@ impl Default for SimConfig {
 }
 
 impl SimConfig {
-    /// Nominal coefficients are starting estimates. Scale static and sliding
-    /// friction together so the transition to slip keeps the same ratio.
+    /// Legacy surface query for the reference preset. Actual contact resolution
+    /// uses the installed registry and the fluid at each contact.
     pub fn surface(&self, kind: SurfaceType) -> SurfaceParams {
-        use SurfaceType::*;
-        let (mu_s, mu_k, scale, rolling_resistance, viscosity) = match kind {
-            Asphalt => (0.95, 0.80, self.asphalt_grip, 0.018, 0.0),
-            Dirt => (0.80, 0.63, 1.0, 0.025, 0.0),
-            Grass => (0.65, 0.45, 1.0, 0.045, 2.0),
-            Mud => (0.50, 0.30, self.mud_grip, 0.08, 18.0),
-            Ice => (0.10, 0.04, self.ice_grip, 0.01, 0.0),
-            Water => (0.55, 0.35, 1.0, 0.025, 0.0),
+        let condition = match kind {
+            SurfaceType::Water => Condition::Wet,
+            _ => Condition::Dry,
         };
-        SurfaceParams {
-            static_friction: mu_s * scale,
-            kinetic_friction: mu_k * scale,
-            rolling_resistance,
-            viscosity,
-        }
+        MaterialRegistry::reference().tire(MaterialId::bed(kind), condition, self)
     }
 }

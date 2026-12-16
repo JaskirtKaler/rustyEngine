@@ -1,2 +1,17 @@
 /target/
 .DS_Store
+
+# Local configuration, credentials and operator output
+.env
+.env.*
+!.env.example
+/.mcp.json
+/.codex/
+/.cargo/credentials*
+/runs/
+/captures/
+/agent-captures/
+/damage-logs/
+*.blend[0-9]*
+*.blend@
+__pycache__/

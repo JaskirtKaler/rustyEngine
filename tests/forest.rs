@@ -3,7 +3,9 @@ use bevy::prelude::*;
 use bevy_rapier3d::prelude::*;
 use rusty_engine::{
     headless_app_with,
+    materials::{Condition, MaterialId, MaterialRegistry},
     plugins::{
+        contacts::TireContacts,
         robot::{DriveInput, Rover, Wheel},
         sensors::{LidarScan, MAX_RANGE},
         streaming::{GroundChunk, ObstacleBatch, PhysicsChunks},
@@ -308,6 +310,22 @@ fn powered_ford_replay_matches_after_episode_reset() {
         let mut samples = Vec::new();
         for tick in 1..=20 * HZ {
             app.update();
+            if tick == 12 {
+                let range = app.world().resource::<LidarScan>().min_max().unwrap().0;
+                assert!((range - 10.124).abs() < 0.005);
+            }
+            if tick == 1308 {
+                let world = app.world_mut();
+                let mut tires = world.query::<&TireContacts>();
+                assert_eq!(tires.iter(world).count(), 4);
+                for tire in tires.iter(world) {
+                    assert!(tire.pairs.iter().any(|contact| {
+                        contact.solid == MaterialId::Mud
+                            && contact.condition == Condition::Wet
+                            && (0.30..=0.50).contains(&contact.grip)
+                    }));
+                }
+            }
             if tick % HZ == 0 {
                 let world = app.world_mut();
                 let pose = *world
@@ -321,8 +339,32 @@ fn powered_ford_replay_matches_after_episode_reset() {
     };
     let first = drive(&mut app);
     assert!(first.last().unwrap().0.translation.z < -58.);
+    // Rounded reference on the machine used for M01 at 0048bd5.
+    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+    assert!(
+        first
+            .last()
+            .unwrap()
+            .0
+            .translation
+            .distance(Vec3::new(-0.0731, 3.7429, -73.6222))
+            < 0.001
+    );
+    let preset = app
+        .world()
+        .resource::<MaterialRegistry>()
+        .preset()
+        .to_owned();
     app.world_mut().resource_mut::<SimControl>().reset_requested = true;
     app.update();
+    let world = app.world_mut();
+    assert_eq!(world.resource::<MaterialRegistry>().preset(), preset);
+    assert!(
+        world
+            .query::<&TireContacts>()
+            .iter(world)
+            .all(|t| t.pairs.is_empty())
+    );
     assert_eq!(app.world().resource::<SimControl>().tick, 0);
     assert!(app.world().resource::<LidarScan>().min_max().is_none());
     for ((a, scan), (b, replay)) in first.into_iter().zip(drive(&mut app)) {

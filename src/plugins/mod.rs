@@ -1,4 +1,5 @@
 //! Only the viewer registers drawing, keyboard input and the inspector.
+pub mod contacts;
 #[cfg(feature = "viewer")]
 mod forest_mesh;
 #[cfg(feature = "viewer")]

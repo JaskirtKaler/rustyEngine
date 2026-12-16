@@ -2,26 +2,48 @@
 use bevy::prelude::*;
 use bevy_rapier3d::prelude::Velocity;
 use rusty_engine::{
-    headless_app_with,
+    damage::{DamageConfig, DamageState},
+    files, headless_app_with_damage,
+    materials::{MaterialRegistry, SCHEMA_VERSION},
     plugins::{
         robot::{DriveInput, DriveTelemetry, Rover},
         sensors::LidarScan,
     },
+    robotics::{MK1, Robot},
     sim_state::{HZ, SimControl},
     world::{Environment, WorldConfig},
 };
 
 const USAGE: &str = "rusty-engine [--world track|forest] [--seed N] [--diagnostics]
+             [--materials PATH.json] [--robot rover_mk1|PATH/robot.toml]
+             [--damage PATH.json] [--damage-log PATH.json [--overwrite-damage-log] (headless only)]
              [--agent-endpoint NAME (requires agent-viewer and --world forest)]
              [--headless [--steps N] [--throttle -1..1] [--turn -1..1]]
   Default headless run: 600 ticks, no motor input. Positive turn steers right.";
 
+#[derive(Default)]
+struct DamageOptions {
+    preset: DamageConfig,
+    log: Option<String>,
+    overwrite_log: bool,
+}
+
 enum Mode {
     Help,
     #[cfg(feature = "viewer")]
-    Viewer(WorldConfig, bool, Option<String>),
+    Viewer(
+        WorldConfig,
+        MaterialRegistry,
+        Box<Robot>,
+        DamageConfig,
+        bool,
+        Option<String>,
+    ),
     Headless {
         config: WorldConfig,
+        materials: MaterialRegistry,
+        robot: Box<Robot>,
+        damage: DamageOptions,
         diagnostics: bool,
         steps: u64,
         drive: DriveInput,
@@ -30,6 +52,9 @@ enum Mode {
 
 fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Mode, String> {
     let mut config = WorldConfig::default();
+    let mut materials = MaterialRegistry::default();
+    let mut robot_path = None;
+    let mut damage = DamageOptions::default();
     let mut diagnostics = false;
     let mut endpoint = None;
     let mut steps = 600;
@@ -40,6 +65,35 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Mode, String> {
         match flag.as_str() {
             "--headless" => headless = true,
             "--diagnostics" => diagnostics = true,
+            "--damage" => {
+                if damage.preset.enabled() {
+                    return Err("Choose one --damage preset".into());
+                }
+                let path = args.next().ok_or("Expected a damage preset path")?;
+                let raw = files::read_config(&path)?;
+                damage.preset = DamageConfig::from_json(&raw)
+                    .map_err(|e| format!("{}: {e}", files::label(path.as_ref())))?;
+            }
+            "--damage-log" => {
+                let path = args.next().ok_or("Expected a damage report path")?;
+                if damage.log.replace(path).is_some() {
+                    return Err("Choose one --damage-log path".into());
+                }
+            }
+            "--overwrite-damage-log" => damage.overwrite_log = true,
+            "--robot" => {
+                let path = args
+                    .next()
+                    .ok_or("Expected rover_mk1 or a path to robot.toml")?;
+                if robot_path.replace(path).is_some() {
+                    return Err("Choose one --robot definition".into());
+                }
+            }
+            "--materials" => {
+                let path = args.next().ok_or("Expected a material catalog path")?;
+                let contents = files::read_config(&path)?;
+                materials = MaterialRegistry::from_json(files::label(path.as_ref()), &contents)?;
+            }
             "--agent-endpoint" => {
                 if !cfg!(feature = "agent-viewer") {
                     return Err("Build the desktop viewer with --features agent-viewer".into());
@@ -86,12 +140,26 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Mode, String> {
             _ => return Err(format!("Unknown option {flag}")),
         }
     }
+    if damage.overwrite_log && damage.log.is_none() {
+        return Err("--overwrite-damage-log requires --damage-log".into());
+    }
+    if damage.log.is_some() && (!headless || !damage.preset.enabled()) {
+        return Err("--damage-log requires --headless and --damage".into());
+    }
     if endpoint.is_some() && (headless || config.environment != Environment::Forest) {
         return Err("--agent-endpoint requires a desktop --world forest run".into());
     }
+    let robot = Box::new(match robot_path.as_deref() {
+        None => Robot::default(),
+        Some("rover_mk1") => Robot::load(MK1, &materials)?,
+        Some(path) => Robot::load(path, &materials)?,
+    });
     if headless {
         return Ok(Mode::Headless {
             config,
+            materials,
+            robot,
+            damage,
             diagnostics,
             steps,
             drive,
@@ -101,7 +169,14 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Mode, String> {
         return Err("Rollout options require --headless".into());
     }
     #[cfg(feature = "viewer")]
-    return Ok(Mode::Viewer(config, diagnostics, endpoint));
+    return Ok(Mode::Viewer(
+        config,
+        materials,
+        robot,
+        damage.preset,
+        diagnostics,
+        endpoint,
+    ));
     #[cfg(not(feature = "viewer"))]
     Err("Viewer disabled in this build. Pass --headless".into())
 }
@@ -111,13 +186,23 @@ fn main() -> AppExit {
         Ok(Mode::Help) => println!("{USAGE}"),
         Ok(Mode::Headless {
             config,
+            materials,
+            robot,
+            damage,
             diagnostics,
             steps,
             drive,
-        }) => run_rollout(config, diagnostics, steps, drive),
+        }) => {
+            if let Err(e) =
+                run_rollout(config, materials, *robot, damage, diagnostics, steps, drive)
+            {
+                eprintln!("Damage report failed: {e}");
+                return AppExit::error();
+            }
+        }
         #[cfg(feature = "viewer")]
-        Ok(Mode::Viewer(config, diagnostics, endpoint)) => {
-            return viewer::run(config, diagnostics, endpoint);
+        Ok(Mode::Viewer(config, materials, robot, damage, diagnostics, endpoint)) => {
+            return viewer::run(config, materials, *robot, damage, diagnostics, endpoint);
         }
         Err(message) => {
             eprintln!("{message}\n{USAGE}");
@@ -128,8 +213,16 @@ fn main() -> AppExit {
 }
 
 /// Run at CPU speed. Startup happens before the first action or measured tick.
-fn run_rollout(config: WorldConfig, diagnostics: bool, steps: u64, drive: DriveInput) {
-    let mut app = headless_app_with(config);
+fn run_rollout(
+    config: WorldConfig,
+    materials: MaterialRegistry,
+    robot: Robot,
+    damage: DamageOptions,
+    diagnostics: bool,
+    steps: u64,
+    drive: DriveInput,
+) -> std::io::Result<()> {
+    let mut app = headless_app_with_damage(config, materials, robot, damage.preset);
     app.insert_resource(drive);
     for _ in 0..steps {
         app.update();
@@ -142,6 +235,18 @@ fn run_rollout(config: WorldConfig, diagnostics: bool, steps: u64, drive: DriveI
         );
     }
     if diagnostics {
+        let materials = world.resource::<MaterialRegistry>();
+        println!(
+            "materials={} schema={SCHEMA_VERSION} materials_sha256={}",
+            materials.preset(),
+            materials.sha256()
+        );
+        let robot = world.resource::<Robot>();
+        println!("robot={} mass_kg={:.3}", robot.id(), robot.mass());
+        if let (Some((definition, model)), Some(rig)) = (robot.source_hashes(), robot.rig_sha256())
+        {
+            println!("definition_sha256={definition} model_sha256={model} rig_sha256={rig}");
+        }
         let drive = world
             .query::<&DriveTelemetry>()
             .single(world)
@@ -166,6 +271,57 @@ fn run_rollout(config: WorldConfig, diagnostics: bool, steps: u64, drive: DriveI
         );
     }
     let tick = world.resource::<SimControl>().tick;
+    let preset = world.resource::<DamageConfig>();
+    if preset.enabled() {
+        let robot = world.resource::<Robot>();
+        let state = world.resource::<DamageState>();
+        println!(
+            "damage=D03_synthetic events={} transitions={} pending={} detached={} attached_mass_kg={:.3}",
+            state.events().len(),
+            state.transitions().len(),
+            state.pending_count(),
+            state.detached_count(),
+            state.attached_mass(robot)
+        );
+        for change in state.transitions() {
+            println!(
+                "impact_tick={} effective_tick={} part={:?} effect={:?} measured_ns={:.4} limit_ns={:.4}",
+                change.impact_tick,
+                change.effective_tick,
+                change.part,
+                change.effect,
+                change.measured_ns,
+                change.limit_ns
+            );
+        }
+        if let Some(path) = damage.log {
+            let mut report = state.report(
+                preset,
+                &config,
+                robot,
+                world.resource::<MaterialRegistry>(),
+                tick,
+            );
+            report["controls"] =
+                serde_json::json!({"throttle": drive.throttle, "turn": drive.turn});
+            files::write(
+                path.as_ref(),
+                &serde_json::to_vec_pretty(&report)?,
+                damage.overwrite_log,
+            )
+            .map_err(|e| {
+                let reason = if e.kind() == std::io::ErrorKind::AlreadyExists {
+                    "file exists, use --overwrite-damage-log to replace it".to_owned()
+                } else {
+                    e.to_string()
+                };
+                std::io::Error::new(
+                    e.kind(),
+                    format!("{}: {reason}", files::label(path.as_ref())),
+                )
+            })?;
+        }
+    }
     let scan = world.resource::<LidarScan>().min_max().map_or_else(
         || "unavailable".to_owned(),
         |(min, max)| format!("[{min:.3}, {max:.3}]"),
@@ -180,15 +336,20 @@ fn run_rollout(config: WorldConfig, diagnostics: bool, steps: u64, drive: DriveI
         pose.translation.to_array(),
         velocity.linear.to_array(),
     );
+    Ok(())
 }
 
 #[cfg(feature = "viewer")]
 mod viewer {
+    #[cfg(test)]
+    use rusty_engine::headless_app_with;
     #[cfg(feature = "agent-viewer")]
     mod agent;
     #[cfg(feature = "agent-viewer")]
     mod capture;
     mod first_person;
+    #[cfg(test)]
+    mod robot_tests;
     use super::*;
     use bevy::camera::visibility::RenderLayers;
     use bevy::gizmos::config::{DefaultGizmoConfigGroup, GizmoConfigStore};
@@ -205,7 +366,14 @@ mod viewer {
         },
     };
 
-    pub fn run(config: WorldConfig, diagnostics: bool, endpoint: Option<String>) -> AppExit {
+    pub fn run(
+        config: WorldConfig,
+        materials: MaterialRegistry,
+        robot: Robot,
+        damage: DamageConfig,
+        diagnostics: bool,
+        endpoint: Option<String>,
+    ) -> AppExit {
         // Bevy would panic during startup if a sandbox hides all Metal devices.
         #[cfg(all(feature = "agent-viewer", target_os = "macos"))]
         if endpoint.is_some() && objc2_metal::MTLCopyAllDevices().is_empty() {
@@ -221,7 +389,16 @@ mod viewer {
             );
         }
         let mut app = App::new();
+        if damage.has_drop() {
+            app.insert_resource(SimControl {
+                paused: true,
+                ..default()
+            });
+        }
         app.insert_resource(config)
+            .insert_resource(materials)
+            .insert_resource(robot)
+            .insert_resource(damage)
             .insert_resource(rusty_engine::plugins::forest_view::ViewSettings {
                 diagnostics,
                 ..default()
@@ -259,6 +436,7 @@ mod viewer {
                     CoreSimPlugin,
                     TerrainViewPlugin,
                     RobotViewPlugin,
+                    rusty_engine::robotics::view::RobotModelPlugin,
                     SensorViewPlugin,
                     RapierDebugRenderPlugin {
                         enabled: false,
@@ -345,6 +523,7 @@ mod viewer {
         mut camera: Single<(&mut Transform, &mut Orbit, &mut Projection), Without<Rover>>,
         rover: Single<(&Transform, Ref<Rover>)>,
         input: CameraInput,
+        (robot, damage): (Res<Robot>, Res<DamageState>),
         config: Res<WorldConfig>,
         mut settings: ResMut<ViewSettings>,
         mut saved_projection: Local<Option<Projection>>,
@@ -365,7 +544,7 @@ mod viewer {
                     first_person::projection(),
                 ));
             }
-            **pose = first_person::pose(rover);
+            **pose = first_person::pose(rover, &robot, &damage);
             return;
         }
         if let Some(saved) = saved_projection.take() {
@@ -408,11 +587,17 @@ mod viewer {
     /// Exercise the viewer schedule and egui paint output without a GPU.
     #[cfg(test)]
     fn test_viewer(config: WorldConfig) -> App {
+        test_viewer_with_robot(config, Robot::default())
+    }
+
+    #[cfg(test)]
+    fn test_viewer_with_robot(config: WorldConfig, robot: Robot) -> App {
         use bevy::{
             gizmos::GizmoPlugin, input::InputPlugin, shader::Shader, time::TimeUpdateStrategy,
         };
         let mut app = App::new();
         app.insert_resource(config)
+            .insert_resource(robot)
             .add_plugins((
                 MinimalPlugins,
                 TransformPlugin,
@@ -517,6 +702,53 @@ mod viewer {
         assert_eq!((input.throttle, input.turn), (0., 0.));
         let drive = world.query::<&DriveTelemetry>().single(world).unwrap();
         assert!(drive.yaw_rate.abs() < 0.01 && drive.forward_speed.abs() < 0.01);
+    }
+
+    #[test]
+    fn changing_only_tire_paint_preserves_motion_and_sensor_samples() {
+        use rusty_engine::plugins::sensors::ImuReading;
+        let config = WorldConfig::forest(12345);
+        let mut original = test_viewer(config);
+        let mut repainted = test_viewer(config);
+        let mut assets = repainted
+            .world_mut()
+            .resource_mut::<Assets<StandardMaterial>>();
+        let (_, rubber) = assets
+            .iter_mut()
+            .find(|(_, material)| material.base_color == Color::srgb_u8(20, 24, 30))
+            .expect("reference tire visual");
+        rubber.base_color = Color::srgb_u8(247, 96, 29);
+        rubber.perceptual_roughness = 0.1;
+        for app in [&mut original, &mut repainted] {
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .press(KeyCode::KeyW);
+        }
+        let snapshot = |world: &mut World| {
+            let pose = *world
+                .query_filtered::<&Transform, With<Rover>>()
+                .single(world)
+                .unwrap();
+            let scan = world.resource::<LidarScan>();
+            let imu = world.resource::<ImuReading>();
+            (
+                pose,
+                scan.distances,
+                scan.sample_tick,
+                imu.acceleration,
+                imu.angular_velocity,
+                imu.sample_tick,
+            )
+        };
+        for _ in 0..60 {
+            original.update();
+            repainted.update();
+            assert_eq!(
+                snapshot(original.world_mut()),
+                snapshot(repainted.world_mut())
+            );
+        }
+        assert!(snapshot(original.world_mut()).0.translation.z < 2.);
     }
 
     #[test]

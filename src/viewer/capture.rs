@@ -17,6 +17,7 @@ use bevy::{
 use image::{ExtendedColorType, ImageEncoder, codecs::png::PngEncoder};
 use rusty_engine::{
     WorldConfig,
+    damage::DamageState,
     plugins::{forest_view::VisualChunks, robot::Rover, streaming::PhysicsChunks},
     sim_state::SimControl,
 };
@@ -48,6 +49,42 @@ pub fn install(app: &mut App) {
             },
         );
         app.init_resource::<PipelinesReady>();
+        #[cfg(target_os = "macos")]
+        app.add_systems(PostUpdate, sample_metal);
+    }
+}
+
+/// Operator diagnostics only. Sample each active capture frame and again
+/// after 12 quiet frames to allow deferred GPU work to drain. Metal reports
+/// all allocations for this process on the device, including the main view.
+#[cfg(target_os = "macos")]
+fn sample_metal(
+    settings: Res<rusty_engine::plugins::forest_view::ViewSettings>,
+    request: Option<Res<Capture>>,
+    mut quiet: Local<u8>,
+) {
+    use objc2_metal::{MTLCopyAllDevices, MTLDevice};
+    if !settings.diagnostics {
+        *quiet = 0;
+        return;
+    }
+    let stage = if request.is_some() {
+        *quiet = 12;
+        "active"
+    } else {
+        if *quiet == 0 {
+            return;
+        }
+        *quiet -= 1;
+        if *quiet > 0 {
+            return;
+        }
+        "idle"
+    };
+    let devices = MTLCopyAllDevices();
+    for index in 0..devices.count() {
+        let bytes = devices.objectAtIndex(index).currentAllocatedSize();
+        eprintln!("capture={stage} metal_device={index} allocated_bytes={bytes}");
     }
 }
 
@@ -121,7 +158,11 @@ pub fn begin(world: &mut World, view: &str) -> Result<(), String> {
         .single(world)
         .map_err(|_| "The rover is unavailable.")?;
     let (camera, pose, source) = if view == "first_person" {
-        let pose = first_person::pose(&rover);
+        let pose = first_person::pose(
+            &rover,
+            world.resource::<rusty_engine::robotics::Robot>(),
+            world.resource::<DamageState>(),
+        );
         let target = world
             .resource_mut::<Assets<Image>>()
             .add(Image::new_target_texture(
@@ -295,7 +336,7 @@ fn encode(image: Image) -> Result<Value, String> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
     use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
@@ -311,6 +352,21 @@ mod tests {
             TextureFormat::Bgra8UnormSrgb,
             default(),
         )
+    }
+
+    // Replace only GPU readback in display-free agent tests. The viewer
+    // still waits for streaming, captures the onboard pose and encodes PNG.
+    pub(in crate::viewer) fn mock_onboard_readback(app: &mut App) {
+        app.insert_resource(PipelinesReady(true)).add_systems(
+            Update,
+            |mut commands: Commands, shots: Query<Entity, Added<Screenshot>>| {
+                for entity in &shots {
+                    let image = frame(SENSOR_SIZE.0, SENSOR_SIZE.1, [195, 105, 10, 255]);
+                    commands.trigger(ScreenshotCaptured { entity, image });
+                    commands.entity(entity).despawn();
+                }
+            },
+        );
     }
 
     #[test]
@@ -448,6 +504,7 @@ mod tests {
         let distant = ChunkCoord::at(saved.translation.xz());
         let tick = world.resource::<SimControl>().tick;
         assert!(!world.resource::<VisualChunks>().contains(spawn));
+        world.insert_resource(DamageState::with_brackets(0., 24., false));
         begin(world, "first_person").unwrap();
         let req = world.resource::<Capture>();
         let Source::Onboard(target) = &req.source else {
@@ -455,7 +512,9 @@ mod tests {
         };
         let camera = req.camera;
         let id = target.id();
-        assert_eq!(req.pose, first_person::pose(&rover));
+        let mut optics = world.resource::<rusty_engine::robotics::Robot>().camera;
+        optics.rotation = Quat::from_rotation_y(-24_f32.to_radians()) * optics.rotation;
+        assert_eq!(req.pose, rover * optics);
         assert_eq!(
             world.get::<RenderTarget>(camera).unwrap().as_image(),
             Some(target)
@@ -535,6 +594,61 @@ mod tests {
         }
         assert!(!app.world().resource::<VisualChunks>().contains(spawn));
         assert!(!app.world().resource::<Assets<Image>>().contains(id));
+    }
+
+    #[test]
+    fn repeated_onboard_captures_and_cancellations_retire_their_targets() {
+        let mut app = super::super::test_viewer(WorldConfig::forest(12345));
+        app.world_mut().resource_mut::<SimControl>().paused = true;
+        mock_onboard_readback(&mut app);
+        for cycle in 0..24 {
+            let world = app.world_mut();
+            begin(world, "first_person").unwrap();
+            let Source::Onboard(target) = &world.resource::<Capture>().source else {
+                unreachable!()
+            };
+            let id = target.id();
+            if cycle % 3 == 0 {
+                cancel(world);
+            } else {
+                // Cancel alternate requests after submission. A late readback
+                // must release its handles without delivering to a new request.
+                for _ in 0..80 {
+                    app.update();
+                    let world = app.world_mut();
+                    assert!(poll(world).is_none());
+                    if matches!(world.resource::<Capture>().stage, Stage::Readback(_)) {
+                        break;
+                    }
+                }
+                assert!(matches!(
+                    app.world().resource::<Capture>().stage,
+                    Stage::Readback(_)
+                ));
+                if cycle % 3 == 1 {
+                    cancel(app.world_mut());
+                } else {
+                    app.update();
+                    let deadline = Instant::now() + TIMEOUT;
+                    loop {
+                        if let Some(result) = poll(app.world_mut()) {
+                            assert_eq!(result.unwrap()["view"], "first_person");
+                            break;
+                        }
+                        assert!(Instant::now() < deadline);
+                        std::thread::yield_now();
+                    }
+                }
+            }
+            for _ in 0..5 {
+                app.update();
+            }
+            let world = app.world_mut();
+            assert!(!world.contains_resource::<Capture>());
+            assert!(!world.resource::<Assets<Image>>().contains(id));
+            assert_eq!(world.query::<&Camera3d>().iter(world).count(), 1);
+            assert_eq!(world.query::<&Screenshot>().iter(world).count(), 0);
+        }
     }
 
     #[test]

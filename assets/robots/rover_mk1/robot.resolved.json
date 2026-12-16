@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "definition_sha256": "4fbe31c6b9ada229b5365784227c17b816c32cfe54424d1e9c11bbce61734187",
+  "model_sha256": "5473466c4bfaee50d22aea7009cea73b958c70d3739a7756a887c799ce2bcbec",
+  "nodes": {
+    "Axis_Forward": {
+      "body": null,
+      "position_m": [
+        0.0,
+        0.0,
+        -1.1
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "Axis_Right": {
+      "body": null,
+      "position_m": [
+        0.7,
+        0.0,
+        0.0
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "Axis_Up": {
+      "body": null,
+      "position_m": [
+        0.0,
+        0.8,
+        0.0
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "Battery_Box": {
+      "body": 0,
+      "position_m": [
+        0.0,
+        0.1,
+        0.0
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "mesh": 0
+    },
+    "Camera_Head": {
+      "body": 0,
+      "position_m": [
+        0.0,
+        0.44,
+        -0.65
+      ],
+      "rotation_xyzw": [
+        -0.07845912,
+        0.0,
+        0.0,
+        0.9969174
+      ],
+      "mesh": 2,
+      "sensor": "camera"
+    },
+    "Chassis": {
+      "body": 0,
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "mesh": 4
+    },
+    "Frame_Left": {
+      "body": 0,
+      "position_m": [
+        -0.43,
+        0.0,
+        0.0
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "mesh": 1
+    },
+    "Frame_Right": {
+      "body": 0,
+      "position_m": [
+        0.43,
+        0.0,
+        0.0
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "mesh": 1
+    },
+    "Rover_MK1": {
+      "body": null,
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "Scanner_Head": {
+      "body": 0,
+      "position_m": [
+        0.0,
+        0.48,
+        0.0
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "mesh": 3,
+      "sensor": "lidar"
+    },
+    "Sensor_Camera": {
+      "body": 0,
+      "position_m": [
+        0.0,
+        0.44,
+        -0.65
+      ],
+      "rotation_xyzw": [
+        -0.07845912,
+        0.0,
+        0.0,
+        0.9969174
+      ]
+    },
+    "Sensor_IMU": {
+      "body": 0,
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "Sensor_LiDAR": {
+      "body": 0,
+      "position_m": [
+        0.0,
+        0.48,
+        0.0
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "Wheel_FL": {
+      "body": 1,
+      "position_m": [
+        -0.68,
+        -0.2,
+        -0.54
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "mesh": 5
+    },
+    "Wheel_FR": {
+      "body": 2,
+      "position_m": [
+        0.68,
+        -0.2,
+        -0.54
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "mesh": 6
+    },
+    "Wheel_RL": {
+      "body": 3,
+      "position_m": [
+        -0.68,
+        -0.2,
+        0.54
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "mesh": 5
+    },
+    "Wheel_RR": {
+      "body": 4,
+      "position_m": [
+        0.68,
+        -0.2,
+        0.54
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "mesh": 6
+    }
+  }
+}

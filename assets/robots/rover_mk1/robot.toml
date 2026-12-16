@@ -1,0 +1,67 @@
+# Lengths in metres, masses in kg. All values are simulation fixtures.
+schema_version = 1
+id = "rover_mk1"
+model = "rover.glb"
+root = "Rover_MK1"
+drive = "skid_steer"
+
+[hull]
+node = "Chassis"
+material = "aluminum_6061_t6"
+size_m = [1.04, 0.32, 1.56]
+# Preserve the original uniform box inertia and COM. Remove this key to
+# compute all three mass properties from the fixed parts below instead.
+mass_override_kg = 88.0
+
+[wheel]
+# Order is significant. Centers are joint anchors in the exported hierarchy.
+nodes = ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"]
+material = "tire_rubber"
+axis = [1.0, 0.0, 0.0]
+radius_m = 0.32
+width_m = 0.24
+mass_kg = 6.0
+
+[motor]
+torque_nm = 95.0
+free_speed_rad_s = 15.0
+
+[mounts]
+lidar = "Sensor_LiDAR"
+camera = "Sensor_Camera"
+imu = "Sensor_IMU"
+
+# Optional fixed-part mass model. Motor cases and equipment are included
+# in the measured-equivalent central package. Wheels are never counted here.
+[[parts]]
+id = "frame_left"
+node = "Frame_Left"
+material = "aluminum_6061_t6"
+shape = "rectangular_tube"
+length_m = 1.40
+width_m = 0.040
+height_m = 0.040
+wall_m = 0.003
+mass_source = "geometry"
+
+[[parts]]
+id = "frame_right"
+node = "Frame_Right"
+material = "aluminum_6061_t6"
+shape = "rectangular_tube"
+length_m = 1.40
+width_m = 0.040
+height_m = 0.040
+wall_m = 0.003
+mass_source = "geometry"
+
+[[parts]]
+id = "equipment"
+node = "Battery_Box"
+material = "steel_a36"
+shape = "box"
+width_m = 0.72
+height_m = 0.12
+length_m = 1.00
+mass_source = "measured"
+mass_kg = 84.64336

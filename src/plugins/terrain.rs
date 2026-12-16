@@ -1,6 +1,8 @@
 //! Meter-grid test track. The renderer and Rapier sample the same ground profile.
 
 use crate::{
+    materials::MaterialId,
+    plugins::contacts::ColliderMaterial,
     sim_state::SurfaceType,
     world::{Environment, WorldConfig},
 };
@@ -111,6 +113,7 @@ fn spawn_course(mut commands: Commands) {
     commands.spawn((
         RigidBody::Fixed,
         heightfield(),
+        ColliderMaterial::Terrain,
         Friction::new(1.0),
         Transform::IDENTITY,
     ));
@@ -119,6 +122,8 @@ fn spawn_course(mut commands: Commands) {
         commands.spawn((
             RigidBody::Fixed,
             Collider::cuboid(half.x, half.y, half.z),
+            ActiveHooks::MODIFY_SOLVER_CONTACTS,
+            ColliderMaterial::Solid(MaterialId::Steel),
             Transform::from_translation(center),
         ));
     }

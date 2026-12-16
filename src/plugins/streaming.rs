@@ -1,25 +1,34 @@
 //! Synchronous simulation residency. No camera, render asset or wall-time
 //! deadline participates in the decision to materialize a collider.
-use super::{
-    robot::{LIDAR_MOUNT, Rover},
-    sensors::MAX_RANGE,
-};
+use super::{contacts::ColliderMaterial, robot::Rover, sensors::MAX_RANGE};
+use crate::damage::{ApplyDamage, DamageState, Detached};
+use crate::robotics::Robot;
 use crate::world::{
     ChunkCoord, ChunkData, Environment, Obstacle, ObstacleKind, SIZE, SPAWN, WorldConfig,
 };
 use bevy::prelude::*;
 use bevy_rapier3d::prelude::*;
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     time::{Duration, Instant},
 };
 
-// Two metres cover the swept hull and scanner mount, another two cover
-// border-crossing rocks, and two allow for motion during a 1/120 s tick.
-// The nominal wheel speed is 4.8 m/s. Also prefetch up to 6 m ahead.
-const REQUIRED: f32 = MAX_RANGE + 6.0;
-const KEEP: f32 = REQUIRED + 12.0;
+const RETAIN_MARGIN: f32 = 12.0;
 const LEAD: f32 = 6.0;
+
+/// Bound the hull corners and rotating tires about the scanner, irrespective
+/// of chassis orientation. Keep at least the original 2 m assembly margin,
+/// plus 2 m for border-crossing obstacles and 2 m for motion during a tick.
+fn required_radius(robot: &Robot, mount: Vec3) -> f32 {
+    let hull = (mount.abs() + robot.hull_size * 0.5).length();
+    let tire = robot.radius.hypot(robot.width * 0.5);
+    let extent = robot
+        .anchors
+        .iter()
+        .map(|anchor| anchor.distance(mount) + tire)
+        .fold(hull, f32::max);
+    MAX_RANGE + extent.max(2.) + 4.
+}
 
 #[derive(Component)]
 pub struct GroundChunk(pub ChunkData);
@@ -37,13 +46,15 @@ struct Resident {
 #[derive(Resource, Default)]
 pub struct PhysicsChunks {
     active: BTreeMap<ChunkCoord, Resident>,
+    // A loose wheel is still dynamic even when the rover drives away.
+    wheel_tiles: BTreeSet<ChunkCoord>,
     source: Option<WorldConfig>,
     pub peak_chunks: usize,
     pub peak_colliders: usize,
     pub max_generation: Duration,
     pub max_update: Duration,
     pub generated: u64,
-    /// Viewer caches use the epoch to invalidate even a reset at the same pose.
+    /// Invalidate in-flight captures and recheck visual residency on every reset.
     pub epoch: u64,
 }
 
@@ -73,24 +84,31 @@ impl PhysicsChunks {
         commands: &mut Commands,
         config: &WorldConfig,
         center: Vec2,
+        required: f32,
         lead: Vec2,
         reset: bool,
     ) {
         let start = Instant::now();
         let invalidate = self.source != Some(*config);
         if reset || invalidate {
+            self.wheel_tiles.clear();
             self.epoch += 1;
             self.source = Some(*config);
         }
         // On reset keep only matching static spawn tiles. Recreating those
         // repeatedly during a pause would queue removals until the next tick.
-        let radius = Vec2::splat(if reset { REQUIRED } else { KEEP });
+        let radius = Vec2::splat(if reset {
+            required
+        } else {
+            required + RETAIN_MARGIN
+        });
         let keep_min = ChunkCoord::at(center - radius);
         let keep_max = ChunkCoord::at(center + radius);
         self.active.retain(|coord, tile| {
             if !invalidate
-                && (keep_min.x..=keep_max.x).contains(&coord.x)
-                && (keep_min.z..=keep_max.z).contains(&coord.z)
+                && (self.wheel_tiles.contains(coord)
+                    || (keep_min.x..=keep_max.x).contains(&coord.x)
+                        && (keep_min.z..=keep_max.z).contains(&coord.z))
             {
                 return true;
             }
@@ -101,10 +119,13 @@ impl PhysicsChunks {
             false
         });
 
-        let min = center - Vec2::splat(REQUIRED);
-        let max = center + Vec2::splat(REQUIRED);
+        let min = center - Vec2::splat(required);
+        let max = center + Vec2::splat(required);
+        let requested_min = min + lead.min(Vec2::ZERO);
+        let requested_max = max + lead.max(Vec2::ZERO);
         let mut missing: Vec<_> = config
-            .tiles(min + lead.min(Vec2::ZERO), max + lead.max(Vec2::ZERO))
+            .tiles(requested_min, requested_max)
+            .chain(self.wheel_tiles.iter().copied())
             .filter(|c| !self.contains(*c))
             .collect();
         // Tie-break by signed coordinate. Neither allocation order nor camera
@@ -124,6 +145,7 @@ impl PhysicsChunks {
                 })
                 .then(a.cmp(b))
         });
+        missing.dedup();
         for coord in missing {
             let started = Instant::now();
             let Some(data) = config.chunk(coord) else {
@@ -169,6 +191,10 @@ fn materialize(commands: &mut Commands, data: ChunkData) -> Resident {
         commands
             .spawn((
                 ObstacleBatch(data.coord),
+                ActiveHooks::MODIFY_SOLVER_CONTACTS,
+                ColliderMaterial::Compound(
+                    data.obstacles.iter().map(|o| o.kind.material()).collect(),
+                ),
                 Collider::compound(data.obstacles.iter().map(obstacle_shape).collect()),
                 Transform::from_xyz(origin.x, 0., origin.y),
             ))
@@ -177,6 +203,7 @@ fn materialize(commands: &mut Commands, data: ChunkData) -> Resident {
     let ground = commands
         .spawn((
             heightfield(&data),
+            ColliderMaterial::Terrain,
             GroundChunk(data),
             Friction::new(1.0),
             Transform::from_xyz(center.x, 0., center.y),
@@ -191,6 +218,7 @@ pub(super) fn install(app: &mut App) {
         .add_systems(
             FixedUpdate,
             stream
+                .after(ApplyDamage)
                 .before(crate::sim_state::SimSet::Loads)
                 .run_if(|config: Res<WorldConfig>| config.environment == Environment::Forest),
         );
@@ -212,10 +240,20 @@ pub(crate) fn check_source(
 pub(crate) fn prepare_spawn(
     mut commands: Commands,
     config: Res<WorldConfig>,
+    robot: Res<Robot>,
+    damage: Res<DamageState>,
     mut chunks: ResMut<PhysicsChunks>,
 ) {
     if config.environment == Environment::Forest {
-        chunks.reconcile(&mut commands, &config, SPAWN, Vec2::ZERO, true);
+        let mount = damage.lidar(&robot).translation;
+        chunks.reconcile(
+            &mut commands,
+            &config,
+            SPAWN + mount.xz(),
+            required_radius(&robot, mount),
+            Vec2::ZERO,
+            true,
+        );
     }
 }
 
@@ -224,18 +262,54 @@ pub(crate) fn prepare_spawn(
 fn stream(
     mut commands: Commands,
     config: Res<WorldConfig>,
+    robot: Res<Robot>,
+    damage: Res<DamageState>,
     mut chunks: ResMut<PhysicsChunks>,
     rover: Single<(&Transform, &Velocity), With<Rover>>,
+    debris: Query<&Transform, With<Detached>>,
 ) {
+    // One small neighborhood per loose wheel covers seams, overhanging
+    // obstacles and motion until the next 120 Hz residency check.
+    chunks.wheel_tiles.clear();
+    let margin = Vec2::splat(robot.radius.hypot(robot.width * 0.5) + 4.);
+    for wheel in &debris {
+        let center = wheel.translation.xz();
+        chunks
+            .wheel_tiles
+            .extend(config.tiles(center - margin, center + margin));
+    }
     let (pose, velocity) = *rover;
-    let sensor = pose.transform_point(LIDAR_MOUNT).xz();
+    let mount = damage.lidar(&robot).translation;
+    let sensor = pose.transform_point(mount).xz();
     let lead = (velocity.linear.xz() * 0.5).clamp_length_max(LEAD);
-    chunks.reconcile(&mut commands, &config, sensor, lead, false);
+    chunks.reconcile(
+        &mut commands,
+        &config,
+        sensor,
+        required_radius(&robot, mount),
+        lead,
+        false,
+    );
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn physical_stream_covers_the_full_assembly_around_the_scanner() {
+        let mut robot = Robot::default();
+        let mut mount = robot.lidar.translation;
+        assert_eq!(required_radius(&robot, mount), MAX_RANGE + 6.);
+        mount.x = 2.;
+        let offset = required_radius(&robot, mount);
+        assert!(offset > MAX_RANGE + 6.);
+        robot.hull_size.z = 6.;
+        let longer = required_radius(&robot, mount);
+        assert!(longer > offset);
+        robot.anchors[0].z = -4.;
+        assert!(required_radius(&robot, mount) > longer);
+    }
 
     #[test]
     fn query_and_rapier_match_both_triangles_and_negative_chunks() {

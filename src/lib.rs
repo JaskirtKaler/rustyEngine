@@ -1,6 +1,10 @@
 //! Fixed-step simulation shared by both runners. One world unit is one metre.
 pub mod agent;
+pub mod damage;
+pub mod files;
+pub mod materials;
 pub mod plugins;
+pub mod robotics;
 pub mod sim_state;
 pub mod world;
 
@@ -10,6 +14,7 @@ use bevy::prelude::*;
 use bevy::time::{TimeSystems, TimeUpdateStrategy};
 use bevy_rapier3d::prelude::*;
 use plugins::{
+    contacts::MaterialHooks,
     physics_modules::RoboticsPhysicsPlugin,
     robot::{DriveInput, RobotPlugin, Rover, Wheel, spawn_robot},
     sensors::{ImuReading, LidarScan, SensorsPlugin},
@@ -25,7 +30,9 @@ pub struct SimulationControl;
 
 impl Plugin for CoreSimPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<SimConfig>()
+        app.init_resource::<materials::MaterialRegistry>()
+            .init_resource::<robotics::Robot>()
+            .init_resource::<SimConfig>()
             .init_resource::<SimControl>()
             .insert_resource(Time::<Fixed>::from_hz(HZ as f64))
             .insert_resource(TimestepMode::Fixed {
@@ -33,7 +40,7 @@ impl Plugin for CoreSimPlugin {
                 substeps: 2,
             })
             .add_plugins((
-                RapierPhysicsPlugin::<NoUserData>::default().in_fixed_schedule(),
+                damage::DamagePlugin,
                 TerrainPlugin,
                 RobotPlugin,
                 RoboticsPhysicsPlugin,
@@ -43,7 +50,7 @@ impl Plugin for CoreSimPlugin {
             // viewer-only archetypes can reorder floor and tire contacts.
             .add_systems(
                 PostStartup,
-                RapierPhysicsPlugin::<NoUserData>::get_systems(PhysicsSet::SyncBackend)
+                RapierPhysicsPlugin::<MaterialHooks>::get_systems(PhysicsSet::SyncBackend)
                     .before(spawn_robot),
             )
             .add_systems(
@@ -54,8 +61,9 @@ impl Plugin for CoreSimPlugin {
                         reset_physics_backend,
                         reset_episode,
                         plugins::streaming::prepare_spawn,
-                        RapierPhysicsPlugin::<NoUserData>::get_systems(PhysicsSet::SyncBackend),
+                        RapierPhysicsPlugin::<MaterialHooks>::get_systems(PhysicsSet::SyncBackend),
                         spawn_robot,
+                        damage::fixture::prepare,
                     )
                         .chain()
                         .run_if(|control: Res<SimControl>| control.reset_requested),
@@ -84,8 +92,38 @@ pub fn headless_app() -> App {
 
 /// Choose the world before any startup, registration or sensor sampling.
 pub fn headless_app_with(config: WorldConfig) -> App {
+    headless_app_with_materials(config, materials::MaterialRegistry::default())
+}
+
+/// Install a validated physical preset before constructing any colliders.
+pub fn headless_app_with_materials(
+    config: WorldConfig,
+    materials: materials::MaterialRegistry,
+) -> App {
+    headless_app_with_robot(config, materials, robotics::Robot::default())
+}
+
+/// Install the selected assembly before streaming, collider creation and sensor setup.
+pub fn headless_app_with_robot(
+    config: WorldConfig,
+    materials: materials::MaterialRegistry,
+    robot: robotics::Robot,
+) -> App {
+    headless_app_with_damage(config, materials, robot, damage::DamageConfig::default())
+}
+
+/// Install the D03 preset before the first spawn, including its initial pose.
+pub fn headless_app_with_damage(
+    config: WorldConfig,
+    materials: materials::MaterialRegistry,
+    robot: robotics::Robot,
+    damage: damage::DamageConfig,
+) -> App {
     let mut app = App::new();
-    app.insert_resource(config);
+    app.insert_resource(damage);
+    app.insert_resource(config)
+        .insert_resource(materials)
+        .insert_resource(robot);
     app.add_plugins((MinimalPlugins, TransformPlugin, CoreSimPlugin))
         .insert_resource(TimeUpdateStrategy::FixedTimesteps(1));
     app.finish();
@@ -121,7 +159,7 @@ fn update_clock(
     }
 }
 
-type RobotBody = Or<(With<Rover>, With<Wheel>)>;
+type EpisodeBody = Or<(With<Rover>, With<Wheel>, With<damage::fixture::Target>)>;
 
 /// Despawning the rover alone leaves Rapier's contact history and handle
 /// allocation order in the next episode. Rebuild the default backend in
@@ -157,13 +195,15 @@ fn reset_physics_backend(
 /// Keep the tuned environment, playback speed and pause state.
 fn reset_episode(
     mut commands: Commands,
-    bodies: Query<Entity, RobotBody>,
+    bodies: Query<Entity, EpisodeBody>,
     mut control: ResMut<SimControl>,
     mut fixed: ResMut<Time<Fixed>>,
 ) {
     for entity in &bodies {
         commands.entity(entity).despawn();
     }
+    commands.insert_resource(damage::DamageState::default());
+    commands.insert_resource(damage::substeps::Samples::default());
     commands.insert_resource(DriveInput::default());
     commands.insert_resource(LidarScan::default());
     commands.insert_resource(ImuReading::default());

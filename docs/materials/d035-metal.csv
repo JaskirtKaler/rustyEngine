@@ -1,0 +1,63 @@
+build,frame,stage,tick,active_samples,peak_active_bytes,idle_bytes
+original renderer,1,drive,0,45,437223424,408141824
+original renderer,2,drive,36,8,437256192,408174592
+original renderer,3,drive,72,8,439058432,408322048
+original renderer,4,drive,108,9,437370880,408420352
+original renderer,5,drive,144,9,437387264,408305664
+original renderer,6,drive,180,9,437387264,408436736
+original renderer,7,drive,216,8,437387264,408436736
+original renderer,8,drive,252,8,437387264,408436736
+original renderer,9,drive,288,9,437518336,408567808
+original renderer,10,repeat frame,0,45,446808064,417497088
+original renderer,11,repeat frame,0,9,446447616,417497088
+original renderer,12,repeat frame,0,8,446447616,417366016
+original renderer,13,repeat frame,0,9,446447616,417497088
+original renderer,14,repeat frame,0,9,446578688,417497088
+original renderer,15,repeat frame,0,9,446578688,417628160
+original renderer,16,repeat reset,0,44,449150976,417628160
+original renderer,17,repeat reset,0,45,446693376,417497088
+original renderer,18,repeat reset,0,45,447070208,417759232
+original renderer,19,repeat reset,0,45,448331776,417759232
+original renderer,20,repeat reset,0,45,463486976,434536448
+original renderer,21,repeat reset,0,44,464273408,434667520
+original renderer,22,repeat reset,0,45,463978496,434667520
+original renderer,23,repeat reset,0,45,465502208,434536448
+original renderer,24,repeat reset,0,45,463978496,434667520
+original renderer,25,repeat reset,0,45,463978496,434667520
+original renderer,26,repeat reset,0,45,463667200,434667520
+original renderer,27,repeat reset,0,45,464109568,434667520
+original renderer,28,repeat reset,0,45,464322560,434798592
+original renderer,29,repeat reset,0,45,464109568,434798592
+original renderer,30,repeat reset,0,45,464109568,434798592
+original renderer,31,repeat reset,0,44,464109568,434798592
+reuse,1,drive,0,15,454049792,424968192
+reuse,2,drive,36,8,454098944,425148416
+reuse,3,drive,72,8,454098944,425148416
+reuse,4,drive,108,8,454213632,425132032
+reuse,5,drive,144,8,454213632,425132032
+reuse,6,drive,180,8,454213632,425132032
+reuse,7,drive,216,8,454213632,425263104
+reuse,8,drive,252,8,454213632,425263104
+reuse,9,drive,288,8,454344704,425394176
+reuse,10,repeat frame,0,15,454311936,425230336
+reuse,11,repeat frame,0,9,454311936,425361408
+reuse,12,repeat frame,0,9,454311936,425361408
+reuse,13,repeat frame,0,9,454443008,425361408
+reuse,14,repeat frame,0,9,454443008,425361408
+reuse,15,repeat frame,0,9,454443008,425361408
+reuse,16,repeat reset,0,15,454443008,425492480
+reuse,17,repeat reset,0,15,454443008,425492480
+reuse,18,repeat reset,0,15,454574080,425623552
+reuse,19,repeat reset,0,15,454574080,425623552
+reuse,20,repeat reset,0,15,454574080,425623552
+reuse,21,repeat reset,0,15,454574080,425623552
+reuse,22,repeat reset,0,15,454574080,425623552
+reuse,23,repeat reset,0,15,454705152,425754624
+reuse,24,repeat reset,0,15,454705152,425754624
+reuse,25,repeat reset,0,15,454705152,425754624
+reuse,26,repeat reset,0,15,454705152,425754624
+reuse,27,repeat reset,0,15,454836224,425885696
+reuse,28,repeat reset,0,15,454836224,425885696
+reuse,29,repeat reset,0,15,454836224,425885696
+reuse,30,repeat reset,0,15,454836224,425885696
+reuse,31,repeat reset,0,15,454836224,425885696

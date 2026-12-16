@@ -2,6 +2,9 @@
 //! bodies. Only cosmetic parts are parented in Bevy's transform hierarchy.
 
 use crate::{
+    materials::MaterialId,
+    plugins::contacts::{ColliderMaterial, TireContacts},
+    robotics::Robot,
     sim_state::{DT, SimSet},
     world::{SPAWN, WorldConfig},
 };
@@ -10,24 +13,13 @@ use std::f32::consts::FRAC_PI_2;
 use bevy::prelude::*;
 use bevy_rapier3d::prelude::*;
 
-pub const LIDAR_MOUNT: Vec3 = Vec3::new(0.0, 0.48, 0.0);
-/// Optical center in the chassis frame. Local -Z is forward, +Y is up.
+// Retain the reference mount constants at their original public paths.
+pub use crate::robotics::LIDAR_MOUNT;
 #[cfg(feature = "viewer")]
-pub const CAMERA_MOUNT: Vec3 = Vec3::new(0., 0.44, -0.65);
-#[cfg(feature = "viewer")]
-pub const CAMERA_PITCH: f32 = -9_f32.to_radians();
-pub(super) const HULL_SIZE: Vec3 = Vec3::new(1.04, 0.32, 1.56);
-pub(super) const HULL_MASS: f32 = 88.0;
-pub(super) const WHEEL_MASS: f32 = 6.0;
-pub(super) const RADIUS: f32 = 0.32;
-pub(super) const WIDTH: f32 = 0.24;
-const HALF_TRACK: f32 = 0.68;
-const STALL_TORQUE: f32 = 95.0; // N m per geared motor
-const FREE_SPEED: f32 = 15.0; // rad/s
-const TOP_SPEED: f32 = FREE_SPEED * RADIUS; // m/s at the tread
+pub use crate::robotics::{CAMERA_MOUNT, CAMERA_PITCH};
+
 // Torque per rad/s of wheel speed error. All three modes have the same
 // torque ceiling. A stiff zero-speed servo resists rollback on slopes.
-const DRIVE_GAIN: f32 = STALL_TORQUE / FREE_SPEED;
 const TURN_GAIN: f32 = 25.0;
 const BRAKE_GAIN: f32 = 600.0;
 
@@ -56,6 +48,7 @@ pub struct DriveTelemetry {
 }
 
 #[derive(Component)]
+#[require(TireContacts)]
 pub struct Wheel {
     /// −1 on the left, +1 on the right.
     pub side: f32,
@@ -64,9 +57,18 @@ pub struct Wheel {
 }
 
 impl Wheel {
-    fn anchor(&self) -> Vec3 {
-        Vec3::new(HALF_TRACK * self.side, -0.20, self.axle_z)
+    /// Stable assembly slot, independent of spawn and contact order.
+    pub fn slot(&self) -> usize {
+        usize::from(self.axle_z > 0.) * 2 + usize::from(self.side > 0.)
     }
+}
+
+/// Rapier reports velocity at the mass center. The chassis frame, sensor
+/// frames and buoyancy probes are located relative to the geometry center.
+pub(super) fn center_of_mass(robot: &Robot, pose: &Transform) -> Vec3 {
+    robot.hull_inertia.map_or(pose.translation, |mass| {
+        pose.transform_point(mass.local_center_of_mass)
+    })
 }
 
 /// Stored on the chassis so a new episode starts with centred steering.
@@ -83,14 +85,20 @@ struct MotorTargets {
 }
 
 impl MotorTargets {
-    fn target_speed(&self, wheel: &Wheel) -> f32 {
+    fn target_speed(&self, wheel: &Wheel, free_speed: f32) -> f32 {
         // A wheel spinning about local −X drives forward.
-        (wheel.side * self.differential - self.common).clamp(-FREE_SPEED, FREE_SPEED)
+        (wheel.side * self.differential - self.common).clamp(-free_speed, free_speed)
     }
 }
 
 impl Steering {
-    fn targets(&mut self, input: DriveInput, forward: f32, yaw: f32) -> MotorTargets {
+    fn targets(
+        &mut self,
+        input: DriveInput,
+        forward: f32,
+        yaw: f32,
+        robot: &Robot,
+    ) -> MotorTargets {
         const MAX_DIFF: f32 = 3.0; // m/s per side
         const YAW_GAIN: f32 = 2.0; // m/s per rad/s of yaw error
         const SCRUB_SPEED: f32 = 0.85; // m/s
@@ -101,12 +109,12 @@ impl Steering {
         self.turn += (turn - self.turn).clamp(-step, step);
         if self.turn == 0. {
             return MotorTargets {
-                common: FREE_SPEED * throttle,
+                common: robot.free_speed * throttle,
                 differential: 0.,
                 gain: if throttle == 0. {
                     BRAKE_GAIN
                 } else {
-                    DRIVE_GAIN
+                    robot.torque / robot.free_speed
                 },
             };
         }
@@ -117,21 +125,23 @@ impl Steering {
         let max_rate = (1.85 - 0.45 * throttle.abs() - 0.09 * forward.abs()).max(0.7);
         let desired = self.turn * max_rate;
         let scrub = SCRUB_SPEED * (8. * desired).tanh();
-        let differential = HALF_TRACK * desired + YAW_GAIN * (desired - yaw) + scrub;
+        let half_track = (robot.anchors[1].x - robot.anchors[0].x) * 0.5;
+        let differential = half_track * desired + YAW_GAIN * (desired - yaw) + scrub;
 
         // Back off the common demand during acceleration so both motors
         // don't saturate at equal torque. At full throttle allow only a
         // small reversal of the inside wheel. With no throttle, pivot freely.
-        let drive = throttle * (TOP_SPEED - 2.3 * self.turn.abs());
+        let top_speed = robot.free_speed * robot.radius;
+        let drive = throttle * (top_speed - 2.3 * self.turn.abs()).max(0.);
         let common = forward + 0.32 * (drive - forward);
         let moving_limit = (common.abs() + 0.55 * self.turn.abs()).min(MAX_DIFF);
-        let budget = MAX_DIFF.lerp(moving_limit, throttle.abs());
+        let budget = MAX_DIFF.lerp(moving_limit, throttle.abs()).min(top_speed);
         let differential = differential.clamp(-budget, budget);
         // Reserve the same headroom on both sides before mixing.
-        let limit = TOP_SPEED - differential.abs();
+        let limit = top_speed - differential.abs();
         MotorTargets {
-            common: common.clamp(-limit, limit) / RADIUS,
-            differential: differential / RADIUS,
+            common: common.clamp(-limit, limit) / robot.radius,
+            differential: differential / robot.radius,
             gain: TURN_GAIN,
         }
     }
@@ -149,18 +159,30 @@ impl Plugin for RobotPlugin {
 }
 
 /// Create the entire joint assembly at rest on the launch pad.
-pub fn spawn_robot(mut commands: Commands, world: Res<WorldConfig>) {
-    let height = world.sample(SPAWN.x, SPAWN.y).height;
-    let origin = Vec3::new(SPAWN.x, height + RADIUS + 0.20, SPAWN.y);
+pub fn spawn_robot(mut commands: Commands, world: Res<WorldConfig>, robot: Res<Robot>) {
+    // A wider assembly can extend beyond the flat launch pad.
+    let height = robot
+        .anchors
+        .iter()
+        .map(|a| world.sample(SPAWN.x + a.x, SPAWN.y + a.z).height + robot.radius - a.y)
+        .reduce(f32::max)
+        .unwrap();
+    let origin = Vec3::new(SPAWN.x, height, SPAWN.y);
+    let half = robot.hull_size * 0.5;
+    let hull_mass = robot.hull_inertia.map_or(
+        ColliderMassProperties::Mass(robot.hull_mass),
+        ColliderMassProperties::MassProperties,
+    );
     let hull = commands
         .spawn((
             Rover,
+            ColliderMaterial::Solid(robot.hull_material),
             Steering::default(),
             DriveTelemetry::default(),
             Transform::from_translation(origin),
             RigidBody::Dynamic,
-            Collider::cuboid(HULL_SIZE.x * 0.5, HULL_SIZE.y * 0.5, HULL_SIZE.z * 0.5),
-            ColliderMassProperties::Mass(HULL_MASS),
+            Collider::cuboid(half.x, half.y, half.z),
+            hull_mass,
             Velocity::zero(),
             ExternalForce::default(),
             AdditionalSolverIterations(4),
@@ -173,41 +195,44 @@ pub fn spawn_robot(mut commands: Commands, world: Res<WorldConfig>) {
     let tire = Collider::compound(vec![(
         Vec3::ZERO,
         Quat::from_rotation_z(FRAC_PI_2),
-        Collider::round_cylinder(WIDTH * 0.5 - 0.02, RADIUS - 0.02, 0.02),
+        Collider::round_cylinder(robot.width * 0.5 - 0.02, robot.radius - 0.02, 0.02),
     )]);
-    for axle_z in [-0.54, 0.54] {
-        for side in [-1.0, 1.0] {
-            let wheel = Wheel { side, axle_z };
-            let anchor = wheel.anchor();
-            let hinge = RevoluteJointBuilder::new(Vec3::X)
-                .local_anchor1(anchor)
-                .contacts_enabled(false)
-                .motor_model(MotorModel::ForceBased)
-                .motor_velocity(0.0, BRAKE_GAIN)
-                .motor_max_force(STALL_TORQUE);
-            commands.spawn((
-                wheel,
-                Transform::from_translation(origin + anchor),
-                RigidBody::Dynamic,
-                tire.clone(),
-                ColliderMassProperties::Mass(WHEEL_MASS),
-                Friction {
-                    coefficient: 1.0,
-                    combine_rule: CoefficientCombineRule::Multiply,
-                },
-                Velocity::zero(),
-                ImpulseJoint::new(hull, hinge),
-                ExternalForce::default(),
-                ExternalImpulse::default(),
-                Sleeping::disabled(),
-            ));
-        }
+    for anchor in robot.anchors {
+        let wheel = Wheel {
+            side: anchor.x.signum(),
+            axle_z: anchor.z,
+        };
+        let hinge = RevoluteJointBuilder::new(Vec3::X)
+            .local_anchor1(anchor)
+            .contacts_enabled(false)
+            .motor_model(MotorModel::ForceBased)
+            .motor_velocity(0.0, BRAKE_GAIN)
+            .motor_max_force(robot.torque);
+        commands.spawn((
+            wheel,
+            Transform::from_translation(origin + anchor),
+            RigidBody::Dynamic,
+            tire.clone(),
+            ColliderMaterial::Solid(MaterialId::TireRubber),
+            ActiveHooks::empty(),
+            ColliderMassProperties::Mass(robot.wheel_mass),
+            Friction {
+                coefficient: 1.0,
+                combine_rule: CoefficientCombineRule::Multiply,
+            },
+            Velocity::zero(),
+            ImpulseJoint::new(hull, hinge),
+            ExternalForce::default(),
+            ExternalImpulse::default(),
+            Sleeping::disabled(),
+        ));
     }
 }
 
-fn body_rates(pose: &Transform, velocity: &Velocity) -> (f32, f32) {
+fn body_rates(pose: &Transform, velocity: &Velocity, robot: &Robot) -> (f32, f32) {
+    let linear = velocity.linear_velocity_at_point(pose.translation, center_of_mass(robot, pose));
     (
-        velocity.linear.dot(*pose.forward()),
+        linear.dot(*pose.forward()),
         -velocity.angular.dot(*pose.up()),
     )
 }
@@ -216,15 +241,16 @@ fn body_rates(pose: &Transform, velocity: &Velocity) -> (f32, f32) {
 /// limits and resolves traction, including when the tires leave the ground.
 fn drive_motors(
     input: Res<DriveInput>,
+    robot: Res<Robot>,
     rover: Single<(&Transform, &Velocity, &mut Steering), With<Rover>>,
-    mut wheels: Query<(&Wheel, &mut ImpulseJoint)>,
+    mut wheels: Query<(&Wheel, &mut ImpulseJoint), Without<crate::damage::DriveDisconnected>>,
 ) {
     let (pose, velocity, mut steering) = rover.into_inner();
-    let (forward, yaw) = body_rates(pose, velocity);
-    let targets = steering.targets(*input, forward, yaw);
+    let (forward, yaw) = body_rates(pose, velocity, &robot);
+    let targets = steering.targets(*input, forward, yaw, &robot);
     for (wheel, mut joint) in &mut wheels {
         if let TypedJoint::RevoluteJoint(hinge) = &mut joint.data {
-            hinge.set_motor_velocity(targets.target_speed(wheel), targets.gain);
+            hinge.set_motor_velocity(targets.target_speed(wheel, robot.free_speed), targets.gain);
         }
     }
 }
@@ -234,18 +260,17 @@ fn drive_motors(
 fn measure_drive(
     context: ReadRapierContext,
     world: Res<WorldConfig>,
+    robot: Res<Robot>,
     rover: Single<(&Transform, &Velocity, &mut DriveTelemetry), With<Rover>>,
-    wheels: Query<Entity, With<Wheel>>,
+    wheels: Query<Entity, (With<Wheel>, Without<crate::damage::Detached>)>,
 ) -> Result {
     let (pose, velocity, mut data) = rover.into_inner();
     let p = pose.translation;
     let patch = world.sample(p.x, p.z);
     let heading = pose.forward().xz().normalize_or_zero();
-    (data.forward_speed, data.yaw_rate) = body_rates(pose, velocity);
+    (data.forward_speed, data.yaw_rate) = body_rates(pose, velocity, &robot);
     data.grade = -heading.dot(patch.normal.xz()) / patch.normal.y;
-    data.water_depth = patch
-        .water
-        .map_or(0., |level| (level - patch.height).max(0.));
+    data.water_depth = patch.fluid_depth();
     let context = context.single()?;
     data.loaded_wheels = wheels
         .iter()
@@ -264,6 +289,7 @@ pub use view::RobotViewPlugin;
 #[cfg(feature = "viewer")]
 mod view {
     use super::*;
+    use crate::robotics::view::SensorVisual;
     use bevy::input::InputSystems;
     use bevy_egui::input::EguiWantsInput;
 
@@ -334,12 +360,13 @@ mod view {
     /// Share two unit meshes across the whole assembly on each spawn.
     fn attach_visuals(
         mut commands: Commands,
+        robot: Res<Robot>,
         mut meshes: ResMut<Assets<Mesh>>,
         mut materials: ResMut<Assets<StandardMaterial>>,
         bodies: Query<Entity, Added<Rover>>,
         wheels: Query<(Entity, &Wheel), Added<Wheel>>,
     ) {
-        if bodies.is_empty() && wheels.is_empty() {
+        if robot.imported() || (bodies.is_empty() && wheels.is_empty()) {
             return;
         }
         let block = meshes.add(Cuboid::default());
@@ -365,7 +392,7 @@ mod view {
                     Transform::from_translation(at).with_scale(size),
                 ));
             };
-            part(&block, &frame, HULL_SIZE, Vec3::ZERO);
+            part(&block, &frame, robot.hull_size, Vec3::ZERO);
             part(&block, &amber, Vec3::new(1.05, 0.22, 1.44), Vec3::Y * 0.10);
             part(&block, &frame, Vec3::new(0.69, 0.08, 0.80), Vec3::Y * 0.25);
             for side in [-1.0, 1.0] {
@@ -385,17 +412,31 @@ mod view {
                 }
             }
             part(&drum, &alloy, Vec3::new(0.072, 0.14, 0.072), Vec3::Y * 0.35);
-            part(&drum, &frame, Vec3::new(0.158, 0.16, 0.158), LIDAR_MOUNT);
-            part(&drum, &lens, Vec3::new(0.16, 0.055, 0.16), LIDAR_MOUNT);
             // Place the optics on the forward deck, ahead of the scanner.
             // Only visual proxies have children so the physics order stays stable.
-            let tilt = Quat::from_rotation_x(CAMERA_PITCH);
             part(
                 &block,
                 &frame,
                 Vec3::new(0.09, 0.22, 0.10),
                 Vec3::new(0., 0.32, -0.55),
             );
+            for (mesh, color, size, at) in [
+                (&drum, &frame, Vec3::new(0.158, 0.16, 0.158), Vec3::ZERO),
+                (&drum, &lens, Vec3::new(0.16, 0.055, 0.16), Vec3::ZERO),
+                (
+                    &block,
+                    &amber,
+                    Vec3::new(0.022, 0.006, 0.062),
+                    Vec3::new(0., 0.082, -0.103),
+                ),
+            ] {
+                commands.spawn((
+                    ChildOf(entity),
+                    Mesh3d(mesh.clone()),
+                    MeshMaterial3d(color.clone()),
+                    SensorVisual::lidar(Transform::from_translation(at).with_scale(size)),
+                ));
+            }
             for (material, size, offset) in [
                 (&frame, Vec3::new(0.24, 0.145, 0.14), 0.102),
                 (&alloy, Vec3::new(0.13, 0.105, 0.024), 0.027),
@@ -405,9 +446,9 @@ mod view {
                     ChildOf(entity),
                     Mesh3d(block.clone()),
                     MeshMaterial3d(material.clone()),
-                    Transform::from_translation(CAMERA_MOUNT + tilt * Vec3::Z * offset)
-                        .with_rotation(tilt)
-                        .with_scale(size),
+                    SensorVisual::camera(
+                        Transform::from_translation(Vec3::Z * offset).with_scale(size),
+                    ),
                 ));
             }
         }
@@ -416,10 +457,10 @@ mod view {
                 .spawn((BodyVisual(body), Transform::IDENTITY, Visibility::default()))
                 .id();
             for (radius, width, color) in [
-                (RADIUS - 0.014, WIDTH, &rubber),
-                (0.18, WIDTH + 0.01, &alloy),
-                (0.13, WIDTH + 0.02, &frame),
-                (0.075, WIDTH + 0.03, &amber),
+                (robot.radius - 0.014, robot.width, &rubber),
+                (0.18, robot.width + 0.01, &alloy),
+                (0.13, robot.width + 0.02, &frame),
+                (0.075, robot.width + 0.03, &amber),
             ] {
                 commands.spawn((
                     ChildOf(entity),
@@ -435,9 +476,9 @@ mod view {
                     ChildOf(entity),
                     Mesh3d(block.clone()),
                     MeshMaterial3d(frame.clone()),
-                    Transform::from_translation(rotation * Vec3::Y * (RADIUS - 0.014))
+                    Transform::from_translation(rotation * Vec3::Y * (robot.radius - 0.014))
                         .with_rotation(rotation * Quat::from_rotation_y(wheel.side * 0.16))
-                        .with_scale(Vec3::new(WIDTH, 0.028, 0.065)),
+                        .with_scale(Vec3::new(robot.width, 0.028, 0.065)),
                 ));
             }
         }
@@ -447,6 +488,55 @@ mod view {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn changed_assembly_reaches_the_colliders_and_motors_once() {
+        let mut robot = Robot::default();
+        robot.radius = 0.4;
+        robot.anchors.iter_mut().for_each(|a| a.y = -0.25);
+        robot.wheel_mass = 4.;
+        robot.hull_mass = 60.;
+        robot.hull_inertia = Some(MassProperties {
+            mass: 60.,
+            local_center_of_mass: Vec3::X * 0.05,
+            principal_inertia: Vec3::new(13., 16., 8.),
+            ..default()
+        });
+        robot.torque = 40.;
+        robot.free_speed = 8.;
+        let mut app = crate::headless_app_with_robot(WorldConfig::default(), default(), robot);
+        let world = app.world_mut();
+        let pose = world
+            .query_filtered::<&Transform, With<Rover>>()
+            .single(world)
+            .unwrap();
+        assert!((pose.translation.y - 0.65).abs() < 1e-6);
+        world.resource_mut::<DriveInput>().throttle = 1.;
+        app.update();
+        let world = app.world_mut();
+        let hull = world
+            .query_filtered::<&ReadMassProperties, With<Rover>>()
+            .single(world)
+            .unwrap();
+        assert!((hull.mass - 60.).abs() < 1e-4);
+        assert!(hull.local_center_of_mass.abs_diff_eq(Vec3::X * 0.05, 1e-5));
+        assert!(
+            hull.principal_inertia
+                .abs_diff_eq(Vec3::new(13., 16., 8.), 1e-4)
+        );
+        let mut wheels =
+            world.query_filtered::<(&ReadMassProperties, &ImpulseJoint), With<Wheel>>();
+        assert_eq!(wheels.iter(world).count(), 4);
+        for (mass, joint) in wheels.iter(world) {
+            assert!((mass.mass - 4.).abs() < 1e-4);
+            let TypedJoint::RevoluteJoint(hinge) = &joint.data else {
+                panic!("expected a wheel hinge")
+            };
+            assert_eq!(hinge.local_anchor1().y, -0.25);
+            let motor = hinge.motor().unwrap();
+            assert_eq!((motor.max_force, motor.target_vel), (40., -8.));
+        }
+    }
 
     #[test]
     fn drive_and_pivot_respect_axle_directions() {
@@ -466,14 +556,22 @@ mod tests {
             throttle: 0.0,
             turn: 1.0,
         };
-        let mut steering = Steering::default();
-        let forward = steering.targets(forward, 0., 0.);
-        let pivot = steering.targets(pivot, 0., 0.);
-        let idle = steering.targets(DriveInput::default(), 0., 0.);
-        assert_eq!(forward.target_speed(&left), -FREE_SPEED);
-        assert_eq!(forward.target_speed(&right), -FREE_SPEED);
-        assert!(pivot.target_speed(&left) < 0.0);
-        assert_eq!(pivot.target_speed(&right), -pivot.target_speed(&left));
-        assert_eq!(idle.target_speed(&left), 0.0);
+        let mut robot = Robot::default();
+        // A slower motor must also respect its speed limit during a pivot.
+        for speed in [15.0, 1.0] {
+            robot.free_speed = speed;
+            let mut steering = Steering::default();
+            let straight = steering.targets(forward, 0., 0., &robot);
+            let turn = steering.targets(pivot, 0., 0., &robot);
+            let idle = steering.targets(DriveInput::default(), 0., 0., &robot);
+            assert_eq!(straight.target_speed(&left, speed), -speed);
+            assert_eq!(straight.target_speed(&right, speed), -speed);
+            assert!(turn.target_speed(&left, speed) < 0.0);
+            assert_eq!(
+                turn.target_speed(&right, speed),
+                -turn.target_speed(&left, speed)
+            );
+            assert_eq!(idle.target_speed(&left, speed), 0.0);
+        }
     }
 }

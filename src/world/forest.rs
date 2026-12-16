@@ -114,16 +114,16 @@ fn triangle(fx: f32, fz: f32, get: impl Fn(usize, usize) -> Vertex) -> GroundSam
     } else {
         a
     };
-    GroundSample {
+    GroundSample::new(
         height,
-        normal: Vec3::new(-gx, 1.0, -gz).normalize(),
-        water: (water > height).then_some(water),
-        material: if water > height {
+        Vec3::new(-gx, 1.0, -gz).normalize(),
+        if water > height {
             SurfaceType::Mud
         } else {
             nearest.material
         },
-    }
+        (water > height).then_some(water),
+    )
 }
 
 /// Evaluate only the three supporting vertices. No chunk allocation or lookup.

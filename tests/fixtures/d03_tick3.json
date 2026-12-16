@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "drop": {
+    "height_m": 0.05,
+    "pitch_deg": -12.0,
+    "roll_deg": 14.0,
+    "velocity_mps": [0.0, -2.5, 0.0]
+  },
+  "mount_limit_ns": 0.01
+}

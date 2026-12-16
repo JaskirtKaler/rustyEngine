@@ -1,0 +1,6 @@
+# The converter fingerprints the exact source bytes, including line endings.
+assets/robots/**/*.toml text eol=lf
+assets/robots/**/*.resolved.json text eol=lf
+assets/robots/**/*.glb binary
+assets/robots/**/*.blend binary
+src/materials/reference.json text eol=lf

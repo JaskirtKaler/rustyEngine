@@ -9,7 +9,7 @@ use rmcp::{
     transport::TokioChildProcess,
 };
 use serde_json::{Value, json};
-use std::{env, error::Error, fs, path::PathBuf, time::Duration};
+use std::{env, error::Error, fs, path::Path, time::Duration};
 use tokio::process::Command;
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
@@ -93,13 +93,42 @@ async fn capture(client: &Peer<RoleClient>, state: &Value, view: &str) -> Result
     )
     .await?;
     let png = decode_capture(reply, episode, tick, view)?;
-    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("target/agent-captures")
-        .join(episode);
-    fs::create_dir_all(&dir)?;
-    let path = dir.join(format!("{tick:04}-{view}.png"));
-    fs::write(&path, png)?;
-    println!("Saved {}", path.display());
+    // New files only. Never prune someone else's captures to make space.
+    let root = Path::new("target/agent-captures");
+    let name = format!("{tick:04}-{view}.png");
+    save_capture(root, episode, &name, &png, 256 * 1024 * 1024)?;
+    println!("Saved {episode}/{name}");
+    Ok(())
+}
+
+fn save_capture(root: &Path, episode: &str, name: &str, png: &[u8], budget: u64) -> Result<()> {
+    // Only the example's root and one level of episode directories are supported.
+    // The operator owns the working directory and runs one recorder at a time.
+    fs::create_dir_all(root)?;
+    let mut left = budget;
+    let mut dirs = vec![root.to_owned()];
+    while let Some(dir) = dirs.pop() {
+        if !fs::symlink_metadata(&dir)?.is_dir() {
+            return Err("expected a capture directory without links".into());
+        }
+        for entry in fs::read_dir(&dir)? {
+            let entry = entry?;
+            let meta = entry.metadata()?;
+            if meta.is_file() {
+                left = left.saturating_sub(meta.len());
+            } else if meta.is_dir() && dir == root {
+                dirs.push(entry.path());
+            } else {
+                return Err("unexpected directory or link in capture storage".into());
+            }
+        }
+    }
+    if png.len() as u64 > left {
+        return Err("capture storage full, archive older episodes before recording".into());
+    }
+    let destination = root.join(episode);
+    fs::create_dir_all(&destination)?;
+    rusty_engine::files::write(&destination.join(name), png, false)?;
     Ok(())
 }
 
@@ -234,7 +263,12 @@ async fn drive(client: &Peer<RoleClient>, options: &Options) -> Result<()> {
     if (options.capture || options.first_person) && status["capture_supported"] != true {
         return Err("The attached viewer does not support capture.".into());
     }
-    let seed = if options.endpoint.is_some() {
+    let seed = if options.first_person {
+        rusty_engine::agent::session::SENSOR_RESET_SEED
+    } else if options.endpoint.is_some() {
+        if status["profile"] == "sensors_only" {
+            return Err("Viewer limits this connection to sensors. Use --first-person.".into());
+        }
         status["viewer_seed"]
             .as_str()
             .ok_or("missing viewer seed")?
@@ -328,9 +362,16 @@ async fn drive(client: &Peer<RoleClient>, options: &Options) -> Result<()> {
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<()> {
     let options = Options::parse(env::args().skip(1))?;
-    let binary = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("target/release")
-        .join(format!("rusty-engine-mcp{}", env::consts::EXE_SUFFIX));
+    // Cargo puts examples in <target>/<profile>/examples. Published binaries
+    // can also be placed beside one another in a single directory.
+    let exe = env::current_exe()?;
+    let dir = exe.parent().ok_or("missing executable directory")?;
+    let server = format!("rusty-engine-mcp{}", env::consts::EXE_SUFFIX);
+    let binary = if dir.ends_with("examples") {
+        dir.join("../../release").join(server)
+    } else {
+        dir.join(server)
+    };
     let mut child = Command::new(binary);
     if let Some(endpoint) = &options.endpoint {
         child.args(["--mode", "attach", "--endpoint", endpoint]);
@@ -350,6 +391,19 @@ async fn main() -> Result<()> {
 mod tests {
     use super::*;
     use rmcp::model::ContentBlock;
+
+    #[test]
+    fn storage_limit_preserves_existing_episodes() {
+        let root = env::temp_dir().join(format!("rusty-captures-{}", std::process::id()));
+        fs::create_dir(&root).unwrap();
+        save_capture(&root, "old", "first.png", b"abc", 5).unwrap();
+        assert!(save_capture(&root, "old", "first.png", b"x", 5).is_err());
+        assert!(save_capture(&root, "next", "first.png", b"new", 5).is_err());
+        assert!(!root.join("next").exists());
+        save_capture(&root, "next", "first.png", b"ok", 5).unwrap();
+        assert_eq!(fs::read(root.join("old/first.png")).unwrap(), b"abc");
+        fs::remove_dir_all(root).unwrap();
+    }
 
     #[test]
     fn captures_require_an_explicit_attach_target() {

@@ -1,7 +1,11 @@
 //! Sensors sample the pose written back by Rapier. Rendering only reads the last scan.
 
-use super::robot::{LIDAR_MOUNT, Rover, Wheel};
-use crate::sim_state::{DT, SimConfig, SimControl, SimSet};
+use super::robot::{Rover, Wheel, center_of_mass};
+use crate::{
+    damage::{DamageState, Detached},
+    robotics::Robot,
+    sim_state::{DT, SimConfig, SimControl, SimSet},
+};
 use bevy::prelude::*;
 use bevy_rapier3d::prelude::*;
 use rand::{RngExt, SeedableRng, rngs::Xoshiro256PlusPlus};
@@ -49,7 +53,7 @@ impl LidarScan {
     }
 }
 
-/// Body-frame IMU at the chassis centre. The rover begins each episode at rest.
+/// Body-frame IMU at the chassis centre. Drop fixtures initialize the starting speed.
 #[derive(Resource, Default)]
 pub struct ImuReading {
     /// Specific force (m/s²), approximately +9.81 on Y when stationary and level.
@@ -58,7 +62,7 @@ pub struct ImuReading {
     pub angular_velocity: Vec3,
     /// Completed tick of the last sample. None until the first physics tick.
     pub sample_tick: Option<u64>,
-    last_velocity: Vec3,
+    pub(crate) last_velocity: Vec3,
 }
 
 pub struct SensorsPlugin;
@@ -67,6 +71,7 @@ impl Plugin for SensorsPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<LidarScan>()
             .init_resource::<ImuReading>()
+            .init_resource::<DamageState>()
             .add_systems(
                 FixedUpdate,
                 (sample_lidar, sample_imu)
@@ -81,7 +86,8 @@ impl Plugin for SensorsPlugin {
 fn sample_lidar(
     context: ReadRapierContext,
     rover: Single<(Entity, &Transform), With<Rover>>,
-    wheels: Query<(), With<Wheel>>,
+    attached: Query<(), (With<Wheel>, Without<Detached>)>,
+    (robot, damage): (Res<Robot>, Res<DamageState>),
     config: Res<SimConfig>,
     control: Res<SimControl>,
     mut scan: ResMut<LidarScan>,
@@ -93,14 +99,22 @@ fn sample_lidar(
         return Ok(());
     }
     let (entity, pose) = rover.into_inner();
-    scan.origin = pose.transform_point(LIDAR_MOUNT);
-    scan.rotation = pose.rotation;
+    let mount = damage.lidar(&robot);
+    scan.origin = pose.transform_point(mount.translation);
+    scan.rotation = pose.rotation * mount.rotation;
+    // Poll a failed instrument on the same schedule. An unavailable beam
+    // has no range, unlike a valid miss. Keep the last scan until this poll.
+    scan.sample_tick = Some(control.tick + 1);
+    if damage.lidar_failed() {
+        scan.distances = [None; RAY_COUNT];
+        return Ok(());
+    }
     let mut rng = Xoshiro256PlusPlus::seed_from_u64(control.tick << 1);
     context.single()?.with_query_pipeline(
         QueryFilter::default()
             .exclude_rigid_body(entity)
             .exclude_sensors()
-            .predicate(&|other, _| !wheels.contains(other)),
+            .predicate(&|other, _| !attached.contains(other)),
         |pipeline| {
             scan.distances = std::array::from_fn(|index| {
                 if rng.random::<f32>() < config.dropout {
@@ -112,8 +126,6 @@ fn sample_lidar(
             });
         },
     );
-    // SimSet::Sense runs before the episode counter advances.
-    scan.sample_tick = Some(control.tick + 1);
     Ok(())
 }
 
@@ -121,6 +133,7 @@ fn sample_lidar(
 /// the sampling period changes. The local Y gyro acquires a linear bias over time.
 fn sample_imu(
     rover: Single<(&Transform, &Velocity), With<Rover>>,
+    robot: Res<Robot>,
     config: Res<SimConfig>,
     control: Res<SimControl>,
     mut imu: ResMut<ImuReading>,
@@ -134,15 +147,19 @@ fn sample_imu(
     let (pose, velocity) = rover.into_inner();
     let step = control.tick + 1;
     let elapsed = (step - imu.sample_tick.unwrap_or(0)) as f32 * DT;
-    let world_acceleration = (velocity.linear - imu.last_velocity) / elapsed;
-    let to_local = pose.rotation.inverse();
+    // Rapier reports the mass center's velocity. The fixed parts can shift
+    // that center away from the chassis origin where the IMU is mounted.
+    let point = pose.transform_point(robot.imu.translation);
+    let speed = velocity.linear_velocity_at_point(point, center_of_mass(&robot, pose));
+    let world_acceleration = (speed - imu.last_velocity) / elapsed;
+    let to_local = (pose.rotation * robot.imu.rotation).inverse();
     let mut rng = Xoshiro256PlusPlus::seed_from_u64((control.tick << 1) | 1);
     let mut noise =
         || Vec3::from_array(std::array::from_fn(|_| rng.sample(StandardNormal))) * config.imu_noise;
     imu.acceleration = to_local * (world_acceleration + Vec3::Y * config.gravity) + noise();
     let gyro_bias = Vec3::Y * (config.imu_drift * step as f32 * DT);
     imu.angular_velocity = to_local * velocity.angular + gyro_bias + noise();
-    imu.last_velocity = velocity.linear;
+    imu.last_velocity = speed;
     imu.sample_tick = Some(step);
 }
 
@@ -205,8 +222,7 @@ fn draw_sensors(
 mod tests {
     use super::*;
 
-    #[test]
-    fn scanner_filters_own_body_and_samples_at_fixed_intervals() {
+    fn scanner_fixture() -> App {
         let mut app = App::new();
         app.insert_resource(SimConfig {
             lidar_noise: 0.0,
@@ -215,6 +231,7 @@ mod tests {
             ..default()
         })
         .init_resource::<SimControl>()
+        .init_resource::<Robot>()
         .insert_resource(TimestepMode::Fixed {
             dt: DT,
             substeps: 1,
@@ -249,6 +266,12 @@ mod tests {
         ));
         app.finish();
         app.update();
+        app
+    }
+
+    #[test]
+    fn scanner_filters_own_body_and_samples_at_fixed_intervals() {
+        let mut app = scanner_fixture();
         let world = app.world_mut();
         world.run_schedule(FixedUpdate);
         let scan = world.resource::<LidarScan>();
@@ -278,6 +301,50 @@ mod tests {
         let noisy = first_noisy_scan();
         assert_ne!(noisy[0], Some(first));
         assert_eq!(noisy, first_noisy_scan());
+
+        // Reverse the mount and move it a metre farther from the target.
+        // The same wall now appears at the opposite end of the scan.
+        world.resource_mut::<SimConfig>().lidar_noise = 0.;
+        world.resource_mut::<Robot>().lidar = Transform::from_xyz(1., 0.48, 0.)
+            .with_rotation(Quat::from_rotation_y(std::f32::consts::PI));
+        world.run_schedule(FixedUpdate);
+        let mounted = world.resource::<LidarScan>();
+        assert_eq!(mounted.distances[0], Some(MAX_RANGE));
+        assert!((mounted.distances[RAY_COUNT - 1].unwrap() - 5.5).abs() < 1e-5);
+    }
+
+    #[test]
+    fn bracket_and_debris_affect_only_due_samples() {
+        let mut app = scanner_fixture();
+        let world = app.world_mut();
+        let wheel = world
+            .query_filtered::<Entity, With<Wheel>>()
+            .single(world)
+            .unwrap();
+        let step = |w: &mut World, tick: u64| {
+            w.resource_mut::<SimControl>().tick = tick - 1;
+            w.run_schedule(FixedUpdate);
+            let scan = w.resource::<LidarScan>();
+            (scan.sample_tick, scan.distances)
+        };
+        let first = step(world, 1);
+        assert!((first.1[0].unwrap() - 4.5).abs() < 1e-5);
+        // A 24° left offset moves the wall two beams to the right.
+        world.insert_resource(DamageState::with_brackets(-24., 0., false));
+        assert_eq!(step(world, 2), first);
+        let (stamp, tilted) = step(world, 4);
+        assert_eq!(stamp, Some(4));
+        assert_eq!(tilted[0], Some(MAX_RANGE));
+        assert!((tilted[2].unwrap() - 4.5).abs() < 1e-5);
+
+        // The same sphere, at the same pose, now blocks the wall. Its
+        // horizontal half-chord is sqrt(0.8² − 0.48²) = 0.64 m.
+        world.entity_mut(wheel).insert(Detached);
+        let debris = step(world, 7);
+        assert!((debris.1[2].unwrap() - 1.36).abs() < 1e-5);
+        world.insert_resource(DamageState::with_brackets(-24., 0., true));
+        assert_eq!(step(world, 8), debris);
+        assert_eq!(step(world, 10), (Some(10), [None; RAY_COUNT]));
     }
 
     #[test]
@@ -291,6 +358,7 @@ mod tests {
             ..default()
         })
         .init_resource::<SimControl>()
+        .init_resource::<Robot>()
         .init_resource::<ImuReading>()
         .add_systems(FixedUpdate, sample_imu);
         let world = app.world_mut();

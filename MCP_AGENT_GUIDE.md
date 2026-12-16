@@ -295,7 +295,7 @@ For a cheap regression run, make `policy` always return `[1, 0]`. A scripted cli
 
 The [viewer driver](src/viewer/agent.rs) controls the rover already in the Bevy scene. The agent process can run without graphics access. The desktop viewer needs a working GPU.
 
-### Phase 3 startup
+### Phase 3.5 startup
 
 1. Build the server, then open the forest from a desktop terminal. The endpoint is opt-in. Without `--agent-endpoint`, the viewer runs normally.
 
@@ -305,20 +305,20 @@ cargo run --locked --features agent-viewer -- --world forest --seed 12345 --agen
 ```
 
 2. Keep the window open. [Configure the client](docs/mcp/README.md#connect-gpt-through-codex) to launch the release binary with `--mode attach --endpoint forest-demo`. The [private connection](src/agent/link.rs) uses a Unix domain socket on macOS and Linux, or a local named pipe on Windows. The viewer creates a per-launch credential. It accepts one controller and exposes only the rover commands. Missing or incompatible viewers fail the connection.
-3. Read `rover_status` to verify `mode`, `viewer_seed`, `adapter`, `engine_version` and `controller`. Click **Allow control** in the viewer to pause the current run. While approval is pending, only status is available.
-4. To inspect a manual drive, capture with a null episode ID and the displayed `viewer_tick`. To start scoring, explicitly reset `reach_north_v1` with the viewer's seed, idle episode tick zero and the current operation number. This restores the task defaults. Then use the same step and observe calls as local mode.
+3. Before connecting, the operator can select **Limit new agents to sensors only**. The v3 link chooses the narrower of this limit and the requested profile. Rebuild both sides after upgrading. Pending `rover_status` returns only `{"mode":"attach","controller":"pending"}`. Check the requested capabilities in the inspector and click **Allow control** to pause the current run. Read status again to get the approved `profile` and operation cursor.
+4. With `developer` access, inspect a manual drive using a null episode ID and the displayed `viewer_tick`, or reset with `viewer_seed`. With `sensors_only` access, reset with the fixed placeholder `"0"` before capturing. Both reset `reach_north_v1` in the current forest with idle episode tick zero, the current operation number and default task settings.
 
 ### Apply commands through ECS
 
 - The viewer owns the task, operation counter and retry cache. It disables WASD, playback and environment editing during agent control. The inspector shows the latest controls, activity and distance to the waypoint.
 - In `First`, before `update_clock`, request at most one fixed tick per viewer update. In `Last`, collect the resulting sensor values and stop at the first ending tick or the 12-tick budget. Drawing continues between decisions. Model latency and display refresh affect wall-clock duration.
-- **Take back control**, **Esc** and connection loss stop the drive, neutralize input, cancel any capture and leave the viewer paused. The next connection starts idle with a new instance ID and requires fresh approval. Read `interrupted_ticks` and `last_stop_tick` to check progress before interruption.
+- **Take back control**, **Esc** and connection loss stop the drive, neutralize input, cancel any capture and leave the viewer paused. The inspector shows the stop tick and interrupted action progress locally. The next connection negotiates a fresh profile, starts idle with a new instance ID and requires fresh approval.
 
 ### Capture what the GPU renders
 
 `rover_capture(episode_id, expected_tick, view)` is the fifth tool in attach mode. Choose `first_person` for a 960 × 540 scene image from the [rover mount](src/viewer/first_person.rs). The lens follows the full chassis transform and looks down 9° with a 64° vertical field of view. The operator can preview it with **V**. The developer views `follow`, `ford_side` and `overview` capture the desktop window including the inspector and any visible overlays.
 
-For a [camera and LiDAR run](docs/mcp/README.md#navigate-with-the-rover-camera-and-lidar), append `--sensors-only` to the attach arguments. The relay restricts discovery and calls to `first_person`, omits reward and settings, and exposes only the LiDAR scan, validity and age in observations. The viewer still evaluates the standard task. The relay keeps the seed, cursor and ending information for episode management. The agent should use the image tick and LiDAR age separately because the scan can be older than the frame.
+For a [camera and LiDAR run](docs/mcp/README.md#navigate-with-the-rover-camera-and-lidar), append `--sensors-only` to the attach arguments. The viewer allows only `first_person` captures after reset. It constructs restricted responses before caching or sending them. Observations contain LiDAR ranges, validity and age. Task evaluation stays in the viewer. The agent receives the operation cursor, timing and ending flags. The seed, settings, goal cue, IMU and reward stay private. The relay also restricts discovery and filters replies. Read image tick and LiDAR age separately because the scan can be older than the frame.
 
 1. [Capture](src/viewer/capture.rs) validates the episode and tick and reserves the paused world. Before `VisualStream`, it creates a temporary image camera for `first_person` or moves the window camera for a developer view. Only the window camera sees egui and the debug layer.
 2. [Visual streaming](src/plugins/forest_view.rs) covers both cameras and shares the upload budget. Capture waits for uploads and fades to finish, the target to reach the GPU and the render pipeline queue to clear. Three consecutive ready frames trigger one readback. The timeout is ten seconds.

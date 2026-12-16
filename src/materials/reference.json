@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "preset": "reference_v1",
+  "materials": [
+    "asphalt",
+    "grass",
+    "dirt",
+    "mud",
+    "ice",
+    "basin_bed",
+    "tire_rubber",
+    "aluminum_6061_t6",
+    "steel_a36",
+    "pine",
+    "fir",
+    "granite",
+    "freshwater",
+    "saltwater"
+  ],
+  "sources": [
+    {
+      "id": "course",
+      "citation": "0048bd5 · reference tire",
+      "provenance": "synthetic",
+      "applicability": "Track and forest regression. SimConfig::surface and the original zero restitution. Same coefficients wet or dry.",
+      "confidence": "low"
+    },
+    {
+      "id": "fixture",
+      "citation": "Synthetic obstacle fixture v1",
+      "provenance": "synthetic",
+      "applicability": "Reference tire against trunks, boulders and track barriers. No real traction measurements.",
+      "confidence": "low"
+    },
+    {
+      "id": "water",
+      "citation": "0048bd5 · freshwater",
+      "provenance": "synthetic",
+      "applicability": "Original SimConfig defaults for drag and buoyancy. Zero salinity denotes the freshwater control.",
+      "confidence": "low"
+    },
+    {
+      "id": "salt",
+      "citation": "Synthetic saltwater fixture v1",
+      "provenance": "synthetic",
+      "applicability": "Hydrodynamic comparison only. Salinity is descriptive until a chemistry model is enabled.",
+      "confidence": "low"
+    },
+    {
+      "id": "r02",
+      "citation": "R02 mass fixture",
+      "provenance": "synthetic",
+      "applicability": "Mass and inertia of fixed geometry in the MK1 engineering fixture only.",
+      "confidence": "low"
+    }
+  ],
+  "solids": [
+    {"id": "aluminum_6061_t6", "density": {"value": 2700, "unit": "kg/m3", "source": "r02"}},
+    {"id": "steel_a36", "density": {"value": 7850, "unit": "kg/m3", "source": "r02"}}
+  ],
+  "tire": "tire_rubber",
+  "contacts": [
+    {
+      "solid": "asphalt",
+      "conditions": ["dry", "wet"],
+      "static_friction": {"value": 0.95, "unit": "1", "source": "course"},
+      "kinetic_friction": {"value": 0.8, "unit": "1", "source": "course"},
+      "rolling_resistance": {"value": 0.018, "unit": "1", "source": "course"},
+      "viscosity": {"value": 0, "unit": "N*s/m", "source": "course"},
+      "restitution": {"value": 0, "unit": "1", "source": "course"}
+    },
+    {
+      "solid": "dirt",
+      "conditions": ["dry", "wet"],
+      "static_friction": {"value": 0.8, "unit": "1", "source": "course"},
+      "kinetic_friction": {"value": 0.63, "unit": "1", "source": "course"},
+      "rolling_resistance": {"value": 0.025, "unit": "1", "source": "course"},
+      "viscosity": {"value": 0, "unit": "N*s/m", "source": "course"},
+      "restitution": {"value": 0, "unit": "1", "source": "course"}
+    },
+    {
+      "solid": "grass",
+      "conditions": ["dry", "wet"],
+      "static_friction": {"value": 0.65, "unit": "1", "source": "course"},
+      "kinetic_friction": {"value": 0.45, "unit": "1", "source": "course"},
+      "rolling_resistance": {"value": 0.045, "unit": "1", "source": "course"},
+      "viscosity": {"value": 2, "unit": "N*s/m", "source": "course"},
+      "restitution": {"value": 0, "unit": "1", "source": "course"}
+    },
+    {
+      "solid": "mud",
+      "conditions": ["dry", "wet"],
+      "static_friction": {"value": 0.5, "unit": "1", "source": "course"},
+      "kinetic_friction": {"value": 0.3, "unit": "1", "source": "course"},
+      "rolling_resistance": {"value": 0.08, "unit": "1", "source": "course"},
+      "viscosity": {"value": 18, "unit": "N*s/m", "source": "course"},
+      "restitution": {"value": 0, "unit": "1", "source": "course"}
+    },
+    {
+      "solid": "ice",
+      "conditions": ["dry", "wet"],
+      "static_friction": {"value": 0.1, "unit": "1", "source": "course"},
+      "kinetic_friction": {"value": 0.04, "unit": "1", "source": "course"},
+      "rolling_resistance": {"value": 0.01, "unit": "1", "source": "course"},
+      "viscosity": {"value": 0, "unit": "N*s/m", "source": "course"},
+      "restitution": {"value": 0, "unit": "1", "source": "course"}
+    },
+    {
+      "solid": "basin_bed",
+      "conditions": ["dry", "wet"],
+      "static_friction": {"value": 0.55, "unit": "1", "source": "course"},
+      "kinetic_friction": {"value": 0.35, "unit": "1", "source": "course"},
+      "rolling_resistance": {"value": 0.025, "unit": "1", "source": "course"},
+      "viscosity": {"value": 0, "unit": "N*s/m", "source": "course"},
+      "restitution": {"value": 0, "unit": "1", "source": "course"}
+    },
+    {
+      "solid": "pine",
+      "conditions": ["dry", "wet"],
+      "static_friction": {"value": 0.58, "unit": "1", "source": "fixture"},
+      "kinetic_friction": {"value": 0.43, "unit": "1", "source": "fixture"},
+      "rolling_resistance": {"value": 0.025, "unit": "1", "source": "fixture"},
+      "viscosity": {"value": 0, "unit": "N*s/m", "source": "fixture"},
+      "restitution": {"value": 0, "unit": "1", "source": "fixture"}
+    },
+    {
+      "solid": "fir",
+      "conditions": ["dry", "wet"],
+      "static_friction": {"value": 0.58, "unit": "1", "source": "fixture"},
+      "kinetic_friction": {"value": 0.43, "unit": "1", "source": "fixture"},
+      "rolling_resistance": {"value": 0.025, "unit": "1", "source": "fixture"},
+      "viscosity": {"value": 0, "unit": "N*s/m", "source": "fixture"},
+      "restitution": {"value": 0, "unit": "1", "source": "fixture"}
+    },
+    {
+      "solid": "steel_a36",
+      "conditions": ["dry", "wet"],
+      "static_friction": {"value": 0.68, "unit": "1", "source": "fixture"},
+      "kinetic_friction": {"value": 0.52, "unit": "1", "source": "fixture"},
+      "rolling_resistance": {"value": 0.015, "unit": "1", "source": "fixture"},
+      "viscosity": {"value": 0, "unit": "N*s/m", "source": "fixture"},
+      "restitution": {"value": 0, "unit": "1", "source": "fixture"}
+    },
+    {
+      "solid": "granite",
+      "conditions": ["dry"],
+      "static_friction": {"value": 0.9, "unit": "1", "source": "fixture"},
+      "kinetic_friction": {"value": 0.7, "unit": "1", "source": "fixture"},
+      "rolling_resistance": {"value": 0.02, "unit": "1", "source": "fixture"},
+      "viscosity": {"value": 0, "unit": "N*s/m", "source": "fixture"},
+      "restitution": {"value": 0, "unit": "1", "source": "fixture"}
+    },
+    {
+      "solid": "granite",
+      "conditions": ["wet"],
+      "static_friction": {"value": 0.74, "unit": "1", "source": "fixture"},
+      "kinetic_friction": {"value": 0.56, "unit": "1", "source": "fixture"},
+      "rolling_resistance": {"value": 0.02, "unit": "1", "source": "fixture"},
+      "viscosity": {"value": 0, "unit": "N*s/m", "source": "fixture"},
+      "restitution": {"value": 0, "unit": "1", "source": "fixture"}
+    }
+  ],
+  "fluids": [
+    {
+      "id": "freshwater",
+      "density": {"value": 1000, "unit": "kg/m3", "source": "water"},
+      "drag": {"value": 0.9, "unit": "1", "source": "water"},
+      "salinity": {"value": 0, "unit": "g/kg", "source": "water"}
+    },
+    {
+      "id": "saltwater",
+      "density": {"value": 1025, "unit": "kg/m3", "source": "salt"},
+      "drag": {"value": 0.9, "unit": "1", "source": "salt"},
+      "salinity": {"value": 35, "unit": "g/kg", "source": "salt"}
+    }
+  ]
+}

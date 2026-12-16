@@ -16,7 +16,9 @@ cargo build --locked --release --no-default-features --features mcp --bin rusty-
 cargo run --locked --features agent-viewer -- --world forest --seed 12345 --agent-endpoint forest-demo
 ```
 
-Leave the viewer open. Choose **one controller** below. The endpoint belongs to the local OS user. The viewer permits one connection at a time. Turning on the endpoint alone does not give the agent permission to drive. If you upgraded from the original live viewer, rebuild both binaries and restart the viewer and client together. The camera uses a new version of the private link.
+Leave the viewer open. Choose **one controller** below. The endpoint belongs to the local OS user. The viewer permits one connection at a time. Rebuild both binaries and restart the viewer and client together after upgrading to private link v3.
+
+To restrict every incoming controller, select **Limit new agents to sensors only** in the viewer before connecting. The viewer applies the narrower of that limit and the relay's request. The inspector shows the resulting profile and capabilities before you approve. To change permissions, disconnect, adjust the limit and reconnect. While approval is pending, status returns only `{"mode":"attach","controller":"pending"}`. The private handshake negotiates the protocol and profile without exposing the world seed.
 
 ### Connect GPT through Codex
 
@@ -30,7 +32,7 @@ args = ["--mode", "attach", "--endpoint", "forest-demo"]
 ```
 
 3. Restart the connection with the viewer open. Check that `rusty_live` offers five tools, including `rover_capture`. If you also have a headless `rusty_engine` entry, use only the tools under `rusty_live` for this run.
-4. When the viewer displays a request from the connection you just started, click **Allow control**. The first reset will replace the current manual drive. The inspector shows the latest throttle, turn and distance to the goal. To stop, click **Take back control** or press **Esc**. Disconnecting also leaves the viewer paused. Each new connection needs approval.
+4. When the viewer displays a request from the connection you just started, check the profile and click **Allow control**. Read status again. The example below needs `profile` set to `developer`. The first reset will replace the current manual drive. The inspector shows the latest throttle, turn and distance to the goal. To stop, click **Take back control** or press **Esc**. Disconnecting also leaves the viewer paused. Each new connection needs approval.
 
 Try this prompt in the connected chat.
 
@@ -46,11 +48,13 @@ Use the same viewer and replace the `args` line in the Codex configuration above
 args = ["--mode", "attach", "--endpoint", "forest-demo", "--sensors-only"]
 ```
 
-The relay now offers only `first_person` in `rover_capture` and rejects the three outside views. Reset, step and observe return just `lidar_m`, `lidar_valid` and `lidar_age_ticks` in the observation. The goal vector, IMU, settings and reward are omitted. Operation numbers, timing, episode and ending information remain available. Status includes the seed for reset. This option filters this MCP connection. It leaves the operator's window and other applications under the user's control.
+With `profile` set to `sensors_only`, reset with the literal string `"0"`. This placeholder always reuses the current forest. The viewer keeps its seed private and allows only `first_person` after reset. Observations contain just `lidar_m`, `lidar_valid` and `lidar_age_ticks`. The viewer omits the goal vector, IMU, settings and reward even on retries. Operation numbers, timing, episode and ending information remain available. The relay also filters responses and advertises only the permitted fields and views.
 
-> Use only rusty_live. Wait for approval and check that rover_capture lists only first_person. If idle, reset with the viewer seed. Inspect the first_person image at the returned tick. Pick a gap off the dirt path and drive through the trees using the camera and valid LiDAR ranges. Take small steps near obstacles and recheck the image after turning. Stop in a clearing or if I take back control.
+This protects data sent through the viewer connection. For a blind navigation evaluation, isolate the policy from shell, files and desktop tools. Keep reports, captures, public replay scripts and training seeds outside its environment. Use held-out layouts and goals.
 
-1. Call `rover_capture` with `view` set to `"first_person"`, the returned `episode_id` and the latest `tick` as `expected_tick`. Before reset, an approved client can use a null episode ID and the displayed `viewer_tick`. A capture returns one 960 × 540 RGB PNG at that tick. It consumes no physics ticks or operations.
+> Use only rusty_live. Wait for approval and check that rover_capture lists only first_person. If idle, reset with seed "0". Inspect the first_person image at the returned tick. Pick a gap off the dirt path and drive through the trees using the camera and valid LiDAR ranges. Take small steps near obstacles and recheck the image after turning. Stop in a clearing or if I take back control.
+
+1. After reset, call `rover_capture` with `view` set to `"first_person"`, the returned `episode_id` and the latest `tick` as `expected_tick`. A capture returns one 960 × 540 RGB PNG at that tick. It consumes no physics ticks or operations.
 2. The lens sits 0.65 m forward and 0.44 m above the chassis origin. It follows chassis pitch and roll with a 9° downward tilt and 64° vertical field of view. It omits the inspector, map, debug lines and absolute pose. The two camera pose fields are null. You can press **V** to preview the mount in the viewer or keep watching from outside. The desktop inspector stays available.
 3. At reset the scan is unsampled (`lidar_age_ticks = -1`). If the camera shows room, make a short, slow first step. Read the 16 beams left to right across 180°. Ignore invalid beams. A valid 30 m reading is the range limit. The scan can predate the image by up to 11 ticks with default settings. Check the image for obstacles between beams and for slopes where the scanner can hit the ground.
 
@@ -72,13 +76,15 @@ Click **Allow control** within 90 seconds. The example uses the viewer's current
 
 With capture enabled, check the PNGs under `target/agent-captures/<episode_id>/`. Expect a follow view at spawn, two views at the ford and an overview at the end. The two ford filenames should have the same tick. Look for the same rover position and crossing from the follow and side cameras. These are screenshots of the viewer including the inspector.
 
+The example recorder counts files under `target/agent-captures` relative to the working directory, including one level of episode folders. It stops before the next file would exceed 256 MiB. Run one recorder at a time. Archive old episodes outside this directory to make space. Existing files are preserved.
+
 ### Check a live session
 
 | Symptom | What to check |
 | --- | --- |
 | The tool list has only four items | The client is in local mode or running an older executable. Rebuild, point it to the new release binary and restart the connection. |
 | Can't attach | Check the viewer is open, both processes use the same OS account and endpoint name, and another client hasn't reserved the connection. Close the example or disconnect the other server. |
-| The rover won't move | Verify `controller` is `approved`, then reset with the exact `viewer_seed` and send `rover_step`. Status and observation alone leave the clock still. |
+| The rover won't move | Verify `controller` is `approved`, then reset with `viewer_seed` for developer access or `"0"` for sensors only and send `rover_step`. |
 | No visible 3D scene | Launch the viewer where a graphics adapter is available. The attached process forwards commands. Running it alone cannot create a rendered window. |
 | Capture is unavailable | Check `capture_supported`, keep the window visible and let the terrain finish loading. Retry with the same episode and current tick. |
 
@@ -127,13 +133,13 @@ These descriptions cover the default tool set. [Camera and LiDAR mode](#navigate
 3. Stop on `terminated` (within 2 m of the north waypoint) or `truncated` (3,600 completed ticks). Progress reward is the decrease in horizontal distance divided by 64. Reaching the goal pays one additional point on the first successful tick.
 4. If a reply is lost, retry the **identical** last mutation or query status. Only the last mutation is cached. A duplicate reply repeats its reward, so count it once. A wrong instance, stale handle, skipped operation or conflicting request cannot advance the world. An application error sets `isError`. Read the error code and recovery message. A simulation fault requires reset.
 
-In attach mode, status reports both the episode `tick` and the displayed `viewer_tick`. After approval, you can inspect a paused manual run before replacing it. Call `rover_capture` with `episode_id` set to null, `expected_tick` copied from `viewer_tick` and `view` set to `"first_person"`. Reset still uses the idle episode tick of zero. Once reset completes, the episode and viewer ticks agree. Check the returned tick, view and dimensions alongside each image. Only the developer views return a world-space camera pose.
+With approved developer access, status reports both the episode `tick` and the displayed `viewer_tick`. You can inspect a paused manual run before replacing it. Call `rover_capture` with `episode_id` set to null, `expected_tick` copied from `viewer_tick` and `view` set to `"first_person"`. Reset still uses the idle episode tick of zero. Once reset completes, the episode and viewer ticks agree. Check the returned tick, view and dimensions alongside each image. Only the developer views return a world-space camera pose.
 
-The server serializes calls through a bounded queue. The SDK accepts request lines up to 64 KiB. Normal results are capped at 32 KiB. A capture can also include a PNG up to 3 MiB, scaled to fit 1280 × 768. A timeout can leave the outcome of an accepted action uncertain. Check status or retry the identical operation before continuing. After a takeover or disconnect, a new connection needs approval. Inspect `interrupted_ticks` and `last_stop_tick` on status to see how far the interrupted action got. A new controller starts idle.
+The server serializes calls through a bounded queue. The SDK accepts request lines up to 64 KiB. Normal results are capped at 32 KiB. A capture can also include a PNG up to 3 MiB, scaled to fit 1280 × 768. A timeout can leave the outcome of an accepted action uncertain. Check status or retry the identical operation before continuing. After a takeover or disconnect, read the interrupted action's progress locally in the inspector. A new controller starts idle and needs fresh approval.
 
 ## Recorded local runs
 
-Tested on Apple Silicon with Rust 1.100.1 and `rmcp` 3.14.0. The [MCP Inspector](https://github.com/modelcontextprotocol/inspector) 2.19.0 connection client (`mcpdo`, Node 24.24.0) negotiated MCP 2026-07-28. The [process tests](../../tests/mcp_server.rs) also exercised initialization with MCP 2025-11-25. The transcripts below contain tool arguments and structured replies. The duplicated text representation and protocol framing are omitted. Handles apply only to the original runs.
+Tested on Apple Silicon with Rust 1.100.1 and `rmcp` 3.14.0. The [MCP Inspector](https://github.com/modelcontextprotocol/inspector) 2.19.0 connection client (`mcpdo`, Node 24.24.0) negotiated MCP 2026-07-28. The [process tests](../../tests/mcp_server.rs) also exercised initialization with MCP 2025-11-25. The transcripts below contain tool arguments and structured replies. The duplicated text representation and protocol framing are omitted. Instance and episode IDs have been replaced with placeholders.
 
 - [Inspector session](inspector-session.jsonl) shows the first decision at tick 12 with reward 0.00044489 and nearest valid beam 10.12355 m. Two reads 61.85 seconds apart returned identical observations with LiDAR age 11, IMU age 0 and `next_op=3`. Retrying operation 2 returned the same transition. Operation 3 continued to tick 24. The `wall_s` values mark elapsed wall time at response recording.
 - [Independent agent session](agent-session.jsonl) records a separate agent using Inspector to make 21 decisions. After steering right it used the goal bearing and gyro to steer back, reducing the absolute bearing error from a peak of 9.79° to 0.089° at tick 252. It stopped there with the episode still active.

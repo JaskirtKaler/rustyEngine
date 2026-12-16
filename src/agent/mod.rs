@@ -9,7 +9,7 @@ pub mod link;
 #[cfg(feature = "mcp")]
 pub mod session;
 
-#[cfg(feature = "agent-viewer")]
+#[cfg(feature = "mcp")]
 pub use observation::Frame;
 
 pub use reach_north::{ACTION_TICKS, TASK, TIME_LIMIT};
@@ -17,7 +17,7 @@ pub use types::{Action, EndReason, EpisodeError, Observation, Snapshot, Transiti
 
 use crate::{WorldConfig, headless_app_with, plugins::robot::DriveInput, sim_state::SimControl};
 use bevy::prelude::App;
-#[cfg(not(feature = "agent-viewer"))]
+#[cfg(not(feature = "mcp"))]
 use observation::Frame;
 
 /// Single owner of the paused Bevy app and its last confirmed physics state.

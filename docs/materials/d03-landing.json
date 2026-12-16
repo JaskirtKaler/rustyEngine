@@ -1,0 +1,286 @@
+{
+  "attached_mass_kg": 106.0,
+  "controls": {
+    "throttle": 0.0,
+    "turn": 0.0
+  },
+  "events": [
+    {
+      "closing_mps": 6.238249778747559,
+      "id": 1,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 14.865442276000977,
+      "material": "granite",
+      "mount_impulse_ns": 205.7942352294922,
+      "normal": [
+        -0.00543329119682312,
+        0.9999854564666748,
+        -0.00009030848741531372
+      ],
+      "normal_impulse_ns": 258.23565673828125,
+      "other": "fixture",
+      "part": "wheel_fl",
+      "point_m": [
+        -0.6692571640014648,
+        2.5837337970733643,
+        5.548205375671387
+      ],
+      "substep": 2,
+      "tick": 77
+    },
+    {
+      "closing_mps": 6.814632415771484,
+      "id": 2,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 7.1511640548706055,
+      "material": "dirt",
+      "mount_impulse_ns": 156.88113403320312,
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "normal_impulse_ns": 204.09982299804688,
+      "other": "terrain",
+      "part": "wheel_fr",
+      "point_m": [
+        0.7220810651779175,
+        2.407040596008301,
+        5.533960342407227
+      ],
+      "substep": 2,
+      "tick": 84
+    },
+    {
+      "closing_mps": 6.985736846923828,
+      "id": 3,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 0.062088463455438614,
+      "material": "dirt",
+      "mount_impulse_ns": 144.1040802001953,
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "normal_impulse_ns": 189.91648864746094,
+      "other": "terrain",
+      "part": "wheel_rr",
+      "point_m": [
+        0.6696682572364807,
+        2.4021735191345215,
+        6.596086502075195
+      ],
+      "substep": 1,
+      "tick": 86
+    },
+    {
+      "closing_mps": 7.994619846343994,
+      "id": 4,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 8.082642555236816,
+      "material": "dirt",
+      "mount_impulse_ns": 139.92227172851562,
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "normal_impulse_ns": 185.74237060546875,
+      "other": "terrain",
+      "part": "wheel_rl",
+      "point_m": [
+        -0.759800910949707,
+        2.409024238586426,
+        6.4714460372924805
+      ],
+      "substep": 1,
+      "tick": 91
+    },
+    {
+      "closing_mps": 1.443695068359375,
+      "id": 5,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 0.17972806096076965,
+      "material": "dirt",
+      "mount_impulse_ns": 30.210769653320312,
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "normal_impulse_ns": 41.32209777832031,
+      "other": "terrain",
+      "part": "wheel_rr",
+      "point_m": [
+        0.7849137783050537,
+        2.4005179405212402,
+        6.639595031738281
+      ],
+      "substep": 1,
+      "tick": 95
+    },
+    {
+      "closing_mps": 0.6892557740211487,
+      "id": 6,
+      "interval_s": 0.008333333767950535,
+      "last_iteration_ns": 0.005419793538749218,
+      "material": "dirt",
+      "mount_impulse_ns": 13.766731262207031,
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "normal_impulse_ns": 19.12270736694336,
+      "other": "terrain",
+      "part": "wheel_rl",
+      "point_m": [
+        -0.7337266206741333,
+        2.401296615600586,
+        6.464164733886719
+      ],
+      "substep": 1,
+      "tick": 106
+    },
+    {
+      "closing_mps": 0.7515709400177002,
+      "id": 7,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 0.05904364958405495,
+      "material": "dirt",
+      "mount_impulse_ns": 13.68097972869873,
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "normal_impulse_ns": 18.474285125732422,
+      "other": "terrain",
+      "part": "wheel_rr",
+      "point_m": [
+        0.8042056560516357,
+        2.4002861976623535,
+        6.732490539550781
+      ],
+      "substep": 2,
+      "tick": 107
+    },
+    {
+      "closing_mps": 1.6580525636672974,
+      "id": 8,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 0.015212630853056908,
+      "material": "dirt",
+      "mount_impulse_ns": 0.10570240020751953,
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "normal_impulse_ns": 10.11805534362793,
+      "other": "terrain",
+      "part": "wheel_fr",
+      "point_m": [
+        0.837482213973999,
+        2.4035396575927734,
+        5.690889358520508
+      ],
+      "substep": 2,
+      "tick": 116
+    }
+  ],
+  "events_evicted": 0,
+  "initial": {
+    "angular_rad_s": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "position_m": [
+      0.0,
+      5.371009826660156,
+      6.0
+    ],
+    "rotation_xyzw": [
+      -0.15595223009586334,
+      -0.01227370835840702,
+      0.07749313861131668,
+      0.9846436381340027
+    ],
+    "velocity_mps": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "material_preset": "reference_v1",
+  "pending": 0,
+  "robot": "rover_mk1",
+  "robot_source": {
+    "definition_sha256": "4fbe31c6b9ada229b5365784227c17b816c32cfe54424d1e9c11bbce61734187",
+    "glb_sha256": "5473466c4bfaee50d22aea7009cea73b958c70d3739a7756a887c799ce2bcbec"
+  },
+  "seed": 12345,
+  "settings": {
+    "bracket": {
+      "camera_yaw_deg": 12.0,
+      "lidar_failed": false,
+      "lidar_yaw_deg": 12.0,
+      "limit_ns": 245.0
+    },
+    "coupling_limit_ns": null,
+    "drop": {
+      "angular_rad_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "height_m": 2.0,
+      "material": "granite",
+      "pitch_deg": -18.0,
+      "roll_deg": 9.0,
+      "shape": "rock",
+      "velocity_mps": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "mount_limit_ns": 190.0,
+    "version": 1
+  },
+  "source": "D03 synthetic test limits, uncalibrated",
+  "substeps": 2,
+  "tick": 180,
+  "tick_hz": 120,
+  "transitions": [
+    {
+      "effect": "detach",
+      "effective_tick": 78,
+      "event_id": 1,
+      "impact_tick": 77,
+      "limit_ns": 190.0,
+      "measured_ns": 205.7942352294922,
+      "part": "wheel_fl"
+    },
+    {
+      "effect": {
+        "bracket": {
+          "camera_yaw_deg": 12.0,
+          "lidar_failed": false,
+          "lidar_yaw_deg": 12.0
+        }
+      },
+      "effective_tick": 78,
+      "event_id": 1,
+      "impact_tick": 77,
+      "limit_ns": 245.0,
+      "measured_ns": 258.23565673828125,
+      "part": "sensor_bracket"
+    }
+  ],
+  "version": 1,
+  "world": "forest",
+  "world_version": 1
+}
