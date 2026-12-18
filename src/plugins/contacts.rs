@@ -2,6 +2,7 @@
 //! combine rules and before solving. No render assets or entity ordering enter
 //! the lookup. The snapshot after writeback belongs to the wheel's lifetime.
 use crate::{
+    damage::DamageConfig,
     materials::{Condition, MaterialId, MaterialRegistry},
     sim_state::{SimConfig, SurfaceParams},
     world::WorldConfig,
@@ -43,10 +44,16 @@ pub(super) fn grip(surface: SurfaceParams, slip: f32) -> f32 {
 }
 
 impl ColliderMaterial {
-    fn at(&self, world: &WorldConfig, subshape: u32, point: Vec3) -> (MaterialId, Condition) {
+    fn at(
+        &self,
+        world: &WorldConfig,
+        preset: &DamageConfig,
+        subshape: u32,
+        point: Vec3,
+    ) -> (MaterialId, Condition) {
         let patch = world.sample(point.x, point.z);
         let solid = match self {
-            Self::Terrain => patch.bed,
+            Self::Terrain => return crate::obstacles::surface(preset, patch, point),
             Self::Solid(id) => *id,
             Self::Compound(parts) => parts[subshape as usize],
         };
@@ -78,6 +85,7 @@ type Supports<'w, 's> = Query<
 #[derive(SystemParam)]
 pub(crate) struct MaterialHooks<'w, 's> {
     world: Res<'w, WorldConfig>,
+    preset: Res<'w, DamageConfig>,
     registry: Res<'w, MaterialRegistry>,
     config: Res<'w, SimConfig>,
     tires: Query<'w, 's, &'static TireContacts>,
@@ -101,6 +109,8 @@ impl BevyPhysicsHooks for MaterialHooks<'_, '_> {
         ) else {
             return;
         };
+        // Rapier only converts these world points to body-local anchors
+        // after its contact modification hook has returned.
         let Some(point) = anchor(
             points
                 .iter()
@@ -113,7 +123,7 @@ impl BevyPhysicsHooks for MaterialHooks<'_, '_> {
         } else {
             manifold.subshape2
         };
-        let (solid, condition) = material.at(&self.world, index, point);
+        let (solid, condition) = material.at(&self.world, &self.preset, index, point);
         let pair = self.registry.tire(solid, condition, &self.config);
         // Replace the combined coefficient. Multiplying it a second time
         // would compound wheel grip and the other collider's defaults.
@@ -122,11 +132,11 @@ impl BevyPhysicsHooks for MaterialHooks<'_, '_> {
     }
 }
 
-/// Keep a bounded current snapshot, never an accumulating contact log. Static
-/// support anchors remain in world coordinates after the solver's writeback.
+/// Keep a bounded current snapshot, never an accumulating contact log.
 pub(super) fn read_contacts(
     context: ReadRapierContext,
     world: Res<WorldConfig>,
+    preset: Res<DamageConfig>,
     supports: Supports,
     mut tires: Query<(Entity, &mut TireContacts)>,
 ) -> Result {
@@ -146,23 +156,27 @@ pub(super) fn read_contacts(
             // The per-triangle query manifolds can be empty after contact
             // clustering. Only the solver manifolds carry the final grip.
             for manifold in pair.raw.solver_manifolds() {
-                let Some(point) = anchor(
-                    manifold
-                        .data
-                        .solver_contacts
-                        .iter()
-                        .map(|p| (p.dist, if first { p.anchor1 } else { p.anchor2 })),
-                ) else {
-                    continue;
-                };
-                let index = if first {
-                    manifold.subshape1
-                } else {
-                    manifold.subshape2
-                };
+                let points = &manifold.data.solver_contacts;
                 let (solid, condition) = match (material, tire.bed_pair) {
-                    (ColliderMaterial::Terrain, Some(bed)) => bed,
-                    _ => material.at(&world, index, point),
+                    (ColliderMaterial::Terrain, Some(bed)) if !points.is_empty() => bed,
+                    _ => {
+                        // Released rocks and trunks have body-local anchors
+                        // after writeback. Resolve those before checking water.
+                        let Some(point) = anchor(points.iter().map(|p| {
+                            let (a, b) = manifold
+                                .data
+                                .solver_contact_world_points(p, &context.rigidbody_set.bodies);
+                            (p.dist, if first { a } else { b })
+                        })) else {
+                            continue;
+                        };
+                        let index = if first {
+                            manifold.subshape1
+                        } else {
+                            manifold.subshape2
+                        };
+                        material.at(&world, &preset, index, point)
+                    }
                 };
                 let up = if first {
                     manifold.data.normal.y

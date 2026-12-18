@@ -28,7 +28,7 @@ impl Action {
 }
 
 /// The policy sees these readings and the task's navigation cue only.
-/// An age of −1 means the sensor has yet to sample this episode.
+/// An age of −1 marks unavailable data at startup or after a power gap.
 #[derive(Clone, Copy, Debug, PartialEq)]
 #[cfg_attr(feature = "mcp", derive(serde::Serialize, schemars::JsonSchema))]
 #[cfg_attr(feature = "mcp", serde(deny_unknown_fields))]

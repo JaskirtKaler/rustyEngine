@@ -35,6 +35,88 @@ fn reference_preserves_grip_and_keeps_fluid_and_bed_separate() {
 }
 
 #[test]
+fn forest_specimens_have_distinct_synthetic_properties() {
+    let registry = MaterialRegistry::reference();
+    let config = SimConfig {
+        mud_grip: 0.5,
+        ..Default::default()
+    };
+    for (id, kg_m3) in [
+        (Pine, 500.),
+        (Fir, 450.),
+        (Granite, 2600.),
+        (Sandstone, 2200.),
+    ] {
+        assert_eq!(registry.solid_density(id), Some(kg_m3));
+        assert_eq!(registry.0.densities[&id].source, "w04");
+    }
+    assert_eq!(
+        registry.source("w04").unwrap().provenance,
+        Provenance::Synthetic
+    );
+    for (id, dry, wet) in [
+        (Grass, 0.65, 0.42),
+        (Gravel, 0.55, 0.48),
+        (Sandstone, 0.82, 0.60),
+    ] {
+        assert_eq!(registry.tire(id, Dry, &config).static_friction, dry);
+        assert_eq!(registry.tire(id, Wet, &config).static_friction, wet);
+        assert_eq!(
+            registry
+                .tire_properties(id, Wet)
+                .unwrap()
+                .static_friction
+                .source,
+            "w04"
+        );
+    }
+}
+
+#[test]
+fn pre_w04_catalogs_keep_their_own_contacts_and_gain_only_the_new_pairs() {
+    let mut doc: Value = serde_json::from_str(REFERENCE_JSON).unwrap();
+    doc["materials"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|id| id != "gravel" && id != "sandstone");
+    doc["sources"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|s| s["id"] != "w04");
+    doc["solids"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|s| s["density"]["source"] != "w04");
+    let contacts = doc["contacts"].as_array_mut().unwrap();
+    contacts.retain(|p| p["static_friction"]["source"] != "w04");
+    let grass = contacts.iter_mut().find(|p| p["solid"] == "grass").unwrap();
+    grass["conditions"] = json!(["dry", "wet"]);
+    grass["static_friction"]["value"] = json!(0.61);
+    let raw = doc.to_string();
+    let registry = MaterialRegistry::from_json("legacy.json", &raw).unwrap();
+    assert_eq!(registry.sha256(), crate::files::sha256(raw.as_bytes()));
+    assert_eq!(
+        registry
+            .tire(Grass, Wet, &SimConfig::default())
+            .static_friction,
+        0.61
+    );
+    assert_eq!(registry.solid_density(Pine), None);
+    for id in [Gravel, Sandstone] {
+        for condition in [Dry, Wet] {
+            let pair = registry.tire_properties(id, condition).unwrap();
+            assert_eq!(
+                registry
+                    .source(&pair.static_friction.source)
+                    .unwrap()
+                    .provenance,
+                Provenance::Synthetic
+            );
+        }
+    }
+}
+
+#[test]
 fn custom_preset_resolves_by_id_and_preserves_independent_provenance() {
     let mut doc: Value = serde_json::from_str(REFERENCE_JSON).unwrap();
     doc["preset"] = json!("wet_granite_test");
@@ -93,6 +175,12 @@ fn invalid_catalogs_report_the_file_and_field_before_startup() {
     });
     reject("contacts missing", |d| {
         d["contacts"][0]["conditions"] = json!(["wet"])
+    });
+    reject("contacts missing Wet sandstone", |d| {
+        d["contacts"]
+            .as_array_mut()
+            .unwrap()
+            .retain(|p| p["solid"] != "sandstone" || p["conditions"][0] != "wet");
     });
     reject("contacts[0].static_friction.source", |d| {
         d["contacts"][0]["static_friction"]["source"] = json!("missing");

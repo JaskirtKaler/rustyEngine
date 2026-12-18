@@ -3,6 +3,7 @@ use bevy::prelude::*;
 use bevy_rapier3d::prelude::Velocity;
 use rusty_engine::{
     damage::{DamageConfig, DamageState},
+    endurance::Snapshot,
     files, headless_app_with_damage,
     materials::{MaterialRegistry, SCHEMA_VERSION},
     plugins::{
@@ -17,6 +18,7 @@ use rusty_engine::{
 const USAGE: &str = "rusty-engine [--world track|forest] [--seed N] [--diagnostics]
              [--materials PATH.json] [--robot rover_mk1|PATH/robot.toml]
              [--damage PATH.json] [--damage-log PATH.json [--overwrite-damage-log] (headless only)]
+             [--load-endurance PATH.json [--rest-ticks N]] [--save-endurance NEW.json] (F07 headless)
              [--agent-endpoint NAME (requires agent-viewer and --world forest)]
              [--headless [--steps N] [--throttle -1..1] [--turn -1..1]]
   Default headless run: 600 ticks, no motor input. Positive turn steers right.";
@@ -26,6 +28,9 @@ struct DamageOptions {
     preset: DamageConfig,
     log: Option<String>,
     overwrite_log: bool,
+    load: Option<String>,
+    save: Option<String>,
+    rest_ticks: Option<u64>,
 }
 
 enum Mode {
@@ -35,7 +40,7 @@ enum Mode {
         WorldConfig,
         MaterialRegistry,
         Box<Robot>,
-        DamageConfig,
+        Box<DamageConfig>,
         bool,
         Option<String>,
     ),
@@ -43,7 +48,7 @@ enum Mode {
         config: WorldConfig,
         materials: MaterialRegistry,
         robot: Box<Robot>,
-        damage: DamageOptions,
+        damage: Box<DamageOptions>,
         diagnostics: bool,
         steps: u64,
         drive: DriveInput,
@@ -78,6 +83,26 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Mode, String> {
                 let path = args.next().ok_or("Expected a damage report path")?;
                 if damage.log.replace(path).is_some() {
                     return Err("Choose one --damage-log path".into());
+                }
+            }
+            "--load-endurance" | "--save-endurance" => {
+                let path = args.next().ok_or("Expected an endurance snapshot path")?;
+                let entry = if flag == "--load-endurance" {
+                    &mut damage.load
+                } else {
+                    &mut damage.save
+                };
+                if entry.replace(path).is_some() {
+                    return Err(format!("Choose one {flag} path"));
+                }
+            }
+            "--rest-ticks" => {
+                let ticks = args
+                    .next()
+                    .and_then(|v| v.parse().ok())
+                    .ok_or("Expected a rest duration in ticks")?;
+                if damage.rest_ticks.replace(ticks).is_some() {
+                    return Err("Choose one --rest-ticks duration".into());
                 }
             }
             "--overwrite-damage-log" => damage.overwrite_log = true,
@@ -140,6 +165,27 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Mode, String> {
             _ => return Err(format!("Unknown option {flag}")),
         }
     }
+    if damage.preset.forest().is_some() && config.environment != Environment::Forest {
+        return Err("Forest obstacle damage requires --world forest".into());
+    }
+    if damage.rest_ticks.is_some() && damage.load.is_none() {
+        return Err("--rest-ticks requires --load-endurance".into());
+    }
+    if damage.load.is_some() || damage.save.is_some() {
+        if damage.preset.electrical().is_some() {
+            return Err("E08 missions cannot load or save F07-only snapshots".into());
+        }
+        if !headless || damage.preset.endurance().is_none() {
+            return Err("Endurance snapshots require --headless and an F07 --damage preset".into());
+        }
+        if damage
+            .log
+            .as_ref()
+            .is_some_and(|p| damage.save.as_ref() == Some(p) || damage.load.as_ref() == Some(p))
+        {
+            return Err("Use separate paths for the damage report and endurance snapshot".into());
+        }
+    }
     if damage.overwrite_log && damage.log.is_none() {
         return Err("--overwrite-damage-log requires --damage-log".into());
     }
@@ -154,12 +200,32 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Mode, String> {
         Some("rover_mk1") => Robot::load(MK1, &materials)?,
         Some(path) => Robot::load(path, &materials)?,
     });
+    if damage
+        .preset
+        .water()
+        .is_some_and(|p| !p.supports(&config, &robot))
+    {
+        return Err("Water experiment requires --world forest --robot rover_mk1".into());
+    }
+    if damage
+        .preset
+        .endurance()
+        .is_some_and(|p| !p.supports(&config, &robot))
+    {
+        return Err("Endurance requires --world forest --robot rover_mk1".into());
+    }
+    if let Some(frame) = damage.preset.frame() {
+        if config.environment != Environment::Forest {
+            return Err("Frame experiment requires --world forest".into());
+        }
+        robot.with_frame(frame.material, frame.wall_mm, &materials)?;
+    }
     if headless {
         return Ok(Mode::Headless {
             config,
             materials,
             robot,
-            damage,
+            damage: Box::new(damage),
             diagnostics,
             steps,
             drive,
@@ -173,7 +239,7 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Mode, String> {
         config,
         materials,
         robot,
-        damage.preset,
+        Box::new(damage.preset),
         diagnostics,
         endpoint,
     ));
@@ -193,16 +259,22 @@ fn main() -> AppExit {
             steps,
             drive,
         }) => {
-            if let Err(e) =
-                run_rollout(config, materials, *robot, damage, diagnostics, steps, drive)
-            {
-                eprintln!("Damage report failed: {e}");
+            if let Err(e) = run_rollout(
+                config,
+                materials,
+                *robot,
+                *damage,
+                diagnostics,
+                steps,
+                drive,
+            ) {
+                eprintln!("Rollout failed: {e}");
                 return AppExit::error();
             }
         }
         #[cfg(feature = "viewer")]
         Ok(Mode::Viewer(config, materials, robot, damage, diagnostics, endpoint)) => {
-            return viewer::run(config, materials, *robot, damage, diagnostics, endpoint);
+            return viewer::run(config, materials, *robot, *damage, diagnostics, endpoint);
         }
         Err(message) => {
             eprintln!("{message}\n{USAGE}");
@@ -223,6 +295,13 @@ fn run_rollout(
     drive: DriveInput,
 ) -> std::io::Result<()> {
     let mut app = headless_app_with_damage(config, materials, robot, damage.preset);
+    if let Some(path) = damage.load.as_deref() {
+        let json = files::read_config(path).map_err(std::io::Error::other)?;
+        let saved: Snapshot = serde_json::from_str(&json)?;
+        saved
+            .restore(app.world_mut(), damage.rest_ticks.unwrap_or(0))
+            .map_err(std::io::Error::other)?;
+    }
     app.insert_resource(drive);
     for _ in 0..steps {
         app.update();
@@ -276,7 +355,22 @@ fn run_rollout(
         let robot = world.resource::<Robot>();
         let state = world.resource::<DamageState>();
         println!(
-            "damage=D03_synthetic events={} transitions={} pending={} detached={} attached_mass_kg={:.3}",
+            "damage={}_synthetic events={} transitions={} pending={} detached={} attached_mass_kg={:.3}",
+            if preset.mission().is_some() {
+                rusty_engine::mission::ID
+            } else if preset.electrical().is_some() {
+                "E08"
+            } else if preset.endurance().is_some() {
+                "F07"
+            } else if preset.water().is_some() {
+                "C06"
+            } else if preset.frame().is_some() {
+                "B05"
+            } else if preset.forest().is_some() {
+                "W04"
+            } else {
+                "D03"
+            },
             state.events().len(),
             state.transitions().len(),
             state.pending_count(),
@@ -294,7 +388,154 @@ fn run_rollout(
                 change.limit_ns
             );
         }
+        if let Some(m) = &state.mission {
+            println!(
+                "mission={} tick={} goal_m={:.3} distance_m={:.3} entry={:?} exit={:?} aged_s={} score={}",
+                rusty_engine::mission::ID,
+                m.tick,
+                m.goal_m,
+                m.distance_m,
+                m.ford_entry,
+                m.ford_exit,
+                m.aged_s,
+                m.score()
+            );
+        }
+        if let Some(p) = &state.power {
+            println!(
+                "remaining_wh={:.8} used_wh={:.8} bus_v={:.3} draw_w={:.3} peak_w={:.3} current_a={:.3} shaft_wh={:.7} loss_wh={:.7} balance_wh={:.3e} limited_ticks={} depleted_tick={:?}",
+                p.remaining_wh,
+                p.used_wh,
+                p.voltage_v,
+                p.battery_w,
+                p.peak_w,
+                p.current_a,
+                p.shaft_wh,
+                p.loss_wh,
+                p.balance_error_wh(),
+                p.limited_ticks,
+                p.depleted_tick
+            );
+            println!(
+                "left={} right={} lidar={} imu={} camera={} lidar_gap_ticks={} left_latch_tick={:?}",
+                p.drive_online[0],
+                p.drive_online[1],
+                p.sensors.lidar,
+                p.sensors.imu,
+                p.sensors.camera,
+                p.protection.lidar_gap_ticks,
+                p.protection.left_latch_tick
+            );
+            for (name, m) in ["FL", "FR", "RL", "RR"].into_iter().zip(p.motors) {
+                println!(
+                    "drive={name} requested_nm={:.4} limit_nm={:.4} delivered_nm={:.4} shaft_w={:.4} losses_w={:.4}",
+                    m.requested_nm, m.limit_nm, m.delivered_nm, m.shaft_w, m.loss_w
+                );
+            }
+        }
+        if let Some(e) = &state.endurance {
+            println!(
+                "endurance_ticks={} rest_ticks={} failures={} valid={}",
+                e.elapsed_ticks,
+                e.rest_ticks,
+                e.failures.len(),
+                e.valid()
+            );
+            let limit_label = if state.power.is_some() {
+                "thermal_and_fatigue_limit_nm"
+            } else {
+                "next_limit_nm"
+            };
+            for (i, w) in e.wheels.iter().enumerate() {
+                println!(
+                    "wheel={} motor_c={:.2} {limit_label}={:.3} slip_j={:.4} tread_loss_mm={:.6} bearing={:.4e} joint_cycles={} joint_damage={:.4e}",
+                    ["FL", "FR", "RL", "RR"][i],
+                    w.motor.temperature_c,
+                    f64::from(robot.torque) * e.drive_fraction(i),
+                    w.wear.friction_work_j,
+                    w.wear.tread_loss_mm,
+                    w.wear.bearing_wear,
+                    w.joint.cycles,
+                    w.joint.damage
+                );
+            }
+            if let Some(path) = damage.save.as_deref() {
+                let snapshot = Snapshot::capture(world).map_err(std::io::Error::other)?;
+                files::write(path.as_ref(), &serde_json::to_vec_pretty(&snapshot)?, false)
+                    .map_err(|e| {
+                        std::io::Error::new(
+                            e.kind(),
+                            format!("{}: {e}", files::label(path.as_ref())),
+                        )
+                    })?;
+            }
+        }
+        if let Some(w) = &state.water {
+            println!(
+                "water={} seal_breached={} seam_wet_s={:.4} retained_l={:.5} applied_kg={:.5} residue_mg={:.5} exposure_index={:.8} valid={}",
+                w.fluid.kind,
+                w.seal_breached,
+                w.ports[0].wet_s,
+                w.water_l,
+                w.applied_water_kg,
+                w.ports[0].residue_g * 1000.,
+                w.ports[0].exposure_index,
+                w.valid
+            );
+        }
+        if let Some(f) = &state.frame {
+            println!(
+                "frame_first_yield={:?} rejected={} valid={}",
+                f.first_yield.map(|l| (l.tick, l.part, l.side)),
+                f.rejected,
+                f.valid()
+            );
+        }
+        if let Some(forest) = preset.forest() {
+            let edits = &state.edits;
+            println!(
+                "forest_mapping={} changed={} moving={} loaded={} queued={} saturated={} peak_moving={} peak_loaded={} edit_bytes={}",
+                forest.mapping_version,
+                edits.changes().len(),
+                edits.moving(),
+                edits.loaded(),
+                edits.pending(),
+                edits.saturated,
+                edits.peak_moving,
+                edits.peak_loaded,
+                edits.bytes()
+            );
+            for c in edits.changes() {
+                let tile = c.current_tile();
+                println!(
+                    "id={} material={} home=[{},{}] current=[{},{}] position_m={:.4?} moving={}",
+                    c.key.id,
+                    c.profile.material.id(),
+                    c.key.home.x,
+                    c.key.home.z,
+                    tile.x,
+                    tile.z,
+                    c.pose.translation.to_array(),
+                    c.is_moving()
+                );
+            }
+        }
         if let Some(path) = damage.log {
+            // Both snapshot paths now exist. Resolve aliases before replacing
+            // any existing report, including ./file and symlinked parents.
+            if damage.overwrite_log
+                && preset.endurance().is_some()
+                && std::path::Path::new(&path).try_exists()?
+            {
+                let output = std::fs::canonicalize(&path)?;
+                for snapshot in damage.load.iter().chain(&damage.save) {
+                    if output == std::fs::canonicalize(snapshot)? {
+                        return Err(std::io::Error::other(
+                            "Report path aliases an endurance snapshot",
+                        ));
+                    }
+                }
+            }
             let mut report = state.report(
                 preset,
                 &config,
@@ -389,7 +630,7 @@ mod viewer {
             );
         }
         let mut app = App::new();
-        if damage.has_drop() {
+        if damage.has_drop() || damage.forest().is_some_and(|f| f.fixture.is_some()) {
             app.insert_resource(SimControl {
                 paused: true,
                 ..default()
@@ -533,6 +774,9 @@ mod viewer {
         let keyboard = !input.ui.wants_any_keyboard_input();
         if keyboard && input.keys.just_pressed(KeyCode::KeyV) {
             settings.first_person = !settings.first_person;
+        }
+        if damage.power.as_ref().is_some_and(|p| !p.sensors.camera) {
+            settings.first_person = false;
         }
         if settings.first_person {
             if body.is_added() {

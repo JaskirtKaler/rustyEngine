@@ -64,6 +64,12 @@ To test this mode without a model, disconnect other controllers and run the exam
 cargo run --locked --no-default-features --features mcp-client --example forest_agent -- --endpoint forest-demo --first-person
 ```
 
+### Test the trained MK1 controller
+
+Follow the [Forest Scout launch steps](../../README.md#train-the-mk1-to-compensate-for-drive-loss). The `--adaptive MODEL.json` option loads the model before requesting control and asks for `sensors_only`. It waits up to ten minutes for approval and resets the viewer once. It requires a new settled `first_person` frame and a matching scan at each decision. A reported range outage is usable input. A missing reply, a stale sample or an invalid image ends the run without another step.
+
+Each line on stdout records a decision at its starting tick or the final outcome. `pull_left` means the rover appears to pull left, so the command turns right. `scan_lost` remains visible during a steering correction. A `stopped` outcome leaves the simulation paused. The optional `--capture` flag saves onboard images at mode changes, every 20 decisions and at the end. Omitting it disables recording while retaining the same camera input. See the [trainer](../../examples/train_forest.rs) and [evaluation results](../materials/scout-evaluation.json).
+
 ### Watch the Rust example controller
 
 With the same viewer open and other controllers disconnected, run this in a second terminal.
@@ -129,9 +135,11 @@ Try this prompt in a connected client.
 These descriptions cover the default tool set. [Camera and LiDAR mode](#navigate-with-the-rover-camera-and-lidar) restricts the views and observation fields and omits reward.
 
 1. Copy the latest `next_op` into `op` and `tick` into `expected_tick`. On reset, supply the current `episode_id` as `expected_episode_id`, including an explicit null when idle. Reset issues a new handle. The counter continues across resets.
-2. Use the returned `observation` as the policy input. The 16 LiDAR beams span left to right. Use `lidar_valid` to distinguish missing values from hits. Sensor age is −1 until the first sample. The two-element goal cue gives right and forward displacement in metres in the chassis frame. IMU readings use X right, Y up and Z backward.
+2. Use the returned `observation` as the policy input. The 16 LiDAR beams span left to right. Use `lidar_valid` to distinguish missing values from hits. Sensor age is −1 when no sample is available. The two-element goal cue gives right and forward displacement in metres in the chassis frame. IMU readings use X right, Y up and Z backward.
 3. Stop on `terminated` (within 2 m of the north waypoint) or `truncated` (3,600 completed ticks). Progress reward is the decrease in horizontal distance divided by 64. Reaching the goal pays one additional point on the first successful tick.
 4. If a reply is lost, retry the **identical** last mutation or query status. Only the last mutation is cached. A duplicate reply repeats its reward, so count it once. A wrong instance, stale handle, skipped operation or conflicting request cannot advance the world. An application error sets `isError`. Read the error code and recovery message. A simulation fault requires reset.
+
+In an E08 electrical trial, loss of power clears that sensor's samples immediately. Until the next powered poll, `lidar_age_ticks` or `imu_age_ticks` is −1. Ignore the corresponding zero placeholders. All unavailable LiDAR beams have `lidar_valid` set to false. A powered scan with every beam dropped still has a nonnegative age. If the camera is unavailable, `first_person` returns `capture_unavailable` without advancing time. The waypoint, reward and ending rules stay the same even if the rover loses all power. Battery and branch diagnostics stay local to the evaluator and operator.
 
 With approved developer access, status reports both the episode `tick` and the displayed `viewer_tick`. You can inspect a paused manual run before replacing it. Call `rover_capture` with `episode_id` set to null, `expected_tick` copied from `viewer_tick` and `view` set to `"first_person"`. Reset still uses the idle episode tick of zero. Once reset completes, the episode and viewer ticks agree. Check the returned tick, view and dimensions alongside each image. Only the developer views return a world-space camera pose.
 

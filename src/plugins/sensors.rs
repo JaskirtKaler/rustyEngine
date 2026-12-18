@@ -19,8 +19,11 @@ pub const MAX_RANGE: f32 = 30.0;
 pub struct LidarScan {
     /// Left to right, in metres. A miss returns MAX_RANGE, a dropped sample returns None.
     pub distances: [Option<f32>; RAY_COUNT],
-    /// Completed tick of the last scan, even if every beam dropped out.
+    /// Completed tick of the last scan, cleared immediately on power loss.
+    /// A fully dropped scan still has a timestamp if the scanner ran.
     pub sample_tick: Option<u64>,
+    /// Distinguish a known interruption from an invalid missing timestamp.
+    pub(crate) power_gap: bool,
     origin: Vec3,
     rotation: Quat,
 }
@@ -60,9 +63,10 @@ pub struct ImuReading {
     pub acceleration: Vec3,
     /// Angular rate (rad/s), including configured gyro bias and noise.
     pub angular_velocity: Vec3,
-    /// Completed tick of the last sample. None until the first physics tick.
+    /// None until the first powered sample after startup or a power gap.
     pub sample_tick: Option<u64>,
     pub(crate) last_velocity: Vec3,
+    pub(crate) last_unpowered_tick: Option<u64>,
 }
 
 pub struct SensorsPlugin;
@@ -92,6 +96,15 @@ fn sample_lidar(
     control: Res<SimControl>,
     mut scan: ResMut<LidarScan>,
 ) -> Result {
+    // Electrical loss invalidates the old ranges between polling ticks.
+    // Restoration waits for a scheduled poll before publishing new data.
+    if damage.power.as_ref().is_some_and(|p| !p.sensors.lidar) {
+        *scan = LidarScan {
+            power_gap: true,
+            ..default()
+        };
+        return Ok(());
+    }
     if !control
         .tick
         .is_multiple_of(u64::from(config.lidar_period.max(1)))
@@ -104,6 +117,7 @@ fn sample_lidar(
     scan.rotation = pose.rotation * mount.rotation;
     // Poll a failed instrument on the same schedule. An unavailable beam
     // has no range, unlike a valid miss. Keep the last scan until this poll.
+    scan.power_gap = false;
     scan.sample_tick = Some(control.tick + 1);
     if damage.lidar_failed() {
         scan.distances = [None; RAY_COUNT];
@@ -133,26 +147,40 @@ fn sample_lidar(
 /// the sampling period changes. The local Y gyro acquires a linear bias over time.
 fn sample_imu(
     rover: Single<(&Transform, &Velocity), With<Rover>>,
-    robot: Res<Robot>,
+    (robot, damage): (Res<Robot>, Res<DamageState>),
     config: Res<SimConfig>,
     control: Res<SimControl>,
     mut imu: ResMut<ImuReading>,
 ) {
-    if !control
-        .tick
-        .is_multiple_of(u64::from(config.imu_period.max(1)))
+    let powered = damage.power.as_ref().is_none_or(|p| p.sensors.imu);
+    if powered
+        && !control
+            .tick
+            .is_multiple_of(u64::from(config.imu_period.max(1)))
     {
         return;
     }
     let (pose, velocity) = rover.into_inner();
     let step = control.tick + 1;
-    let elapsed = (step - imu.sample_tick.unwrap_or(0)) as f32 * DT;
     // Rapier reports the mass center's velocity. The fixed parts can shift
     // that center away from the chassis origin where the IMU is mounted.
-    let point = pose.transform_point(robot.imu.translation);
+    let mount = damage.imu(&robot);
+    let point = pose.transform_point(mount.translation);
     let speed = velocity.linear_velocity_at_point(point, center_of_mass(&robot, pose));
+    if !powered {
+        // Only retain a kinematic baseline for the next powered interval.
+        // Do not report motion from the outage as a new acceleration.
+        *imu = ImuReading {
+            last_velocity: speed,
+            last_unpowered_tick: Some(step),
+            ..default()
+        };
+        return;
+    }
+    let baseline = imu.sample_tick.or(imu.last_unpowered_tick).unwrap_or(0);
+    let elapsed = (step - baseline) as f32 * DT;
     let world_acceleration = (speed - imu.last_velocity) / elapsed;
-    let to_local = (pose.rotation * robot.imu.rotation).inverse();
+    let to_local = (pose.rotation * mount.rotation).inverse();
     let mut rng = Xoshiro256PlusPlus::seed_from_u64((control.tick << 1) | 1);
     let mut noise =
         || Vec3::from_array(std::array::from_fn(|_| rng.sample(StandardNormal))) * config.imu_noise;
@@ -160,6 +188,7 @@ fn sample_imu(
     let gyro_bias = Vec3::Y * (config.imu_drift * step as f32 * DT);
     imu.angular_velocity = to_local * velocity.angular + gyro_bias + noise();
     imu.last_velocity = speed;
+    imu.last_unpowered_tick = None;
     imu.sample_tick = Some(step);
 }
 
@@ -348,6 +377,46 @@ mod tests {
     }
 
     #[test]
+    fn power_gap_discards_old_samples_immediately_and_waits_for_the_next_poll() {
+        use crate::{damage::DamageConfig, electrical::PowerState};
+        // Use the real unpowered state in the isolated 3-tick fixture.
+        let preset =
+            DamageConfig::from_json(include_str!("../../assets/damage/e08-empty.json")).unwrap();
+        let mut app = scanner_fixture();
+        let world = app.world_mut();
+        world.resource_mut::<SimConfig>().imu_period = 3;
+        world.run_schedule(FixedUpdate);
+        assert!(world.resource::<LidarScan>().min_max().is_some());
+        assert_eq!(world.resource::<ImuReading>().sample_tick, Some(1));
+
+        world.resource_mut::<DamageState>().power =
+            Some(Box::new(PowerState::new(preset.electrical().unwrap())));
+        for tick in [1, 2] {
+            if tick == 2 {
+                world.resource_mut::<DamageState>().power = None;
+            }
+            world.resource_mut::<SimControl>().tick = tick;
+            world.run_schedule(FixedUpdate);
+            let scan = world.resource::<LidarScan>();
+            assert!(scan.power_gap && scan.sample_tick.is_none());
+            assert_eq!(scan.distances, [None; RAY_COUNT]);
+            let imu = world.resource::<ImuReading>();
+            assert_eq!(imu.sample_tick, None);
+            assert_eq!(imu.last_unpowered_tick, Some(2));
+            assert_eq!(imu.acceleration, Vec3::ZERO);
+        }
+        world.resource_mut::<SimControl>().tick = 3;
+        world.run_schedule(FixedUpdate);
+        let scan = world.resource::<LidarScan>();
+        assert!(!scan.power_gap && scan.min_max().is_some());
+        assert_eq!(scan.sample_tick, Some(4));
+        let imu = world.resource::<ImuReading>();
+        assert_eq!(imu.last_unpowered_tick, None);
+        assert_eq!(imu.sample_tick, Some(4));
+        assert_eq!(imu.acceleration, Vec3::Y * 9.81);
+    }
+
+    #[test]
     fn imu_measures_gravity_at_rest_and_zero_in_free_fall() {
         let mut app = App::new();
         app.insert_resource(SimConfig {
@@ -359,6 +428,7 @@ mod tests {
         })
         .init_resource::<SimControl>()
         .init_resource::<Robot>()
+        .init_resource::<DamageState>()
         .init_resource::<ImuReading>()
         .add_systems(FixedUpdate, sample_imu);
         let world = app.world_mut();

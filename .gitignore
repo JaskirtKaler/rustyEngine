@@ -15,3 +15,14 @@
 *.blend[0-9]*
 *.blend@
 __pycache__/
+
+# Local project plans, prompts and phase reports
+/local-notes/
+/*_ROADMAP.md
+/*_DESIGN.md
+/*_PROMPT.md
+/MCP_AGENT_GUIDE.md
+/critic_report.md
+phase-*.md
+/docs/materials/*.md
+!/docs/materials/README.md

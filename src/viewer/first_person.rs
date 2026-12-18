@@ -1,17 +1,12 @@
 //! Shared optics for the desktop preview and the independent MCP image.
 use bevy::prelude::*;
-use rusty_engine::{damage::DamageState, robotics::Robot};
-
-/// Use the post-physics chassis transform, including the grade and body roll.
-/// Parenting a camera to a rigid body changes the ECS layout used by Rapier.
-pub fn pose(rover: &Transform, robot: &Robot, damage: &DamageState) -> Transform {
-    *rover * damage.camera(robot)
-}
+pub use rusty_engine::training_camera::pose;
+use rusty_engine::training_camera::{FOV_Y, NEAR};
 
 pub fn projection() -> Projection {
     Projection::Perspective(PerspectiveProjection {
-        fov: 64_f32.to_radians(),
-        near: 0.05,
+        fov: FOV_Y,
+        near: NEAR,
         ..default()
     })
 }
@@ -22,7 +17,9 @@ mod tests {
     use crate::viewer::{Orbit, test_viewer};
     use rusty_engine::{
         WorldConfig,
+        damage::DamageState,
         plugins::{forest_view::ViewSettings, robot::Rover},
+        robotics::Robot,
         sim_state::SimControl,
     };
 

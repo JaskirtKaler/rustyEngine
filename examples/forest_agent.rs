@@ -2,11 +2,19 @@
 //! sees only tool results. Use --straight to reproduce the reference drive,
 //! or --endpoint NAME to watch the same decisions in an approved viewer.
 //! With --endpoint NAME --first-person, check camera and LiDAR for one action.
+//! With --endpoint NAME --adaptive MODEL.json, run a sensors-only policy.
+#[path = "forest_agent/adaptive.rs"]
+mod adaptive;
+
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use rmcp::{
     Peer, RoleClient, ServiceExt,
     model::{CallToolRequestParams, CallToolResult},
     transport::TokioChildProcess,
+};
+use rusty_engine::{
+    adaptive::Policy,
+    mission::{Choice, DECISION_TICK},
 };
 use serde_json::{Value, json};
 use std::{env, error::Error, fs, path::Path, time::Duration};
@@ -14,17 +22,25 @@ use tokio::process::Command;
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 const USAGE: &str = "Usage: forest_agent [--straight] [--endpoint NAME [--capture]]
-       forest_agent --endpoint NAME --first-person";
+       forest_agent --endpoint NAME --first-person
+       forest_agent --endpoint NAME --adaptive MODEL.json [--capture]
+       forest_agent --endpoint NAME --recovery continue|reroute|stop [--capture]";
 
 #[derive(Default)]
 struct Options {
     straight: bool,
+    recovery: Option<Choice>,
+    adaptive: Option<String>,
     endpoint: Option<String>,
     capture: bool,
     first_person: bool,
 }
 
 impl Options {
+    fn sensors_only(&self) -> bool {
+        self.first_person || self.adaptive.is_some()
+    }
+
     fn parse(mut args: impl Iterator<Item = String>) -> Result<Self> {
         let mut options = Self::default();
         while let Some(arg) = args.next() {
@@ -32,6 +48,16 @@ impl Options {
                 "--straight" if !options.straight => options.straight = true,
                 "--endpoint" if options.endpoint.is_none() => {
                     options.endpoint = Some(
+                        args.next()
+                            .filter(|s| !s.is_empty() && !s.starts_with("--"))
+                            .ok_or(USAGE)?,
+                    );
+                }
+                "--recovery" if options.recovery.is_none() => {
+                    options.recovery = Some(args.next().ok_or(USAGE)?.parse()?);
+                }
+                "--adaptive" if options.adaptive.is_none() => {
+                    options.adaptive = Some(
                         args.next()
                             .filter(|s| !s.is_empty() && !s.starts_with("--"))
                             .ok_or(USAGE)?,
@@ -45,8 +71,16 @@ impl Options {
         if options.capture && options.endpoint.is_none() {
             return Err("--capture requires a running viewer and --endpoint NAME".into());
         }
-        if options.first_person
-            && (options.endpoint.is_none() || options.capture || options.straight)
+        let controllers = [
+            options.straight,
+            options.recovery.is_some(),
+            options.first_person,
+            options.adaptive.is_some(),
+        ];
+        if controllers.into_iter().filter(|&selected| selected).count() > 1
+            || ((options.sensors_only() || options.recovery.is_some())
+                && options.endpoint.is_none())
+            || (options.first_person && options.capture)
         {
             return Err(USAGE.into());
         }
@@ -66,7 +100,10 @@ async fn request(
         .call_tool(CallToolRequestParams::new(name).with_arguments(args))
         .await?;
     if reply.is_error == Some(true) {
-        return Err(format!("{name} failed: {:?}", reply.content).into());
+        // The full status can include live session IDs. Keep it out of diagnostics.
+        let error = reply.structured_content.unwrap_or_default();
+        let message = error["message"].as_str().unwrap_or("tool error");
+        return Err(format!("{name} failed: {message}").into());
     }
     Ok(reply)
 }
@@ -78,7 +115,30 @@ async fn call(client: &Peer<RoleClient>, name: &'static str, args: Value) -> Res
         .ok_or_else(|| "missing structured result".into())
 }
 
-async fn capture(client: &Peer<RoleClient>, state: &Value, view: &str) -> Result<()> {
+struct Frame<'a> {
+    episode: &'a str,
+    name: String,
+    png: Vec<u8>,
+}
+
+impl Frame<'_> {
+    fn save(&self) -> Result<()> {
+        // New files only. Never prune someone else's captures to make space.
+        save_capture(
+            Path::new("target/agent-captures"),
+            self.episode,
+            &self.name,
+            &self.png,
+            256 * 1024 * 1024,
+        )
+    }
+}
+
+async fn read_frame<'a>(
+    client: &Peer<RoleClient>,
+    state: &'a Value,
+    view: &str,
+) -> Result<Frame<'a>> {
     let episode = state["episode_id"]
         .as_str()
         .filter(|id| id.len() == 32 && id.bytes().all(|b| b.is_ascii_hexdigit()))
@@ -92,12 +152,27 @@ async fn capture(client: &Peer<RoleClient>, state: &Value, view: &str) -> Result
         }),
     )
     .await?;
+    if view == "first_person"
+        && reply.structured_content.as_ref().is_none_or(|meta| {
+            meta["width"] != adaptive::SIZE.0
+                || meta["height"] != adaptive::SIZE.1
+                || meta["capture_status"] != "settled"
+        })
+    {
+        return Err("expected a settled 960 × 540 onboard capture".into());
+    }
     let png = decode_capture(reply, episode, tick, view)?;
-    // New files only. Never prune someone else's captures to make space.
-    let root = Path::new("target/agent-captures");
-    let name = format!("{tick:04}-{view}.png");
-    save_capture(root, episode, &name, &png, 256 * 1024 * 1024)?;
-    println!("Saved {episode}/{name}");
+    Ok(Frame {
+        episode,
+        name: format!("{tick:04}-{view}.png"),
+        png,
+    })
+}
+
+async fn capture(client: &Peer<RoleClient>, state: &Value, view: &str) -> Result<()> {
+    let frame = read_frame(client, state, view).await?;
+    frame.save()?;
+    println!("Saved {}/{}", frame.episode, frame.name);
     Ok(())
 }
 
@@ -158,7 +233,7 @@ fn decode_capture(reply: CallToolResult, episode: &str, tick: u64, view: &str) -
 }
 
 async fn await_approval(client: &Peer<RoleClient>, endpoint: &str) -> Result<Value> {
-    println!(
+    eprintln!(
         "Waiting for Allow control in viewer {endpoint}. This demo resets the forest and drives the rover."
     );
     loop {
@@ -247,27 +322,37 @@ fn check_lidar(state: &Value, tick: u64) -> Result<()> {
     Ok(())
 }
 
-async fn drive(client: &Peer<RoleClient>, options: &Options) -> Result<()> {
+async fn drive(client: &Peer<RoleClient>, options: &Options, policy: Option<Policy>) -> Result<()> {
     let status = match &options.endpoint {
         Some(endpoint) => {
-            tokio::time::timeout(Duration::from_secs(90), await_approval(client, endpoint))
-                .await
-                .map_err(|_| "No viewer approval within 90 seconds.")??
+            let seconds = if policy.is_some() { 600 } else { 90 };
+            tokio::time::timeout(
+                Duration::from_secs(seconds),
+                await_approval(client, endpoint),
+            )
+            .await
+            .map_err(|_| format!("No viewer approval within {seconds} seconds."))??
         }
         None => call(client, "rover_status", json!({})).await?,
     };
     if status["state"] != "idle" || status["api_version"] != 1 || status["task"] != "reach_north_v1"
     {
-        return Err(format!("Expected an idle v1 forest server, received {status}").into());
+        return Err("Expected an idle v1 forest server.".into());
     }
-    if (options.capture || options.first_person) && status["capture_supported"] != true {
+    if (options.capture || options.sensors_only()) && status["capture_supported"] != true {
         return Err("The attached viewer does not support capture.".into());
     }
-    let seed = if options.first_person {
+    let seed = if options.sensors_only() {
+        if status["profile"] != "sensors_only" {
+            return Err("The viewer did not confirm sensors-only access.".into());
+        }
         rusty_engine::agent::session::SENSOR_RESET_SEED
     } else if options.endpoint.is_some() {
         if status["profile"] == "sensors_only" {
-            return Err("Viewer limits this connection to sensors. Use --first-person.".into());
+            return Err(
+                "Viewer limits this connection to sensors. Use --first-person or --adaptive."
+                    .into(),
+            );
         }
         status["viewer_seed"]
             .as_str()
@@ -275,6 +360,9 @@ async fn drive(client: &Peer<RoleClient>, options: &Options) -> Result<()> {
     } else {
         "12345"
     };
+    if options.recovery.is_some() && seed != "12345" {
+        return Err("Use forest seed 12345 with the recovery rollover preset".into());
+    }
     let mut state = call(
         client,
         "rover_reset",
@@ -285,6 +373,9 @@ async fn drive(client: &Peer<RoleClient>, options: &Options) -> Result<()> {
         }),
     )
     .await?;
+    if let Some(policy) = policy {
+        return adaptive::run(client, state, policy, options.capture).await;
+    }
     if options.first_person {
         check_lidar(&state, 0)?;
         capture(client, &state, "first_person").await?;
@@ -299,17 +390,28 @@ async fn drive(client: &Peer<RoleClient>, options: &Options) -> Result<()> {
     let mut corrections = 0;
     let mut ford_captured = false;
     for decision in 1..=300 {
-        // Deliberately leave the straight course for 0.3 s to test recovery.
-        let turn = if options.straight {
-            0.
+        let tick = state["tick"].as_u64().ok_or("missing tick")?;
+        let (throttle, turn) = if let Some(choice) = options.recovery {
+            if tick == DECISION_TICK && choice == Choice::Stop {
+                println!("Stopped after the rollover at tick {tick}.");
+                return Ok(());
+            }
+            let input = choice.input(tick + 1);
+            (f64::from(input.throttle), f64::from(input.turn))
+        } else if options.straight {
+            (1., 0.)
         } else if decision <= 3 {
-            0.28
+            // Deliberately leave the straight course for 0.3 s to test steering.
+            (1., 0.28)
         } else {
             let turn = steer(&state["observation"])?;
             corrections += usize::from(turn != 0.);
-            turn
+            (1., turn)
         };
-        state = step(client, &state, 1., turn).await?;
+        state = step(client, &state, throttle, turn).await?;
+        if options.capture && options.recovery.is_some() && state["tick"] == 84 {
+            capture(client, &state, "follow").await?;
+        }
         let elapsed = &state["ticks_advanced"];
         total += state["reward"].as_f64().ok_or("missing reward")?;
         let done = state["terminated"] == true || state["truncated"] == true;
@@ -317,6 +419,8 @@ async fn drive(client: &Peer<RoleClient>, options: &Options) -> Result<()> {
         // so a steering correction doesn't throw off a fixed capture tick.
         if options.capture
             && !ford_captured
+            && (options.recovery.is_none()
+                || tick >= DECISION_TICK + 11 * rusty_engine::agent::ACTION_TICKS)
             && state["observation"]["goal_right_forward_m"][1]
                 .as_f64()
                 .is_some_and(|forward| forward <= 16.)
@@ -362,6 +466,8 @@ async fn drive(client: &Peer<RoleClient>, options: &Options) -> Result<()> {
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<()> {
     let options = Options::parse(env::args().skip(1))?;
+    // Verify the model before reserving a connection or resetting the viewer.
+    let policy = options.adaptive.as_deref().map(Policy::load).transpose()?;
     // Cargo puts examples in <target>/<profile>/examples. Published binaries
     // can also be placed beside one another in a single directory.
     let exe = env::current_exe()?;
@@ -375,14 +481,14 @@ async fn main() -> Result<()> {
     let mut child = Command::new(binary);
     if let Some(endpoint) = &options.endpoint {
         child.args(["--mode", "attach", "--endpoint", endpoint]);
-        if options.first_person {
+        if options.sensors_only() {
             child.arg("--sensors-only");
         }
     } else {
         child.args(["--mode", "local"]);
     }
     let mut client = ().serve(TokioChildProcess::new(child)?).await?;
-    let result = drive(&client, &options).await;
+    let result = drive(&client, &options, policy).await;
     client.close().await?;
     result
 }
@@ -418,12 +524,33 @@ mod tests {
             "--first-person",
             "--endpoint a --first-person --capture",
             "--endpoint a --first-person --straight",
+            "--recovery stop",
+            "--adaptive model.json",
+            "--endpoint a --adaptive",
+            "--endpoint a --adaptive --capture",
+            "--endpoint a --adaptive m.json --adaptive n.json",
+            "--endpoint a --adaptive m.json --first-person",
+            "--endpoint a --adaptive m.json --straight",
+            "--endpoint a --adaptive m.json --recovery continue",
+            "--endpoint a --recovery east",
+            "--endpoint a --recovery stop --straight",
+            "--endpoint a --recovery continue --first-person",
+            "--endpoint a --recovery continue --recovery reroute",
         ] {
             assert!(parse(invalid).is_err(), "{invalid}");
         }
+        assert_eq!(
+            parse("--endpoint forest-demo --recovery reroute --capture")
+                .unwrap()
+                .recovery,
+            Some(Choice::Reroute)
+        );
         let opts = parse("--endpoint forest-demo --straight --capture").unwrap();
         assert_eq!(opts.endpoint.as_deref(), Some("forest-demo"));
-        assert!(opts.capture && opts.straight);
+        assert!(opts.capture && opts.straight && !opts.sensors_only());
+        let opts = parse("--endpoint a --adaptive model.json --capture").unwrap();
+        assert!(opts.capture && opts.sensors_only());
+        assert_eq!(opts.adaptive.as_deref(), Some("model.json"));
         assert!(
             parse("--endpoint forest-demo --first-person")
                 .unwrap()

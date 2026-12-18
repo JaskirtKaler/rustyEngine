@@ -13,12 +13,13 @@ pub mod session;
 pub use observation::Frame;
 
 pub use reach_north::{ACTION_TICKS, TASK, TIME_LIMIT};
+pub(crate) use reach_north::{GOAL_XZ, RADIUS_M};
 pub use types::{Action, EndReason, EpisodeError, Observation, Snapshot, Transition};
 
 use crate::{WorldConfig, headless_app_with, plugins::robot::DriveInput, sim_state::SimControl};
 use bevy::prelude::App;
 #[cfg(not(feature = "mcp"))]
-use observation::Frame;
+pub(crate) use observation::Frame;
 
 /// Single owner of the paused Bevy app and its last confirmed physics state.
 pub struct Episode {

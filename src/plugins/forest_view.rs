@@ -1,18 +1,22 @@
 //! Camera-driven render residency. Rebuild requests from the latest pose
 //! rather than retaining a queue of stale tasks when the user pans away.
 use super::{forest_mesh, streaming::PhysicsChunks};
-use crate::world::{ChunkCoord, Environment, WorldConfig};
+use crate::{
+    damage::{DamageConfig, DamageState},
+    obstacles::{Change, ForestConfig, ObstacleKey, static_chunk},
+    world::{ChunkCoord, Environment, WorldConfig},
+};
 use bevy::{
     asset::AssetId, camera::visibility::VisibilityRange, ecs::system::SystemParam,
     light::NotShadowCaster, prelude::*,
 };
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     time::{Duration, Instant},
 };
 
 pub const SKY: Color = Color::srgb(0.73, 0.84, 0.87);
-/// At most three mesh uploads per tile. No asynchronous jobs or result cache.
+/// Each slot uploads one tile (up to three meshes) or a single released prop.
 pub const UPLOAD_BUDGET: usize = 4;
 const HYSTERESIS: f32 = 6.0;
 pub const FADE_FRAMES: usize = 8;
@@ -76,6 +80,7 @@ type Part = (Entity, AssetId<Mesh>);
 /// every resolution, so only the opaque batches need a transition.
 struct VisualTile {
     detail: usize,
+    revision: usize,
     opaque: Vec<Part>,
     water: Option<Part>,
     outgoing: Vec<Part>,
@@ -149,7 +154,8 @@ impl VisualTile {
 #[derive(Resource, Default)]
 pub struct VisualChunks {
     active: BTreeMap<ChunkCoord, VisualTile>,
-    source: Option<WorldConfig>,
+    changed: BTreeMap<ObstacleKey, Part>,
+    source: Option<(WorldConfig, Option<ForestConfig>)>,
     epoch: u64,
     pub levels: [usize; 3],
     pub pending: usize,
@@ -167,7 +173,19 @@ impl VisualChunks {
     }
 
     pub fn mesh_count(&self) -> usize {
-        self.active.values().map(|tile| tile.parts().count()).sum()
+        self.active
+            .values()
+            .map(|tile| tile.parts().count())
+            .sum::<usize>()
+            + self.changed.len()
+    }
+
+    pub fn changed_count(&self) -> usize {
+        self.changed.len()
+    }
+
+    pub fn changed_entity(&self, key: ObstacleKey) -> Option<Entity> {
+        self.changed.get(&key).map(|p| p.0)
     }
 
     pub fn contains(&self, coord: ChunkCoord) -> bool {
@@ -176,22 +194,24 @@ impl VisualChunks {
 }
 
 #[derive(SystemParam)]
+struct ForestSource<'w> {
+    world: Res<'w, WorldConfig>,
+    damage: Res<'w, DamageState>,
+    preset: Res<'w, DamageConfig>,
+}
+
+#[derive(SystemParam)]
 struct RenderAssets<'w, 's> {
     meshes: ResMut<'w, Assets<Mesh>>,
     materials: ResMut<'w, Assets<StandardMaterial>>,
     shared: Local<'s, Option<[Handle<StandardMaterial>; 3]>>,
+    poses: Query<'w, 's, &'static mut Transform, Without<Camera3d>>,
 }
 
 impl RenderAssets<'_, '_> {
     /// Only three material assets are needed, regardless of the visible area.
-    fn upload(
-        &mut self,
-        commands: &mut Commands,
-        data: &crate::world::ChunkData,
-        detail: usize,
-        seed: u64,
-    ) -> VisualTile {
-        let shared = self.shared.get_or_insert_with(|| {
+    fn material(&mut self, index: usize) -> Handle<StandardMaterial> {
+        self.shared.get_or_insert_with(|| {
             [
                 self.materials.add(StandardMaterial {
                     perceptual_roughness: 0.96,
@@ -208,11 +228,35 @@ impl RenderAssets<'_, '_> {
                     ..default()
                 }),
             ]
-        });
-        let (terrain, props, water) = forest_mesh::build(data, detail, seed);
+        })[index]
+            .clone()
+    }
+
+    fn released(&mut self, commands: &mut Commands, change: &Change) -> Part {
+        let mesh = self.meshes.add(forest_mesh::released(
+            change.obstacle,
+            change.profile.material,
+        ));
+        let id = mesh.id();
+        let entity = commands
+            .spawn((Mesh3d(mesh), MeshMaterial3d(self.material(1)), change.pose))
+            .id();
+        (entity, id)
+    }
+
+    fn upload(
+        &mut self,
+        commands: &mut Commands,
+        data: &crate::world::ChunkData,
+        detail: usize,
+        source: &ForestSource,
+    ) -> VisualTile {
+        let (terrain, props, water) =
+            forest_mesh::build(data, detail, &source.world, source.preset.forest());
         let origin = data.coord.origin();
         let mut tile = VisualTile {
             detail,
+            revision: source.damage.edits.revision(data.coord),
             opaque: Vec::with_capacity(2),
             water: None,
             outgoing: Vec::new(),
@@ -224,7 +268,7 @@ impl RenderAssets<'_, '_> {
             let id = handle.id();
             let mut entity = commands.spawn((
                 Mesh3d(handle),
-                MeshMaterial3d(shared[i].clone()),
+                MeshMaterial3d(self.material(i)),
                 Transform::from_xyz(origin.x, 0., origin.y),
             ));
             if detail == 2 || i == 2 {
@@ -240,11 +284,16 @@ impl RenderAssets<'_, '_> {
     }
 }
 
-/// Prioritize missing nearby terrain and then replace existing meshes. The old
-/// detail level remains visible until its replacement is ready in this frame.
+enum Upload<'a> {
+    Tile(usize),
+    Released(&'a Change),
+}
+
+/// Refresh visible edits first, then fill in terrain and detail by distance.
+/// Pure LOD changes retain the old mesh until its replacement is ready.
 fn stream(
     mut commands: Commands,
-    config: Res<WorldConfig>,
+    source: ForestSource,
     settings: Res<ViewSettings>,
     physics: Res<PhysicsChunks>,
     mut cache: ResMut<VisualChunks>,
@@ -252,6 +301,8 @@ fn stream(
     mut cameras: Query<(&Transform, &mut DistanceFog), With<Camera3d>>,
 ) {
     let start = Instant::now();
+    let config = &*source.world;
+    let edits = &source.damage.edits;
     let far = settings.distance.clamp(50., 250.);
     let views: Vec<_> = cameras
         .iter_mut()
@@ -268,14 +319,23 @@ fn stream(
         return;
     }
     let reset = cache.epoch != physics.epoch;
-    let same_world = cache.source == Some(*config);
-    cache.source = Some(*config);
+    let current = (*config, source.preset.forest().copied());
+    let same_world = cache.source == Some(current);
+    cache.source = Some(current);
     cache.epoch = physics.epoch;
+    let mut dirty = BTreeSet::new();
     cache.active.retain(|coord, tile| {
         // Static geometry survives a same-world reset only if a cold start
         // would select exactly this tile and LOD. Discard fades, hysteresis
         // and distant tiles from the previous camera. A reseed replaces all.
+        // Both sides of a pending fade still contain the original prop.
+        // Retire them together before a released mesh can be drawn.
+        let edited = tile.revision != edits.revision(*coord) || reset && tile.revision != 0;
+        if same_world && edited {
+            dirty.insert(*coord);
+        }
         let keep = same_world
+            && !edited
             && if reset {
                 let distance = views
                     .iter()
@@ -319,18 +379,67 @@ fn stream(
             }
             let detail = settings.detail(distance, old);
             if old != Some(detail) {
-                needed.push((score, coord, detail));
+                needed.push((dirty.contains(&coord), score, coord, Upload::Tile(detail)));
             }
         }
     }
-    needed.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+    // Index by home and ID, but determine visibility from the current pose.
+    // A camera may revisit a resting object without waking its physical body.
+    let in_view = |change: &Change, range: f32| {
+        let radius = change.obstacle.radius.max(change.obstacle.height * 0.5);
+        views.iter().any(|&(p, _)| {
+            p.distance_squared(change.pose.translation.xz()) <= (range + radius).powi(2)
+        })
+    };
+    cache.changed.retain(|&key, &mut (entity, mesh)| {
+        if same_world
+            && !reset
+            && let Some(change) = edits.get(key).filter(|c| in_view(c, far + HYSTERESIS))
+        {
+            assets
+                .poses
+                .get_mut(entity)
+                .unwrap()
+                .set_if_neq(change.pose);
+            return true;
+        }
+        commands.entity(entity).despawn();
+        assets.meshes.remove(mesh);
+        false
+    });
+    for change in edits.changes() {
+        if !cache.changed.contains_key(&change.key) && in_view(change, far) {
+            let point = change.pose.translation.xz();
+            let score = views
+                .iter()
+                .map(|&(p, _)| p.distance(point))
+                .fold(f32::INFINITY, f32::min);
+            needed.push((
+                dirty.contains(&change.key.home),
+                score,
+                change.current_tile(),
+                Upload::Released(change),
+            ));
+        }
+    }
+    needed.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.total_cmp(&b.1)).then(a.2.cmp(&b.2)));
     cache.pending = needed.len().saturating_sub(UPLOAD_BUDGET);
     cache.uploaded = 0;
-    for (_, coord, detail) in needed.into_iter().take(UPLOAD_BUDGET) {
-        let Some(data) = config.chunk(coord) else {
+    for (_, _, coord, upload) in needed.into_iter().take(UPLOAD_BUDGET) {
+        let detail = match upload {
+            Upload::Tile(detail) => detail,
+            Upload::Released(change) => {
+                cache
+                    .changed
+                    .insert(change.key, assets.released(&mut commands, change));
+                cache.uploaded += 1;
+                continue;
+            }
+        };
+        let Some(data) = static_chunk(&source.preset, config, edits, coord) else {
             continue;
         };
-        let mut tile = assets.upload(&mut commands, &data, detail, config.key());
+        let mut tile = assets.upload(&mut commands, &data, detail, &source);
         if let Some(mut previous) = cache.active.remove(&coord) {
             tile.outgoing = std::mem::take(&mut previous.opaque);
             previous.retire(&mut commands, &mut assets.meshes);
@@ -346,6 +455,10 @@ fn stream(
     cache.levels = levels;
     cache.max_update = cache.max_update.max(start.elapsed());
 }
+
+#[cfg(test)]
+#[path = "forest_view_w04.rs"]
+pub(super) mod w04;
 
 #[cfg(test)]
 mod tests {
@@ -369,6 +482,8 @@ mod tests {
         ))
         .init_asset::<StandardMaterial>()
         .init_resource::<PhysicsChunks>()
+        .init_resource::<DamageState>()
+        .init_resource::<DamageConfig>()
         .insert_resource(WorldConfig::forest(12345))
         .init_resource::<EntitiesNeedingSpecialization<StandardMaterial>>()
         .add_systems(

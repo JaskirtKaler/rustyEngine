@@ -12,7 +12,7 @@ use std::{
 
 const CONFIG_BYTES: usize = 256 * 1024;
 
-pub(crate) fn sha256(bytes: &[u8]) -> String {
+pub fn sha256(bytes: &[u8]) -> String {
     use std::fmt::Write;
     let mut result = String::with_capacity(64);
     for byte in Sha256::digest(bytes) {
@@ -63,6 +63,12 @@ pub(crate) fn read(path: &Path, limit: usize) -> io::Result<Vec<u8>> {
         return Err(too_large());
     }
     Ok(bytes)
+}
+
+/// Offline case files can include both solver samples from every tick.
+/// Keep the smaller configuration limit for all runtime inputs.
+pub fn read_report(path: &Path) -> Result<Vec<u8>, String> {
+    read(path, 4 * 1024 * 1024).map_err(|e| format!("{}: {e}", label(path)))
 }
 
 pub fn read_config(path: impl AsRef<Path>) -> Result<String, String> {

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "water": {
+    "version": 1,
+    "fluid": "seawater",
+    "seal_breached": false,
+    "coating": "intact",
+    "connector_protected": false,
+    "powered": true,
+    "breach_limit_ns": 80.0
+  },
+  "drop": {
+    "height_m": 0.05,
+    "pitch_deg": -12.0,
+    "roll_deg": 14.0,
+    "velocity_mps": [
+      0.0,
+      -2.5,
+      0.0
+    ]
+  }
+}

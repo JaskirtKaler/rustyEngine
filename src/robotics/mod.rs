@@ -64,6 +64,9 @@ struct Source {
     id: String,
     rig: Rig,
     rig_sha256: String,
+    // Preserve the verified parts so a frame trial can replace the mass
+    // override without a second filesystem read or a duplicate equipment list.
+    mk1_parts: Option<Vec<mass::Part>>,
     #[cfg(feature = "viewer")]
     model: Vec<u8>,
 }
@@ -222,8 +225,10 @@ impl Robot {
             let bundled = REFERENCE
                 .lines()
                 .filter_map(|line| line.split_once("  "))
-                .any(|(digest, file)| file.ends_with(".resolved.json") && digest == rig_sha256);
-            if !bundled && cache != inputs.bake(materials)? {
+                .find_map(|(digest, file)| {
+                    (file.ends_with(".resolved.json") && digest == rig_sha256).then_some(file)
+                });
+            if bundled.is_none() && cache != inputs.bake(materials)? {
                 return Err(format!(
                     "{name}: resolved rig differs from source, rerun import_robot"
                 ));
@@ -234,6 +239,8 @@ impl Robot {
                 id: inputs.definition.id,
                 rig,
                 rig_sha256,
+                mk1_parts: (bundled == Some("assets/robots/rover_mk1/robot.resolved.json"))
+                    .then_some(inputs.definition.parts),
                 #[cfg(feature = "viewer")]
                 model: inputs.model,
             }));

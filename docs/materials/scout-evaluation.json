@@ -1,0 +1,4506 @@
+{
+  "evaluation_seeds": [
+    12345,
+    829,
+    6011,
+    49171,
+    8179,
+    50501
+  ],
+  "model": {
+    "camera_throttle": 0.8500000238418579,
+    "threshold": 0.8999999761581421,
+    "turn": 0.03999999910593033,
+    "version": 1,
+    "weights": [
+      -2.869837999343872,
+      1.0416338443756104,
+      1.2114150524139404,
+      1.1862702369689941,
+      1.5097556114196777,
+      -0.631942093372345,
+      -0.12479082494974136
+    ]
+  },
+  "runs": [
+    {
+      "case": "protected",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 3.1400204164183037,
+        "goal_m": 1.9922168254852295,
+        "latch": null,
+        "lidar": true,
+        "tick": 1912,
+        "x": 0.1847166121006012,
+        "yaw": -0.642942488193512,
+        "z": -56.01636505126953
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 0.2799195349216461,
+      "reached": true,
+      "seed": 12345,
+      "stopped": false
+    },
+    {
+      "case": "protected",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        }
+      ],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 3.1400204164183037,
+        "goal_m": 1.9922168254852295,
+        "latch": null,
+        "lidar": true,
+        "tick": 1912,
+        "x": 0.1847166121006012,
+        "yaw": -0.642942488193512,
+        "z": -56.01636505126953
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 0.2799195349216461,
+      "reached": true,
+      "seed": 12345,
+      "stopped": false
+    },
+    {
+      "case": "wet",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 3.1230016618011627,
+        "goal_m": 1.9844294786453247,
+        "latch": null,
+        "lidar": true,
+        "tick": 1912,
+        "x": 0.192379429936409,
+        "yaw": -0.56399005651474,
+        "z": -56.02491760253906
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": true,
+      "gap_steps": 41,
+      "max_abs_x_m": 0.2799195349216461,
+      "reached": true,
+      "seed": 12345,
+      "stopped": false
+    },
+    {
+      "case": "wet",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.02493746019899845,
+            "mode": "cruise",
+            "right_score": 0.08922562003135681,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1260
+        },
+        {
+          "decision": {
+            "left_score": 0.0637030228972435,
+            "mode": "camera_only",
+            "right_score": 0.03551781177520752,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 0.8500000238418579,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1272
+        },
+        {
+          "decision": {
+            "left_score": 0.14695033431053162,
+            "mode": "cruise",
+            "right_score": 0.018325738608837128,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1764
+        }
+      ],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 2.8789039902827174,
+        "goal_m": 1.992097020149231,
+        "latch": null,
+        "lidar": true,
+        "tick": 1937,
+        "x": 0.20206014811992645,
+        "yaw": -0.5436351299285889,
+        "z": -56.0181770324707
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": false,
+      "gap_steps": 41,
+      "max_abs_x_m": 0.2813127338886261,
+      "reached": true,
+      "seed": 12345,
+      "stopped": false
+    },
+    {
+      "case": "leak",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 4.324142544417869,
+        "goal_m": 15.755576133728027,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 3600,
+        "x": -13.514942169189453,
+        "yaw": -72.49691772460938,
+        "z": -49.901573181152344
+      },
+      "first_correction": null,
+      "first_fault": 1265,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 13.515061378479004,
+      "reached": false,
+      "seed": 12345,
+      "stopped": false
+    },
+    {
+      "case": "leak",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.9938139915466309,
+            "mode": "pull_left",
+            "right_score": 0.000014856011148367543,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1344
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 2.7485820071265037,
+        "goal_m": 1.9996211528778076,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 2769,
+        "x": -1.0734564065933228,
+        "yaw": -8.566547393798828,
+        "z": -56.31293869018555
+      },
+      "first_correction": 1344,
+      "first_fault": 1265,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.0734564065933228,
+      "reached": true,
+      "seed": 12345,
+      "stopped": false
+    },
+    {
+      "case": "flood",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 4.305393634159836,
+        "goal_m": 15.755687713623047,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 3600,
+        "x": -13.515019416809082,
+        "yaw": -72.485595703125,
+        "z": -49.901485443115234
+      },
+      "first_correction": null,
+      "first_fault": 1265,
+      "fixed": true,
+      "gap_steps": 45,
+      "max_abs_x_m": 13.515140533447266,
+      "reached": false,
+      "seed": 12345,
+      "stopped": false
+    },
+    {
+      "case": "flood",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.02493746019899845,
+            "mode": "cruise",
+            "right_score": 0.08922562003135681,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1260
+        },
+        {
+          "decision": {
+            "left_score": 0.06420889496803284,
+            "mode": "camera_only",
+            "right_score": 0.03522947058081627,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 0.8500000238418579,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1272
+        },
+        {
+          "decision": {
+            "left_score": 0.9919872283935547,
+            "mode": "pull_left",
+            "right_score": 0.000020238063370925374,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1416
+        },
+        {
+          "decision": {
+            "left_score": 0.5035020112991333,
+            "mode": "pull_left",
+            "right_score": 0.003161051543429494,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1812
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 2.7582541375379934,
+        "goal_m": 1.9977418184280396,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 2815,
+        "x": -1.2661467790603638,
+        "yaw": -9.609565734863281,
+        "z": -56.454734802246094
+      },
+      "first_correction": 1416,
+      "first_fault": 1265,
+      "fixed": false,
+      "gap_steps": 45,
+      "max_abs_x_m": 1.2661467790603638,
+      "reached": true,
+      "seed": 12345,
+      "stopped": false
+    },
+    {
+      "case": "left",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 2.772607931539315,
+        "goal_m": 18.103919982910156,
+        "latch": null,
+        "lidar": true,
+        "tick": 3600,
+        "x": -11.014782905578613,
+        "yaw": -146.60523986816406,
+        "z": -43.632450103759766
+      },
+      "first_correction": null,
+      "first_fault": 0,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 11.014954566955566,
+      "reached": false,
+      "seed": 12345,
+      "stopped": false
+    },
+    {
+      "case": "left",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.9999786615371704,
+            "mode": "pull_left",
+            "right_score": 5.783540046877533e-8,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 144
+        },
+        {
+          "decision": {
+            "left_score": 0.38817527890205383,
+            "mode": "stop",
+            "right_score": 0.0028617242351174355,
+            "scan_lost": false,
+            "stop": true,
+            "throttle": 0.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 888
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 0.6132702190644459,
+        "goal_m": 41.747169494628906,
+        "latch": null,
+        "lidar": true,
+        "tick": 888,
+        "x": -1.6590317487716675,
+        "yaw": -4.043169021606445,
+        "z": -16.285808563232422
+      },
+      "first_correction": 144,
+      "first_fault": 0,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.6590317487716675,
+      "reached": false,
+      "seed": 12345,
+      "stopped": true
+    },
+    {
+      "case": "right",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          false
+        ],
+        "energy_wh": 5.377971849263652,
+        "goal_m": 15.10704517364502,
+        "latch": null,
+        "lidar": true,
+        "tick": 3600,
+        "x": 5.785445213317871,
+        "yaw": 26.28470230102539,
+        "z": -44.04466247558594
+      },
+      "first_correction": null,
+      "first_fault": 0,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 5.788197040557861,
+      "reached": false,
+      "seed": 12345,
+      "stopped": false
+    },
+    {
+      "case": "right",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 2.8205979774043044e-8,
+            "mode": "pull_right",
+            "right_score": 0.999988317489624,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": -0.03999999910593033
+          },
+          "tick": 144
+        },
+        {
+          "decision": {
+            "left_score": 0.037334684282541275,
+            "mode": "stop",
+            "right_score": 0.053043317049741745,
+            "scan_lost": false,
+            "stop": true,
+            "throttle": 0.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 780
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          true,
+          false
+        ],
+        "energy_wh": 0.5984595834703044,
+        "goal_m": 45.23398971557617,
+        "latch": null,
+        "lidar": true,
+        "tick": 780,
+        "x": 1.709672451019287,
+        "yaw": 5.095603942871094,
+        "z": -12.798332214355469
+      },
+      "first_correction": 144,
+      "first_fault": 0,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.709672451019287,
+      "reached": false,
+      "seed": 12345,
+      "stopped": true
+    },
+    {
+      "case": "recovery_fresh",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 2.875330419369626,
+        "goal_m": 1.9965746402740479,
+        "latch": null,
+        "lidar": true,
+        "tick": 1687,
+        "x": 0.6849276423454285,
+        "yaw": 4.59754753112793,
+        "z": -56.12458419799805
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.8422625064849854,
+      "reached": true,
+      "seed": 12345,
+      "stopped": false
+    },
+    {
+      "case": "recovery_fresh",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.05366487801074982,
+            "mode": "cruise",
+            "right_score": 0.05366487801074982,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 516
+        }
+      ],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 2.875330419369626,
+        "goal_m": 1.9965746402740479,
+        "latch": null,
+        "lidar": true,
+        "tick": 1687,
+        "x": 0.6849276423454285,
+        "yaw": 4.59754753112793,
+        "z": -56.12458419799805
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.8422625064849854,
+      "reached": true,
+      "seed": 12345,
+      "stopped": false
+    },
+    {
+      "case": "recovery_sea",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 4.844453517285261,
+        "goal_m": 11.96422290802002,
+        "latch": 1006,
+        "lidar": true,
+        "tick": 3600,
+        "x": -9.583794593811035,
+        "yaw": -101.29016876220703,
+        "z": -50.838050842285156
+      },
+      "first_correction": null,
+      "first_fault": 1006,
+      "fixed": true,
+      "gap_steps": 134,
+      "max_abs_x_m": 9.588133811950684,
+      "reached": false,
+      "seed": 12345,
+      "stopped": false
+    },
+    {
+      "case": "recovery_sea",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.05366487801074982,
+            "mode": "cruise",
+            "right_score": 0.05366487801074982,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 516
+        },
+        {
+          "decision": {
+            "left_score": 0.0007098067435435951,
+            "mode": "cruise",
+            "right_score": 0.7791208028793335,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1008
+        },
+        {
+          "decision": {
+            "left_score": 0.0011534749064594507,
+            "mode": "camera_only",
+            "right_score": 0.6845073699951172,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 0.8500000238418579,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1020
+        },
+        {
+          "decision": {
+            "left_score": 0.9999955892562866,
+            "mode": "pull_left",
+            "right_score": 1.1125650623000638e-8,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1284
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 2.566706634325035,
+        "goal_m": 1.9938764572143555,
+        "latch": 1006,
+        "lidar": false,
+        "tick": 2426,
+        "x": -1.082626461982727,
+        "yaw": -4.8515777587890625,
+        "z": -56.325645446777344
+      },
+      "first_correction": 1284,
+      "first_fault": 1006,
+      "fixed": false,
+      "gap_steps": 119,
+      "max_abs_x_m": 1.8422625064849854,
+      "reached": true,
+      "seed": 12345,
+      "stopped": false
+    },
+    {
+      "case": "protected",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 3.1400204164183037,
+        "goal_m": 1.9922168254852295,
+        "latch": null,
+        "lidar": true,
+        "tick": 1912,
+        "x": 0.1847166121006012,
+        "yaw": -0.642942488193512,
+        "z": -56.01636505126953
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 0.2799195349216461,
+      "reached": true,
+      "seed": 829,
+      "stopped": false
+    },
+    {
+      "case": "protected",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        }
+      ],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 3.1400204164183037,
+        "goal_m": 1.9922168254852295,
+        "latch": null,
+        "lidar": true,
+        "tick": 1912,
+        "x": 0.1847166121006012,
+        "yaw": -0.642942488193512,
+        "z": -56.01636505126953
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 0.2799195349216461,
+      "reached": true,
+      "seed": 829,
+      "stopped": false
+    },
+    {
+      "case": "wet",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 3.1230016618011627,
+        "goal_m": 1.9844294786453247,
+        "latch": null,
+        "lidar": true,
+        "tick": 1912,
+        "x": 0.192379429936409,
+        "yaw": -0.56399005651474,
+        "z": -56.02491760253906
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": true,
+      "gap_steps": 41,
+      "max_abs_x_m": 0.2799195349216461,
+      "reached": true,
+      "seed": 829,
+      "stopped": false
+    },
+    {
+      "case": "wet",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.057022251188755035,
+            "mode": "cruise",
+            "right_score": 0.03978540375828743,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1260
+        },
+        {
+          "decision": {
+            "left_score": 0.0637030228972435,
+            "mode": "camera_only",
+            "right_score": 0.03551781177520752,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 0.8500000238418579,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1272
+        },
+        {
+          "decision": {
+            "left_score": 0.14695033431053162,
+            "mode": "cruise",
+            "right_score": 0.018325738608837128,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1764
+        }
+      ],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 2.8789039902827174,
+        "goal_m": 1.992097020149231,
+        "latch": null,
+        "lidar": true,
+        "tick": 1937,
+        "x": 0.20206014811992645,
+        "yaw": -0.5436351299285889,
+        "z": -56.0181770324707
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": false,
+      "gap_steps": 41,
+      "max_abs_x_m": 0.2813127338886261,
+      "reached": true,
+      "seed": 829,
+      "stopped": false
+    },
+    {
+      "case": "leak",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 4.58300669097105,
+        "goal_m": 32.00735092163086,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 3600,
+        "x": -31.719430923461914,
+        "yaw": -155.35684204101562,
+        "z": -53.71651077270508
+      },
+      "first_correction": null,
+      "first_fault": 1265,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 31.719430923461914,
+      "reached": false,
+      "seed": 829,
+      "stopped": false
+    },
+    {
+      "case": "leak",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.994296133518219,
+            "mode": "pull_left",
+            "right_score": 0.00001578391675138846,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1344
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 2.7485820071265037,
+        "goal_m": 1.9996211528778076,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 2769,
+        "x": -1.0734564065933228,
+        "yaw": -8.566547393798828,
+        "z": -56.31293869018555
+      },
+      "first_correction": 1344,
+      "first_fault": 1265,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.0734564065933228,
+      "reached": true,
+      "seed": 829,
+      "stopped": false
+    },
+    {
+      "case": "flood",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 4.564326135415494,
+        "goal_m": 32.00735092163086,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 3600,
+        "x": -31.719430923461914,
+        "yaw": -155.35684204101562,
+        "z": -53.71651077270508
+      },
+      "first_correction": null,
+      "first_fault": 1265,
+      "fixed": true,
+      "gap_steps": 45,
+      "max_abs_x_m": 31.719430923461914,
+      "reached": false,
+      "seed": 829,
+      "stopped": false
+    },
+    {
+      "case": "flood",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.057022251188755035,
+            "mode": "cruise",
+            "right_score": 0.03978540375828743,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1260
+        },
+        {
+          "decision": {
+            "left_score": 0.06420889496803284,
+            "mode": "camera_only",
+            "right_score": 0.03522947058081627,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 0.8500000238418579,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1272
+        },
+        {
+          "decision": {
+            "left_score": 0.9919872283935547,
+            "mode": "pull_left",
+            "right_score": 0.000020238063370925374,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1416
+        },
+        {
+          "decision": {
+            "left_score": 0.5035020112991333,
+            "mode": "pull_left",
+            "right_score": 0.003161051543429494,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1812
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 2.758279439395141,
+        "goal_m": 1.9977110624313354,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 2815,
+        "x": -1.2660377025604248,
+        "yaw": -9.60803508758545,
+        "z": -56.45468521118164
+      },
+      "first_correction": 1416,
+      "first_fault": 1265,
+      "fixed": false,
+      "gap_steps": 45,
+      "max_abs_x_m": 1.2660377025604248,
+      "reached": true,
+      "seed": 829,
+      "stopped": false
+    },
+    {
+      "case": "left",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 2.8779908289252703,
+        "goal_m": 19.086803436279297,
+        "latch": null,
+        "lidar": true,
+        "tick": 3600,
+        "x": -11.67257308959961,
+        "yaw": -157.3406524658203,
+        "z": -42.898441314697266
+      },
+      "first_correction": null,
+      "first_fault": 0,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 11.67257308959961,
+      "reached": false,
+      "seed": 829,
+      "stopped": false
+    },
+    {
+      "case": "left",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.9999793767929077,
+            "mode": "pull_left",
+            "right_score": 6.004806607506907e-8,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 144
+        },
+        {
+          "decision": {
+            "left_score": 0.34797918796539307,
+            "mode": "stop",
+            "right_score": 0.004719058983027935,
+            "scan_lost": false,
+            "stop": true,
+            "throttle": 0.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 888
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 0.6132702190644459,
+        "goal_m": 41.747169494628906,
+        "latch": null,
+        "lidar": true,
+        "tick": 888,
+        "x": -1.6590317487716675,
+        "yaw": -4.043169021606445,
+        "z": -16.285808563232422
+      },
+      "first_correction": 144,
+      "first_fault": 0,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.6590317487716675,
+      "reached": false,
+      "seed": 829,
+      "stopped": true
+    },
+    {
+      "case": "right",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          false
+        ],
+        "energy_wh": 4.418722914007291,
+        "goal_m": 19.76628875732422,
+        "latch": null,
+        "lidar": true,
+        "tick": 3600,
+        "x": 17.291122436523438,
+        "yaw": 52.02940368652344,
+        "z": -48.42277526855469
+      },
+      "first_correction": null,
+      "first_fault": 0,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 17.291439056396484,
+      "reached": false,
+      "seed": 829,
+      "stopped": false
+    },
+    {
+      "case": "right",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 5.67676943319384e-6,
+            "mode": "pull_right",
+            "right_score": 0.9980040192604065,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": -0.03999999910593033
+          },
+          "tick": 144
+        },
+        {
+          "decision": {
+            "left_score": 0.011582870036363602,
+            "mode": "stop",
+            "right_score": 0.21310055255889893,
+            "scan_lost": false,
+            "stop": true,
+            "throttle": 0.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1044
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          true,
+          false
+        ],
+        "energy_wh": 0.6353710144753866,
+        "goal_m": 36.958255767822266,
+        "latch": null,
+        "lidar": true,
+        "tick": 1044,
+        "x": 1.652728796005249,
+        "yaw": 3.327467679977417,
+        "z": -21.078716278076172
+      },
+      "first_correction": 144,
+      "first_fault": 0,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.652728796005249,
+      "reached": false,
+      "seed": 829,
+      "stopped": true
+    },
+    {
+      "case": "recovery_fresh",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 2.877078088723241,
+        "goal_m": 1.9933961629867554,
+        "latch": null,
+        "lidar": true,
+        "tick": 1687,
+        "x": 0.6799319982528687,
+        "yaw": 4.558412075042725,
+        "z": -56.12614822387695
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.8422625064849854,
+      "reached": true,
+      "seed": 829,
+      "stopped": false
+    },
+    {
+      "case": "recovery_fresh",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.05366487801074982,
+            "mode": "cruise",
+            "right_score": 0.05366487801074982,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 516
+        }
+      ],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 2.877078088723241,
+        "goal_m": 1.9933961629867554,
+        "latch": null,
+        "lidar": true,
+        "tick": 1687,
+        "x": 0.6799319982528687,
+        "yaw": 4.558412075042725,
+        "z": -56.12614822387695
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.8422625064849854,
+      "reached": true,
+      "seed": 829,
+      "stopped": false
+    },
+    {
+      "case": "recovery_sea",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 5.669016007190702,
+        "goal_m": 14.20499038696289,
+        "latch": 1006,
+        "lidar": true,
+        "tick": 3600,
+        "x": -13.138919830322266,
+        "yaw": -26.22765350341797,
+        "z": -52.60087585449219
+      },
+      "first_correction": null,
+      "first_fault": 1006,
+      "fixed": true,
+      "gap_steps": 135,
+      "max_abs_x_m": 13.142854690551758,
+      "reached": false,
+      "seed": 829,
+      "stopped": false
+    },
+    {
+      "case": "recovery_sea",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.05366487801074982,
+            "mode": "cruise",
+            "right_score": 0.05366487801074982,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 516
+        },
+        {
+          "decision": {
+            "left_score": 0.002015967620536685,
+            "mode": "cruise",
+            "right_score": 0.5536378622055054,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1008
+        },
+        {
+          "decision": {
+            "left_score": 0.007102878298610449,
+            "mode": "camera_only",
+            "right_score": 0.25939205288887024,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 0.8500000238418579,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1020
+        },
+        {
+          "decision": {
+            "left_score": 0.9538045525550842,
+            "mode": "pull_left",
+            "right_score": 0.00012133495329180732,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1164
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 2.522810358968913,
+        "goal_m": 1.996382236480713,
+        "latch": 1006,
+        "lidar": false,
+        "tick": 2397,
+        "x": -1.037617564201355,
+        "yaw": -4.637825965881348,
+        "z": -56.29445266723633
+      },
+      "first_correction": 1164,
+      "first_fault": 1006,
+      "fixed": false,
+      "gap_steps": 116,
+      "max_abs_x_m": 1.8422625064849854,
+      "reached": true,
+      "seed": 829,
+      "stopped": false
+    },
+    {
+      "case": "protected",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 3.1400204164183037,
+        "goal_m": 1.9922168254852295,
+        "latch": null,
+        "lidar": true,
+        "tick": 1912,
+        "x": 0.1847166121006012,
+        "yaw": -0.642942488193512,
+        "z": -56.01636505126953
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 0.2799195349216461,
+      "reached": true,
+      "seed": 6011,
+      "stopped": false
+    },
+    {
+      "case": "protected",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        }
+      ],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 3.1400204164183037,
+        "goal_m": 1.9922168254852295,
+        "latch": null,
+        "lidar": true,
+        "tick": 1912,
+        "x": 0.1847166121006012,
+        "yaw": -0.642942488193512,
+        "z": -56.01636505126953
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 0.2799195349216461,
+      "reached": true,
+      "seed": 6011,
+      "stopped": false
+    },
+    {
+      "case": "wet",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 3.1230016618011627,
+        "goal_m": 1.9844294786453247,
+        "latch": null,
+        "lidar": true,
+        "tick": 1912,
+        "x": 0.192379429936409,
+        "yaw": -0.56399005651474,
+        "z": -56.02491760253906
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": true,
+      "gap_steps": 41,
+      "max_abs_x_m": 0.2799195349216461,
+      "reached": true,
+      "seed": 6011,
+      "stopped": false
+    },
+    {
+      "case": "wet",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.057022251188755035,
+            "mode": "cruise",
+            "right_score": 0.03978540375828743,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1260
+        },
+        {
+          "decision": {
+            "left_score": 0.0637030228972435,
+            "mode": "camera_only",
+            "right_score": 0.03551781177520752,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 0.8500000238418579,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1272
+        },
+        {
+          "decision": {
+            "left_score": 0.14695033431053162,
+            "mode": "cruise",
+            "right_score": 0.018325738608837128,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1764
+        }
+      ],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 2.8789039902827174,
+        "goal_m": 1.992097020149231,
+        "latch": null,
+        "lidar": true,
+        "tick": 1937,
+        "x": 0.20206014811992645,
+        "yaw": -0.5436351299285889,
+        "z": -56.0181770324707
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": false,
+      "gap_steps": 41,
+      "max_abs_x_m": 0.2813127338886261,
+      "reached": true,
+      "seed": 6011,
+      "stopped": false
+    },
+    {
+      "case": "leak",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 4.901442062098625,
+        "goal_m": 12.98504638671875,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 3600,
+        "x": -8.841227531433105,
+        "yaw": -53.721675872802734,
+        "z": -48.48978805541992
+      },
+      "first_correction": null,
+      "first_fault": 1265,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 8.848221778869629,
+      "reached": false,
+      "seed": 6011,
+      "stopped": false
+    },
+    {
+      "case": "leak",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.9942076206207275,
+            "mode": "pull_left",
+            "right_score": 0.000015541258107987233,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1344
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 2.7485820071265037,
+        "goal_m": 1.9996211528778076,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 2769,
+        "x": -1.0734564065933228,
+        "yaw": -8.566547393798828,
+        "z": -56.31293869018555
+      },
+      "first_correction": 1344,
+      "first_fault": 1265,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.0734564065933228,
+      "reached": true,
+      "seed": 6011,
+      "stopped": false
+    },
+    {
+      "case": "flood",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 4.903789396249095,
+        "goal_m": 12.98720932006836,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 3600,
+        "x": -8.84251594543457,
+        "yaw": -53.73101043701172,
+        "z": -48.488033294677734
+      },
+      "first_correction": null,
+      "first_fault": 1265,
+      "fixed": true,
+      "gap_steps": 45,
+      "max_abs_x_m": 8.849560737609863,
+      "reached": false,
+      "seed": 6011,
+      "stopped": false
+    },
+    {
+      "case": "flood",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.057022251188755035,
+            "mode": "cruise",
+            "right_score": 0.03978540375828743,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1260
+        },
+        {
+          "decision": {
+            "left_score": 0.06420889496803284,
+            "mode": "camera_only",
+            "right_score": 0.03522947058081627,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 0.8500000238418579,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1272
+        },
+        {
+          "decision": {
+            "left_score": 0.9919872283935547,
+            "mode": "pull_left",
+            "right_score": 0.000020238063370925374,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1416
+        },
+        {
+          "decision": {
+            "left_score": 0.5035020112991333,
+            "mode": "pull_left",
+            "right_score": 0.003161051543429494,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1812
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 2.758279439395141,
+        "goal_m": 1.9977110624313354,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 2815,
+        "x": -1.2660377025604248,
+        "yaw": -9.60803508758545,
+        "z": -56.45468521118164
+      },
+      "first_correction": 1416,
+      "first_fault": 1265,
+      "fixed": false,
+      "gap_steps": 45,
+      "max_abs_x_m": 1.2660377025604248,
+      "reached": true,
+      "seed": 6011,
+      "stopped": false
+    },
+    {
+      "case": "left",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 2.7856921335039155,
+        "goal_m": 17.82700538635254,
+        "latch": null,
+        "lidar": true,
+        "tick": 3600,
+        "x": -10.855144500732422,
+        "yaw": -151.89614868164062,
+        "z": -43.8589973449707
+      },
+      "first_correction": null,
+      "first_fault": 0,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 10.855144500732422,
+      "reached": false,
+      "seed": 6011,
+      "stopped": false
+    },
+    {
+      "case": "left",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.9999794960021973,
+            "mode": "pull_left",
+            "right_score": 6.021586074211882e-8,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 144
+        },
+        {
+          "decision": {
+            "left_score": 0.506241500377655,
+            "mode": "stop",
+            "right_score": 0.002990064211189747,
+            "scan_lost": false,
+            "stop": true,
+            "throttle": 0.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 888
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 0.6134022008901855,
+        "goal_m": 41.74575424194336,
+        "latch": null,
+        "lidar": true,
+        "tick": 888,
+        "x": -1.6582040786743164,
+        "yaw": -4.0356292724609375,
+        "z": -16.28719139099121
+      },
+      "first_correction": 144,
+      "first_fault": 0,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.6582040786743164,
+      "reached": false,
+      "seed": 6011,
+      "stopped": true
+    },
+    {
+      "case": "right",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          false
+        ],
+        "energy_wh": 3.520883206714742,
+        "goal_m": 14.096796989440918,
+        "latch": null,
+        "lidar": true,
+        "tick": 3600,
+        "x": 8.812716484069824,
+        "yaw": 136.62466430664062,
+        "z": -46.997467041015625
+      },
+      "first_correction": null,
+      "first_fault": 0,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 8.812716484069824,
+      "reached": false,
+      "seed": 6011,
+      "stopped": false
+    },
+    {
+      "case": "right",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 6.0591432884393726e-6,
+            "mode": "pull_right",
+            "right_score": 0.9976264834403992,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": -0.03999999910593033
+          },
+          "tick": 144
+        },
+        {
+          "decision": {
+            "left_score": 0.00828716903924942,
+            "mode": "stop",
+            "right_score": 0.2532764971256256,
+            "scan_lost": false,
+            "stop": true,
+            "throttle": 0.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1020
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          true,
+          false
+        ],
+        "energy_wh": 0.6318016994350991,
+        "goal_m": 37.70001220703125,
+        "latch": null,
+        "lidar": true,
+        "tick": 1020,
+        "x": 1.6270105838775635,
+        "yaw": 3.384291887283325,
+        "z": -20.335113525390625
+      },
+      "first_correction": 144,
+      "first_fault": 0,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.6270105838775635,
+      "reached": false,
+      "seed": 6011,
+      "stopped": true
+    },
+    {
+      "case": "recovery_fresh",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 2.884562992564772,
+        "goal_m": 1.9953086376190186,
+        "latch": null,
+        "lidar": true,
+        "tick": 1661,
+        "x": -0.6842035055160522,
+        "yaw": 2.2091867923736572,
+        "z": -56.125667572021484
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.8573400974273682,
+      "reached": true,
+      "seed": 6011,
+      "stopped": false
+    },
+    {
+      "case": "recovery_fresh",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.05366487801074982,
+            "mode": "cruise",
+            "right_score": 0.05366487801074982,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 516
+        }
+      ],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 2.884562992564772,
+        "goal_m": 1.9953086376190186,
+        "latch": null,
+        "lidar": true,
+        "tick": 1661,
+        "x": -0.6842035055160522,
+        "yaw": 2.2091867923736572,
+        "z": -56.125667572021484
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.8573400974273682,
+      "reached": true,
+      "seed": 6011,
+      "stopped": false
+    },
+    {
+      "case": "recovery_sea",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 5.359168213096155,
+        "goal_m": 10.735087394714355,
+        "latch": 1004,
+        "lidar": true,
+        "tick": 3600,
+        "x": -6.333251476287842,
+        "yaw": -19.396018981933594,
+        "z": -49.33212661743164
+      },
+      "first_correction": null,
+      "first_fault": 1004,
+      "fixed": true,
+      "gap_steps": 136,
+      "max_abs_x_m": 6.336399555206299,
+      "reached": false,
+      "seed": 6011,
+      "stopped": false
+    },
+    {
+      "case": "recovery_sea",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.05366487801074982,
+            "mode": "cruise",
+            "right_score": 0.05366487801074982,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 516
+        },
+        {
+          "decision": {
+            "left_score": 0.004927387461066246,
+            "mode": "cruise",
+            "right_score": 0.33598220348358154,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 996
+        },
+        {
+          "decision": {
+            "left_score": 0.01577107608318329,
+            "mode": "camera_only",
+            "right_score": 0.13521943986415863,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 0.8500000238418579,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1008
+        },
+        {
+          "decision": {
+            "left_score": 0.9446781873703003,
+            "mode": "pull_left",
+            "right_score": 0.00014670590462628752,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1188
+        },
+        {
+          "decision": {
+            "left_score": 0.14098860323429108,
+            "mode": "stop",
+            "right_score": 0.015036053955554962,
+            "scan_lost": true,
+            "stop": true,
+            "throttle": 0.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 2112
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 2.237622153619953,
+        "goal_m": 5.101110458374023,
+        "latch": 1004,
+        "lidar": false,
+        "tick": 2112,
+        "x": -1.556183099746704,
+        "yaw": -3.0728509426116943,
+        "z": -53.14205551147461
+      },
+      "first_correction": 1188,
+      "first_fault": 1004,
+      "fixed": false,
+      "gap_steps": 94,
+      "max_abs_x_m": 1.8573400974273682,
+      "reached": false,
+      "seed": 6011,
+      "stopped": true
+    },
+    {
+      "case": "protected",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 3.1400204164183037,
+        "goal_m": 1.9922168254852295,
+        "latch": null,
+        "lidar": true,
+        "tick": 1912,
+        "x": 0.1847166121006012,
+        "yaw": -0.642942488193512,
+        "z": -56.01636505126953
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 0.2799195349216461,
+      "reached": true,
+      "seed": 49171,
+      "stopped": false
+    },
+    {
+      "case": "protected",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        }
+      ],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 3.1400204164183037,
+        "goal_m": 1.9922168254852295,
+        "latch": null,
+        "lidar": true,
+        "tick": 1912,
+        "x": 0.1847166121006012,
+        "yaw": -0.642942488193512,
+        "z": -56.01636505126953
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 0.2799195349216461,
+      "reached": true,
+      "seed": 49171,
+      "stopped": false
+    },
+    {
+      "case": "wet",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 3.1230016618011627,
+        "goal_m": 1.9844294786453247,
+        "latch": null,
+        "lidar": true,
+        "tick": 1912,
+        "x": 0.192379429936409,
+        "yaw": -0.56399005651474,
+        "z": -56.02491760253906
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": true,
+      "gap_steps": 41,
+      "max_abs_x_m": 0.2799195349216461,
+      "reached": true,
+      "seed": 49171,
+      "stopped": false
+    },
+    {
+      "case": "wet",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.05702226236462593,
+            "mode": "cruise",
+            "right_score": 0.03978539630770683,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1260
+        },
+        {
+          "decision": {
+            "left_score": 0.08646998554468155,
+            "mode": "camera_only",
+            "right_score": 0.025787515565752983,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 0.8500000238418579,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1272
+        },
+        {
+          "decision": {
+            "left_score": 0.10441291332244873,
+            "mode": "cruise",
+            "right_score": 0.026842748746275902,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1764
+        }
+      ],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 2.8789039902827174,
+        "goal_m": 1.992097020149231,
+        "latch": null,
+        "lidar": true,
+        "tick": 1937,
+        "x": 0.20206014811992645,
+        "yaw": -0.5436351299285889,
+        "z": -56.0181770324707
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": false,
+      "gap_steps": 41,
+      "max_abs_x_m": 0.2813127338886261,
+      "reached": true,
+      "seed": 49171,
+      "stopped": false
+    },
+    {
+      "case": "leak",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 4.5372080210086665,
+        "goal_m": 14.95787239074707,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 3600,
+        "x": -12.109869956970215,
+        "yaw": -76.78077697753906,
+        "z": -49.219966888427734
+      },
+      "first_correction": null,
+      "first_fault": 1265,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 12.109869956970215,
+      "reached": false,
+      "seed": 49171,
+      "stopped": false
+    },
+    {
+      "case": "leak",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.9944256544113159,
+            "mode": "pull_left",
+            "right_score": 0.000016152591342688538,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1344
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 2.7485820071265037,
+        "goal_m": 1.9996211528778076,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 2769,
+        "x": -1.0734564065933228,
+        "yaw": -8.566547393798828,
+        "z": -56.31293869018555
+      },
+      "first_correction": 1344,
+      "first_fault": 1265,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.0734564065933228,
+      "reached": true,
+      "seed": 49171,
+      "stopped": false
+    },
+    {
+      "case": "flood",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 4.6002775490778545,
+        "goal_m": 14.960426330566406,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 3600,
+        "x": -12.111385345458984,
+        "yaw": -76.64808654785156,
+        "z": -49.21770477294922
+      },
+      "first_correction": null,
+      "first_fault": 1265,
+      "fixed": true,
+      "gap_steps": 45,
+      "max_abs_x_m": 12.111385345458984,
+      "reached": false,
+      "seed": 49171,
+      "stopped": false
+    },
+    {
+      "case": "flood",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.05702226236462593,
+            "mode": "cruise",
+            "right_score": 0.03978539630770683,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1260
+        },
+        {
+          "decision": {
+            "left_score": 0.09240391850471497,
+            "mode": "camera_only",
+            "right_score": 0.02401830069720745,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 0.8500000238418579,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1272
+        },
+        {
+          "decision": {
+            "left_score": 0.9925574064254761,
+            "mode": "pull_left",
+            "right_score": 0.00001878699185908772,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1416
+        },
+        {
+          "decision": {
+            "left_score": 0.5187782645225525,
+            "mode": "pull_left",
+            "right_score": 0.002974131843075156,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1812
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 2.7583003380250357,
+        "goal_m": 1.9977058172225952,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 2815,
+        "x": -1.2659411430358887,
+        "yaw": -9.606311798095703,
+        "z": -56.454612731933594
+      },
+      "first_correction": 1416,
+      "first_fault": 1265,
+      "fixed": false,
+      "gap_steps": 45,
+      "max_abs_x_m": 1.2659411430358887,
+      "reached": true,
+      "seed": 49171,
+      "stopped": false
+    },
+    {
+      "case": "left",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 2.7842179051943994,
+        "goal_m": 18.403690338134766,
+        "latch": null,
+        "lidar": true,
+        "tick": 3600,
+        "x": -10.801566123962402,
+        "yaw": -157.91058349609375,
+        "z": -43.0995979309082
+      },
+      "first_correction": null,
+      "first_fault": 0,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 10.80625057220459,
+      "reached": false,
+      "seed": 49171,
+      "stopped": false
+    },
+    {
+      "case": "left",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.9999802112579346,
+            "mode": "pull_left",
+            "right_score": 6.250159145793077e-8,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 144
+        },
+        {
+          "decision": {
+            "left_score": 0.4837445318698883,
+            "mode": "stop",
+            "right_score": 0.002894266974180937,
+            "scan_lost": false,
+            "stop": true,
+            "throttle": 0.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 888
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 0.6132909299242485,
+        "goal_m": 41.74805450439453,
+        "latch": null,
+        "lidar": true,
+        "tick": 888,
+        "x": -1.6594599485397339,
+        "yaw": -4.054228782653809,
+        "z": -16.28493881225586
+      },
+      "first_correction": 144,
+      "first_fault": 0,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.6594599485397339,
+      "reached": false,
+      "seed": 49171,
+      "stopped": true
+    },
+    {
+      "case": "right",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          false
+        ],
+        "energy_wh": 3.9019795324500115,
+        "goal_m": 13.554222106933594,
+        "latch": null,
+        "lidar": true,
+        "tick": 3600,
+        "x": 5.707723617553711,
+        "yaw": 64.12737274169922,
+        "z": -45.706146240234375
+      },
+      "first_correction": null,
+      "first_fault": 0,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 5.70787239074707,
+      "reached": false,
+      "seed": 49171,
+      "stopped": false
+    },
+    {
+      "case": "right",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 6.476951512013329e-6,
+            "mode": "pull_right",
+            "right_score": 0.9977791905403137,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": -0.03999999910593033
+          },
+          "tick": 144
+        },
+        {
+          "decision": {
+            "left_score": 0.015005272813141346,
+            "mode": "stop",
+            "right_score": 0.1400214433670044,
+            "scan_lost": false,
+            "stop": true,
+            "throttle": 0.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1044
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          true,
+          false
+        ],
+        "energy_wh": 0.6352784181202726,
+        "goal_m": 36.9537239074707,
+        "latch": null,
+        "lidar": true,
+        "tick": 1044,
+        "x": 1.6710572242736816,
+        "yaw": 3.3514552116394043,
+        "z": -21.08407974243164
+      },
+      "first_correction": 144,
+      "first_fault": 0,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.6710572242736816,
+      "reached": false,
+      "seed": 49171,
+      "stopped": true
+    },
+    {
+      "case": "recovery_fresh",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 2.904116784494359,
+        "goal_m": 1.9992091655731201,
+        "latch": null,
+        "lidar": true,
+        "tick": 1663,
+        "x": -0.869957685470581,
+        "yaw": 1.9012049436569214,
+        "z": -56.19999694824219
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.8605014085769653,
+      "reached": true,
+      "seed": 49171,
+      "stopped": false
+    },
+    {
+      "case": "recovery_fresh",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.05366487801074982,
+            "mode": "cruise",
+            "right_score": 0.05366487801074982,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 516
+        }
+      ],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 2.904116784494359,
+        "goal_m": 1.9992091655731201,
+        "latch": null,
+        "lidar": true,
+        "tick": 1663,
+        "x": -0.869957685470581,
+        "yaw": 1.9012049436569214,
+        "z": -56.19999694824219
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.8605014085769653,
+      "reached": true,
+      "seed": 49171,
+      "stopped": false
+    },
+    {
+      "case": "recovery_sea",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 3.9576973756563993,
+        "goal_m": 14.355769157409668,
+        "latch": 1003,
+        "lidar": true,
+        "tick": 3600,
+        "x": -12.017892837524414,
+        "yaw": -97.93855285644531,
+        "z": -50.1477165222168
+      },
+      "first_correction": null,
+      "first_fault": 1003,
+      "fixed": true,
+      "gap_steps": 136,
+      "max_abs_x_m": 12.017892837524414,
+      "reached": false,
+      "seed": 49171,
+      "stopped": false
+    },
+    {
+      "case": "recovery_sea",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.05366487801074982,
+            "mode": "cruise",
+            "right_score": 0.05366487801074982,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 516
+        },
+        {
+          "decision": {
+            "left_score": 0.047739479690790176,
+            "mode": "cruise",
+            "right_score": 0.04759884253144264,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 996
+        },
+        {
+          "decision": {
+            "left_score": 0.04936164990067482,
+            "mode": "camera_only",
+            "right_score": 0.04603179916739464,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 0.8500000238418579,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1008
+        },
+        {
+          "decision": {
+            "left_score": 0.9769713282585144,
+            "mode": "pull_left",
+            "right_score": 0.00005905539001105353,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1128
+        },
+        {
+          "decision": {
+            "left_score": 0.28181976079940796,
+            "mode": "stop",
+            "right_score": 0.006344483233988285,
+            "scan_lost": true,
+            "stop": true,
+            "throttle": 0.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1848
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 1.8861969205852547,
+        "goal_m": 9.072124481201172,
+        "latch": 1003,
+        "lidar": false,
+        "tick": 1848,
+        "x": -1.5973490476608276,
+        "yaw": -3.806133985519409,
+        "z": -49.06960678100586
+      },
+      "first_correction": 1128,
+      "first_fault": 1003,
+      "fixed": false,
+      "gap_steps": 72,
+      "max_abs_x_m": 1.8605014085769653,
+      "reached": false,
+      "seed": 49171,
+      "stopped": true
+    },
+    {
+      "case": "protected",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 3.1400204164183037,
+        "goal_m": 1.9922168254852295,
+        "latch": null,
+        "lidar": true,
+        "tick": 1912,
+        "x": 0.1847166121006012,
+        "yaw": -0.642942488193512,
+        "z": -56.01636505126953
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 0.2799195349216461,
+      "reached": true,
+      "seed": 8179,
+      "stopped": false
+    },
+    {
+      "case": "protected",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        }
+      ],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 3.1400204164183037,
+        "goal_m": 1.9922168254852295,
+        "latch": null,
+        "lidar": true,
+        "tick": 1912,
+        "x": 0.1847166121006012,
+        "yaw": -0.642942488193512,
+        "z": -56.01636505126953
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 0.2799195349216461,
+      "reached": true,
+      "seed": 8179,
+      "stopped": false
+    },
+    {
+      "case": "wet",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 3.1230016618011627,
+        "goal_m": 1.9844294786453247,
+        "latch": null,
+        "lidar": true,
+        "tick": 1912,
+        "x": 0.192379429936409,
+        "yaw": -0.56399005651474,
+        "z": -56.02491760253906
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": true,
+      "gap_steps": 41,
+      "max_abs_x_m": 0.2799195349216461,
+      "reached": true,
+      "seed": 8179,
+      "stopped": false
+    },
+    {
+      "case": "wet",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.057022251188755035,
+            "mode": "cruise",
+            "right_score": 0.03978540375828743,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1260
+        },
+        {
+          "decision": {
+            "left_score": 0.0637030228972435,
+            "mode": "camera_only",
+            "right_score": 0.03551781177520752,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 0.8500000238418579,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1272
+        },
+        {
+          "decision": {
+            "left_score": 0.14695033431053162,
+            "mode": "cruise",
+            "right_score": 0.018325738608837128,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1764
+        }
+      ],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 2.8789039902827174,
+        "goal_m": 1.992097020149231,
+        "latch": null,
+        "lidar": true,
+        "tick": 1937,
+        "x": 0.20206014811992645,
+        "yaw": -0.5436351299285889,
+        "z": -56.0181770324707
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": false,
+      "gap_steps": 41,
+      "max_abs_x_m": 0.2813127338886261,
+      "reached": true,
+      "seed": 8179,
+      "stopped": false
+    },
+    {
+      "case": "leak",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 5.02053833152796,
+        "goal_m": 13.398564338684082,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 3600,
+        "x": -9.763843536376953,
+        "yaw": -31.567413330078125,
+        "z": -48.82455062866211
+      },
+      "first_correction": null,
+      "first_fault": 1265,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 9.7646484375,
+      "reached": false,
+      "seed": 8179,
+      "stopped": false
+    },
+    {
+      "case": "leak",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.9940310120582581,
+            "mode": "pull_left",
+            "right_score": 0.000015078850083227735,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1344
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 2.7485820071265037,
+        "goal_m": 1.9996211528778076,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 2769,
+        "x": -1.0734564065933228,
+        "yaw": -8.566547393798828,
+        "z": -56.31293869018555
+      },
+      "first_correction": 1344,
+      "first_fault": 1265,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.0734564065933228,
+      "reached": true,
+      "seed": 8179,
+      "stopped": false
+    },
+    {
+      "case": "flood",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 4.995008331447589,
+        "goal_m": 13.400565147399902,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 3600,
+        "x": -9.76524829864502,
+        "yaw": -31.71207618713379,
+        "z": -48.823123931884766
+      },
+      "first_correction": null,
+      "first_fault": 1265,
+      "fixed": true,
+      "gap_steps": 45,
+      "max_abs_x_m": 9.767098426818848,
+      "reached": false,
+      "seed": 8179,
+      "stopped": false
+    },
+    {
+      "case": "flood",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.057022251188755035,
+            "mode": "cruise",
+            "right_score": 0.03978540375828743,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1260
+        },
+        {
+          "decision": {
+            "left_score": 0.06420889496803284,
+            "mode": "camera_only",
+            "right_score": 0.03522947058081627,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 0.8500000238418579,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1272
+        },
+        {
+          "decision": {
+            "left_score": 0.9919872283935547,
+            "mode": "pull_left",
+            "right_score": 0.000020238063370925374,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1416
+        },
+        {
+          "decision": {
+            "left_score": 0.5035020112991333,
+            "mode": "pull_left",
+            "right_score": 0.003161051543429494,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1812
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 2.758279439395141,
+        "goal_m": 1.9977110624313354,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 2815,
+        "x": -1.2660377025604248,
+        "yaw": -9.60803508758545,
+        "z": -56.45468521118164
+      },
+      "first_correction": 1416,
+      "first_fault": 1265,
+      "fixed": false,
+      "gap_steps": 45,
+      "max_abs_x_m": 1.2660377025604248,
+      "reached": true,
+      "seed": 8179,
+      "stopped": false
+    },
+    {
+      "case": "left",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 2.753942797916491,
+        "goal_m": 18.261600494384766,
+        "latch": null,
+        "lidar": true,
+        "tick": 3600,
+        "x": -11.248950004577637,
+        "yaw": -175.54705810546875,
+        "z": -43.614341735839844
+      },
+      "first_correction": null,
+      "first_fault": 0,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 11.248950004577637,
+      "reached": false,
+      "seed": 8179,
+      "stopped": false
+    },
+    {
+      "case": "left",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.999993085861206,
+            "mode": "pull_left",
+            "right_score": 2.1505547564970584e-8,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 144
+        },
+        {
+          "decision": {
+            "left_score": 0.5427486896514893,
+            "mode": "stop",
+            "right_score": 0.002534350613132119,
+            "scan_lost": false,
+            "stop": true,
+            "throttle": 0.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 840
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 0.607337663653014,
+        "goal_m": 43.25448226928711,
+        "latch": null,
+        "lidar": true,
+        "tick": 840,
+        "x": -1.682359218597412,
+        "yaw": -4.484842777252197,
+        "z": -14.778246879577637
+      },
+      "first_correction": 144,
+      "first_fault": 0,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.682359218597412,
+      "reached": false,
+      "seed": 8179,
+      "stopped": true
+    },
+    {
+      "case": "right",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          false
+        ],
+        "energy_wh": 3.7807249330840538,
+        "goal_m": 19.974220275878906,
+        "latch": null,
+        "lidar": true,
+        "tick": 3600,
+        "x": 17.858516693115234,
+        "yaw": 36.444068908691406,
+        "z": -49.05332946777344
+      },
+      "first_correction": null,
+      "first_fault": 0,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 17.870986938476562,
+      "reached": false,
+      "seed": 8179,
+      "stopped": false
+    },
+    {
+      "case": "right",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 6.752158697054256e-6,
+            "mode": "pull_right",
+            "right_score": 0.9978694915771484,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": -0.03999999910593033
+          },
+          "tick": 144
+        },
+        {
+          "decision": {
+            "left_score": 0.00832006148993969,
+            "mode": "stop",
+            "right_score": 0.21366292238235474,
+            "scan_lost": false,
+            "stop": true,
+            "throttle": 0.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1032
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          true,
+          false
+        ],
+        "energy_wh": 0.6335473985131373,
+        "goal_m": 37.326236724853516,
+        "latch": null,
+        "lidar": true,
+        "tick": 1032,
+        "x": 1.6491769552230835,
+        "yaw": 3.3728058338165283,
+        "z": -20.7102108001709
+      },
+      "first_correction": 144,
+      "first_fault": 0,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.6491769552230835,
+      "reached": false,
+      "seed": 8179,
+      "stopped": true
+    },
+    {
+      "case": "recovery_fresh",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 2.8895405776081247,
+        "goal_m": 1.9820843935012817,
+        "latch": null,
+        "lidar": true,
+        "tick": 1662,
+        "x": -0.7559546828269958,
+        "yaw": 2.161902904510498,
+        "z": -56.1677360534668
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.8608027696609497,
+      "reached": true,
+      "seed": 8179,
+      "stopped": false
+    },
+    {
+      "case": "recovery_fresh",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.05366487801074982,
+            "mode": "cruise",
+            "right_score": 0.05366487801074982,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 516
+        }
+      ],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 2.8895405776081247,
+        "goal_m": 1.9820843935012817,
+        "latch": null,
+        "lidar": true,
+        "tick": 1662,
+        "x": -0.7559546828269958,
+        "yaw": 2.161902904510498,
+        "z": -56.1677360534668
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.8608027696609497,
+      "reached": true,
+      "seed": 8179,
+      "stopped": false
+    },
+    {
+      "case": "recovery_sea",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 5.005911620438846,
+        "goal_m": 11.068660736083984,
+        "latch": 1004,
+        "lidar": true,
+        "tick": 3600,
+        "x": -5.671193599700928,
+        "yaw": -27.55836296081543,
+        "z": -48.494590759277344
+      },
+      "first_correction": null,
+      "first_fault": 1004,
+      "fixed": true,
+      "gap_steps": 136,
+      "max_abs_x_m": 5.671298027038574,
+      "reached": false,
+      "seed": 8179,
+      "stopped": false
+    },
+    {
+      "case": "recovery_sea",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.05366487801074982,
+            "mode": "cruise",
+            "right_score": 0.05366487801074982,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 516
+        },
+        {
+          "decision": {
+            "left_score": 0.035590022802352905,
+            "mode": "cruise",
+            "right_score": 0.06357752531766891,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 996
+        },
+        {
+          "decision": {
+            "left_score": 0.022553700953722,
+            "mode": "camera_only",
+            "right_score": 0.09794992953538895,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 0.8500000238418579,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1008
+        },
+        {
+          "decision": {
+            "left_score": 0.9847613573074341,
+            "mode": "pull_left",
+            "right_score": 0.00003876994378515519,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1140
+        },
+        {
+          "decision": {
+            "left_score": 0.17784583568572998,
+            "mode": "stop",
+            "right_score": 0.011450030840933323,
+            "scan_lost": true,
+            "stop": true,
+            "throttle": 0.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1872
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 1.9133610494782707,
+        "goal_m": 8.65009880065918,
+        "latch": 1004,
+        "lidar": false,
+        "tick": 1872,
+        "x": -1.5737334489822388,
+        "yaw": -3.996001720428467,
+        "z": -49.4942626953125
+      },
+      "first_correction": 1140,
+      "first_fault": 1004,
+      "fixed": false,
+      "gap_steps": 74,
+      "max_abs_x_m": 1.8608027696609497,
+      "reached": false,
+      "seed": 8179,
+      "stopped": true
+    },
+    {
+      "case": "protected",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 3.1400204164183037,
+        "goal_m": 1.9922168254852295,
+        "latch": null,
+        "lidar": true,
+        "tick": 1912,
+        "x": 0.1847166121006012,
+        "yaw": -0.642942488193512,
+        "z": -56.01636505126953
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 0.2799195349216461,
+      "reached": true,
+      "seed": 50501,
+      "stopped": false
+    },
+    {
+      "case": "protected",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        }
+      ],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 3.1400204164183037,
+        "goal_m": 1.9922168254852295,
+        "latch": null,
+        "lidar": true,
+        "tick": 1912,
+        "x": 0.1847166121006012,
+        "yaw": -0.642942488193512,
+        "z": -56.01636505126953
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 0.2799195349216461,
+      "reached": true,
+      "seed": 50501,
+      "stopped": false
+    },
+    {
+      "case": "wet",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 3.1230016618011627,
+        "goal_m": 1.9844294786453247,
+        "latch": null,
+        "lidar": true,
+        "tick": 1912,
+        "x": 0.192379429936409,
+        "yaw": -0.56399005651474,
+        "z": -56.02491760253906
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": true,
+      "gap_steps": 41,
+      "max_abs_x_m": 0.2799195349216461,
+      "reached": true,
+      "seed": 50501,
+      "stopped": false
+    },
+    {
+      "case": "wet",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.05702226236462593,
+            "mode": "cruise",
+            "right_score": 0.03978539630770683,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1260
+        },
+        {
+          "decision": {
+            "left_score": 0.08646998554468155,
+            "mode": "camera_only",
+            "right_score": 0.025787515565752983,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 0.8500000238418579,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1272
+        },
+        {
+          "decision": {
+            "left_score": 0.10441291332244873,
+            "mode": "cruise",
+            "right_score": 0.026842748746275902,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1764
+        }
+      ],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 2.8789039902827174,
+        "goal_m": 1.992097020149231,
+        "latch": null,
+        "lidar": true,
+        "tick": 1937,
+        "x": 0.20206014811992645,
+        "yaw": -0.5436351299285889,
+        "z": -56.0181770324707
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": false,
+      "gap_steps": 41,
+      "max_abs_x_m": 0.2813127338886261,
+      "reached": true,
+      "seed": 50501,
+      "stopped": false
+    },
+    {
+      "case": "leak",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 4.010711043253222,
+        "goal_m": 19.352678298950195,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 3600,
+        "x": -17.63684844970703,
+        "yaw": -128.18218994140625,
+        "z": -50.03333282470703
+      },
+      "first_correction": null,
+      "first_fault": 1265,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 17.63684844970703,
+      "reached": false,
+      "seed": 50501,
+      "stopped": false
+    },
+    {
+      "case": "leak",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.9943669438362122,
+            "mode": "pull_left",
+            "right_score": 0.000015983225239324383,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1344
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 2.7485820071265037,
+        "goal_m": 1.9996211528778076,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 2769,
+        "x": -1.0734564065933228,
+        "yaw": -8.566547393798828,
+        "z": -56.31293869018555
+      },
+      "first_correction": 1344,
+      "first_fault": 1265,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.0734564065933228,
+      "reached": true,
+      "seed": 50501,
+      "stopped": false
+    },
+    {
+      "case": "flood",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 3.9920454391762275,
+        "goal_m": 19.352664947509766,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 3600,
+        "x": -17.636804580688477,
+        "yaw": -128.18185424804688,
+        "z": -50.03327178955078
+      },
+      "first_correction": null,
+      "first_fault": 1265,
+      "fixed": true,
+      "gap_steps": 45,
+      "max_abs_x_m": 17.636804580688477,
+      "reached": false,
+      "seed": 50501,
+      "stopped": false
+    },
+    {
+      "case": "flood",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.05702226236462593,
+            "mode": "cruise",
+            "right_score": 0.03978539630770683,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1260
+        },
+        {
+          "decision": {
+            "left_score": 0.09240391850471497,
+            "mode": "camera_only",
+            "right_score": 0.02401830069720745,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 0.8500000238418579,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1272
+        },
+        {
+          "decision": {
+            "left_score": 0.9925574064254761,
+            "mode": "pull_left",
+            "right_score": 0.00001878699185908772,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1416
+        },
+        {
+          "decision": {
+            "left_score": 0.5117238163948059,
+            "mode": "pull_left",
+            "right_score": 0.0030590714886784554,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1812
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 2.7582890099622497,
+        "goal_m": 1.997712254524231,
+        "latch": 1265,
+        "lidar": true,
+        "tick": 2815,
+        "x": -1.265951156616211,
+        "yaw": -9.606977462768555,
+        "z": -56.454612731933594
+      },
+      "first_correction": 1416,
+      "first_fault": 1265,
+      "fixed": false,
+      "gap_steps": 45,
+      "max_abs_x_m": 1.265951156616211,
+      "reached": true,
+      "seed": 50501,
+      "stopped": false
+    },
+    {
+      "case": "left",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 2.737012587113922,
+        "goal_m": 18.95285987854004,
+        "latch": null,
+        "lidar": true,
+        "tick": 3600,
+        "x": -11.463827133178711,
+        "yaw": -155.21829223632812,
+        "z": -42.90723419189453
+      },
+      "first_correction": null,
+      "first_fault": 0,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 11.463827133178711,
+      "reached": false,
+      "seed": 50501,
+      "stopped": false
+    },
+    {
+      "case": "left",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 0.9999793767929077,
+            "mode": "pull_left",
+            "right_score": 5.994495921868292e-8,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 144
+        },
+        {
+          "decision": {
+            "left_score": 0.13536114990711212,
+            "mode": "stop",
+            "right_score": 0.01689903810620308,
+            "scan_lost": false,
+            "stop": true,
+            "throttle": 0.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 876
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 0.6113375148802044,
+        "goal_m": 42.1282844543457,
+        "latch": null,
+        "lidar": true,
+        "tick": 876,
+        "x": -1.6319259405136108,
+        "yaw": -4.078083038330078,
+        "z": -15.903335571289062
+      },
+      "first_correction": 144,
+      "first_fault": 0,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.6319259405136108,
+      "reached": false,
+      "seed": 50501,
+      "stopped": true
+    },
+    {
+      "case": "right",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          false
+        ],
+        "energy_wh": 3.248239092425602,
+        "goal_m": 22.393964767456055,
+        "latch": null,
+        "lidar": true,
+        "tick": 3600,
+        "x": 11.627524375915527,
+        "yaw": -135.9630889892578,
+        "z": -38.86128616333008
+      },
+      "first_correction": null,
+      "first_fault": 0,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 11.82480239868164,
+      "reached": false,
+      "seed": 50501,
+      "stopped": false
+    },
+    {
+      "case": "right",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.04766910895705223,
+            "mode": "cruise",
+            "right_score": 0.04766910895705223,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 0
+        },
+        {
+          "decision": {
+            "left_score": 5.276402134768432e-6,
+            "mode": "pull_right",
+            "right_score": 0.9978529214859009,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": -0.03999999910593033
+          },
+          "tick": 144
+        },
+        {
+          "decision": {
+            "left_score": 0.012693244032561779,
+            "mode": "stop",
+            "right_score": 0.19346340000629425,
+            "scan_lost": false,
+            "stop": true,
+            "throttle": 0.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1032
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          true,
+          false
+        ],
+        "energy_wh": 0.6336362195263845,
+        "goal_m": 37.33049392700195,
+        "latch": null,
+        "lidar": true,
+        "tick": 1032,
+        "x": 1.6310192346572876,
+        "yaw": 3.341503858566284,
+        "z": -20.70515251159668
+      },
+      "first_correction": 144,
+      "first_fault": 0,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.6310192346572876,
+      "reached": false,
+      "seed": 50501,
+      "stopped": true
+    },
+    {
+      "case": "recovery_fresh",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 2.8713677768030013,
+        "goal_m": 1.9863263368606567,
+        "latch": null,
+        "lidar": true,
+        "tick": 1685,
+        "x": 0.561174213886261,
+        "yaw": 4.467353343963623,
+        "z": -56.0945930480957
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": true,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.8438607454299927,
+      "reached": true,
+      "seed": 50501,
+      "stopped": false
+    },
+    {
+      "case": "recovery_fresh",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.05366487801074982,
+            "mode": "cruise",
+            "right_score": 0.05366487801074982,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 516
+        }
+      ],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          true,
+          true
+        ],
+        "energy_wh": 2.8713677768030013,
+        "goal_m": 1.9863263368606567,
+        "latch": null,
+        "lidar": true,
+        "tick": 1685,
+        "x": 0.561174213886261,
+        "yaw": 4.467353343963623,
+        "z": -56.0945930480957
+      },
+      "first_correction": null,
+      "first_fault": null,
+      "fixed": false,
+      "gap_steps": 0,
+      "max_abs_x_m": 1.8438607454299927,
+      "reached": true,
+      "seed": 50501,
+      "stopped": false
+    },
+    {
+      "case": "recovery_sea",
+      "changes": [],
+      "correct_side": null,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 4.439588731783281,
+        "goal_m": 7.709300994873047,
+        "latch": 1006,
+        "lidar": true,
+        "tick": 3600,
+        "x": -5.263476371765137,
+        "yaw": -49.30128479003906,
+        "z": -52.36713790893555
+      },
+      "first_correction": null,
+      "first_fault": 1006,
+      "fixed": true,
+      "gap_steps": 135,
+      "max_abs_x_m": 6.493596076965332,
+      "reached": false,
+      "seed": 50501,
+      "stopped": false
+    },
+    {
+      "case": "recovery_sea",
+      "changes": [
+        {
+          "decision": {
+            "left_score": 0.05366487801074982,
+            "mode": "cruise",
+            "right_score": 0.05366487801074982,
+            "scan_lost": false,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 516
+        },
+        {
+          "decision": {
+            "left_score": 0.008278179913759232,
+            "mode": "cruise",
+            "right_score": 0.23086421191692352,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1008
+        },
+        {
+          "decision": {
+            "left_score": 0.01513737253844738,
+            "mode": "camera_only",
+            "right_score": 0.14016477763652802,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 0.8500000238418579,
+            "trail_visible": true,
+            "turn": 0.0
+          },
+          "tick": 1020
+        },
+        {
+          "decision": {
+            "left_score": 0.9256949424743652,
+            "mode": "pull_left",
+            "right_score": 0.00020107644377276301,
+            "scan_lost": true,
+            "stop": false,
+            "throttle": 1.0,
+            "trail_visible": true,
+            "turn": 0.03999999910593033
+          },
+          "tick": 1200
+        }
+      ],
+      "correct_side": true,
+      "end": {
+        "drive": [
+          false,
+          true
+        ],
+        "energy_wh": 2.5058296144571446,
+        "goal_m": 1.9948127269744873,
+        "latch": 1006,
+        "lidar": false,
+        "tick": 2351,
+        "x": -0.9183263778686523,
+        "yaw": -3.7384331226348877,
+        "z": -56.2291374206543
+      },
+      "first_correction": 1200,
+      "first_fault": 1006,
+      "fixed": false,
+      "gap_steps": 112,
+      "max_abs_x_m": 1.8438607454299927,
+      "reached": true,
+      "seed": 50501,
+      "stopped": false
+    }
+  ],
+  "training_seeds": [
+    7,
+    19,
+    53,
+    97
+  ]
+}

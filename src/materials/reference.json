@@ -14,6 +14,8 @@
     "pine",
     "fir",
     "granite",
+    "sandstone",
+    "gravel",
     "freshwater",
     "saltwater"
   ],
@@ -47,6 +49,13 @@
       "confidence": "low"
     },
     {
+      "id": "w04",
+      "citation": "W04 synthetic forest specimens",
+      "provenance": "synthetic",
+      "applicability": "Fixture densities, wet grass and contact pairs for sandstone and loose gravel. For controlled comparisons only.",
+      "confidence": "low"
+    },
+    {
       "id": "r02",
       "citation": "R02 mass fixture",
       "provenance": "synthetic",
@@ -56,7 +65,11 @@
   ],
   "solids": [
     {"id": "aluminum_6061_t6", "density": {"value": 2700, "unit": "kg/m3", "source": "r02"}},
-    {"id": "steel_a36", "density": {"value": 7850, "unit": "kg/m3", "source": "r02"}}
+    {"id": "steel_a36", "density": {"value": 7850, "unit": "kg/m3", "source": "r02"}},
+    {"id": "pine", "density": {"value": 500, "unit": "kg/m3", "source": "w04"}},
+    {"id": "fir", "density": {"value": 450, "unit": "kg/m3", "source": "w04"}},
+    {"id": "granite", "density": {"value": 2600, "unit": "kg/m3", "source": "w04"}},
+    {"id": "sandstone", "density": {"value": 2200, "unit": "kg/m3", "source": "w04"}}
   ],
   "tire": "tire_rubber",
   "contacts": [
@@ -80,12 +93,21 @@
     },
     {
       "solid": "grass",
-      "conditions": ["dry", "wet"],
+      "conditions": ["dry"],
       "static_friction": {"value": 0.65, "unit": "1", "source": "course"},
       "kinetic_friction": {"value": 0.45, "unit": "1", "source": "course"},
       "rolling_resistance": {"value": 0.045, "unit": "1", "source": "course"},
       "viscosity": {"value": 2, "unit": "N*s/m", "source": "course"},
       "restitution": {"value": 0, "unit": "1", "source": "course"}
+    },
+    {
+      "solid": "grass",
+      "conditions": ["wet"],
+      "static_friction": {"value": 0.42, "unit": "1", "source": "w04"},
+      "kinetic_friction": {"value": 0.27, "unit": "1", "source": "w04"},
+      "rolling_resistance": {"value": 0.055, "unit": "1", "source": "w04"},
+      "viscosity": {"value": 4, "unit": "N*s/m", "source": "w04"},
+      "restitution": {"value": 0, "unit": "1", "source": "w04"}
     },
     {
       "solid": "mud",
@@ -158,6 +180,42 @@
       "rolling_resistance": {"value": 0.02, "unit": "1", "source": "fixture"},
       "viscosity": {"value": 0, "unit": "N*s/m", "source": "fixture"},
       "restitution": {"value": 0, "unit": "1", "source": "fixture"}
+    },
+    {
+      "solid": "sandstone",
+      "conditions": ["dry"],
+      "static_friction": {"value": 0.82, "unit": "1", "source": "w04"},
+      "kinetic_friction": {"value": 0.62, "unit": "1", "source": "w04"},
+      "rolling_resistance": {"value": 0.025, "unit": "1", "source": "w04"},
+      "viscosity": {"value": 0, "unit": "N*s/m", "source": "w04"},
+      "restitution": {"value": 0, "unit": "1", "source": "w04"}
+    },
+    {
+      "solid": "sandstone",
+      "conditions": ["wet"],
+      "static_friction": {"value": 0.6, "unit": "1", "source": "w04"},
+      "kinetic_friction": {"value": 0.43, "unit": "1", "source": "w04"},
+      "rolling_resistance": {"value": 0.025, "unit": "1", "source": "w04"},
+      "viscosity": {"value": 0, "unit": "N*s/m", "source": "w04"},
+      "restitution": {"value": 0, "unit": "1", "source": "w04"}
+    },
+    {
+      "solid": "gravel",
+      "conditions": ["dry"],
+      "static_friction": {"value": 0.55, "unit": "1", "source": "w04"},
+      "kinetic_friction": {"value": 0.38, "unit": "1", "source": "w04"},
+      "rolling_resistance": {"value": 0.07, "unit": "1", "source": "w04"},
+      "viscosity": {"value": 1, "unit": "N*s/m", "source": "w04"},
+      "restitution": {"value": 0, "unit": "1", "source": "w04"}
+    },
+    {
+      "solid": "gravel",
+      "conditions": ["wet"],
+      "static_friction": {"value": 0.48, "unit": "1", "source": "w04"},
+      "kinetic_friction": {"value": 0.32, "unit": "1", "source": "w04"},
+      "rolling_resistance": {"value": 0.075, "unit": "1", "source": "w04"},
+      "viscosity": {"value": 2, "unit": "N*s/m", "source": "w04"},
+      "restitution": {"value": 0, "unit": "1", "source": "w04"}
     }
   ],
   "fluids": [

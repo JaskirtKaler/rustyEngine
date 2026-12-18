@@ -154,6 +154,61 @@ fn fixed_parts_replace_the_override_without_double_counting() {
 }
 
 #[test]
+fn mk1_frame_trials_replace_both_rails_and_the_box_override_once() {
+    use MaterialId::{Aluminum6061T6, Steel};
+    let registry = MaterialRegistry::reference();
+    let base = Robot::load(MK1, registry).unwrap();
+    assert_eq!(
+        base.frame_centers(),
+        Some([-0.43 * Vec3::X, 0.43 * Vec3::X])
+    );
+    // Independent tube and equipment integrals in chassis axes. Shift the
+    // rails at ±0.43 m and the equipment at Y = 0.1 m to their combined COM.
+    let trials = [
+        (Aluminum6061T6, 3, 112., [7.736494, 11.879871, 4.412636]),
+        (Aluminum6061T6, 5, 113.93536, [8.070454, 12.55416, 4.788667]),
+        (Steel, 3, 118.40248, [8.838919, 14.110899, 5.654612]),
+        (Steel, 5, 124.02936, [9.801632, 16.07133, 6.739641]),
+    ];
+    let mut model = base.clone();
+    for (material, wall, mass, diagonal) in trials {
+        model = model.with_frame(material, wall, registry).unwrap();
+        assert_eq!(model.source_hashes(), base.source_hashes());
+        assert_eq!(model.anchors, base.anchors);
+        assert_eq!(model.wheel_mass, 6.);
+        assert!((model.mass() - mass).abs() < 2e-5);
+        let hull = model.hull_inertia.unwrap();
+        assert_eq!(hull.mass, model.hull_mass);
+        let center = Vec3::Y * (0.1 * 84.64336 / (mass - 24.));
+        assert!(hull.local_center_of_mass.abs_diff_eq(center, 1e-6));
+        let tensor = hull.into_rapier().reconstruct_inertia_matrix();
+        assert!(
+            tensor.abs_diff_eq(Mat3::from_diagonal(diagonal.into()), 2e-5),
+            "{tensor:?}"
+        );
+    }
+    assert!(base.hull_inertia.is_none());
+    assert_eq!(base.mass(), 112.);
+}
+
+#[test]
+fn mk1_frame_trials_reject_other_rigs_and_unsupported_sections() {
+    let registry = MaterialRegistry::reference();
+    let mk1 = Robot::load(MK1, registry).unwrap();
+    assert!(mk1.with_frame(MaterialId::Granite, 3, registry).is_err());
+    assert!(mk1.with_frame(MaterialId::Steel, 4, registry).is_err());
+    let other = Fixture::new("mk1-frame");
+    fs::write(&other.0, TOML.replace("95.0", "60.0")).unwrap();
+    other.compile().unwrap();
+    let copy = other.load().unwrap();
+    assert_eq!(copy.id(), mk1.id());
+    for robot in [copy, Robot::default()] {
+        assert!(robot.frame_centers().is_none());
+        assert!(robot.with_frame(MaterialId::Steel, 3, registry).is_err());
+    }
+}
+
+#[test]
 fn shipped_robot_packages_reproduce() {
     use std::collections::BTreeMap;
     let materials = MaterialRegistry::reference();

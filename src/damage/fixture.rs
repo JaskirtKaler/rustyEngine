@@ -8,7 +8,6 @@ use crate::{
         robot::{Rover, Wheel},
     },
     robotics::Robot,
-    world::SPAWN,
 };
 use bevy::prelude::*;
 use bevy_rapier3d::prelude::*;
@@ -51,6 +50,17 @@ pub(crate) fn prepare(
     mut state: ResMut<DamageState>,
 ) {
     let Some(settings) = &config.0 else { return };
+    if let Some(c) = config.endurance() {
+        assert!(c.supports(&world, &robot), "F07 requires the forest MK1");
+        state.endurance = Some(Box::new(crate::endurance::EnduranceState::new(c)));
+    }
+    state.power = config
+        .electrical()
+        .map(|c| Box::new(crate::electrical::PowerState::new(c)));
+    state.frame = config
+        .frame()
+        .map(|f| Box::new(crate::frame::FrameState::new(f, &robot)));
+    let start = config.spawn();
     let mut pose = *bodies.iter().find(|(_, _, w)| w.is_none()).unwrap().0;
     let mut motion = Velocity::zero();
     if let Some(d) = &settings.drop {
@@ -68,7 +78,7 @@ pub(crate) fn prepare(
             .chain([rotation * (down.signum() * robot.hull_size * 0.5)])
             .min_by(|a, b| a.y.total_cmp(&b.y))
             .unwrap();
-        let ground = world.sample(SPAWN.x, SPAWN.y).height;
+        let ground = world.sample(start.x, start.y).height;
         let mut top = ground;
         if let Some(material) = d.material {
             top += 0.18;
@@ -76,7 +86,7 @@ pub(crate) fn prepare(
                 Shape::Rock => {
                     let radius = 0.30;
                     (
-                        Vec3::new(SPAWN.x + lowest.x, top - radius, SPAWN.y + lowest.z),
+                        Vec3::new(start.x + lowest.x, top - radius, start.y + lowest.z),
                         radius,
                         Collider::ball(radius),
                     )
@@ -84,7 +94,7 @@ pub(crate) fn prepare(
                 Shape::Plate => {
                     let half = 1.5;
                     (
-                        Vec3::new(SPAWN.x, top - 0.09, SPAWN.y),
+                        Vec3::new(start.x, top - 0.09, start.y),
                         half,
                         Collider::cuboid(half, 0.09, half),
                     )
@@ -104,6 +114,8 @@ pub(crate) fn prepare(
                 collider,
             ));
         }
+        pose.translation.x = start.x;
+        pose.translation.z = start.y;
         pose.rotation = rotation;
         pose.translation.y = top + d.height_m - lowest.y;
         motion.linear = Vec3::from_array(d.velocity_mps);
@@ -122,6 +134,11 @@ pub(crate) fn prepare(
             velocity.linear = motion.linear + motion.angular.cross(rotation * com);
             velocity.angular = motion.angular;
         }
+    }
+    if config.mission().is_some() {
+        state.mission = Some(Box::new(crate::mission::Mission::start(
+            &state, &robot, &pose,
+        )));
     }
     state.initial = Some(InitialState {
         position_m: pose.translation.to_array(),

@@ -6,8 +6,8 @@ use bevy::prelude::*;
 pub const TASK: &str = "reach_north_v1";
 pub const ACTION_TICKS: u64 = 12;
 pub const TIME_LIMIT: u64 = 3600;
-const GOAL_XZ: Vec2 = Vec2::new(0., -58.);
-const RADIUS_M: f32 = 2.;
+pub(crate) const GOAL_XZ: Vec2 = Vec2::new(0., -58.);
+pub(crate) const RADIUS_M: f32 = 2.;
 const START_DISTANCE_M: f64 = 64.;
 
 pub(super) fn target(pose: &Transform) -> (f32, [f32; 2]) {

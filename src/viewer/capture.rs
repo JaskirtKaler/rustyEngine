@@ -158,10 +158,14 @@ pub fn begin(world: &mut World, view: &str) -> Result<(), String> {
         .single(world)
         .map_err(|_| "The rover is unavailable.")?;
     let (camera, pose, source) = if view == "first_person" {
+        let damage = world.resource::<DamageState>();
+        if damage.power.as_ref().is_some_and(|p| !p.sensors.camera) {
+            return Err("The rover camera is unavailable.".into());
+        }
         let pose = first_person::pose(
             &rover,
             world.resource::<rusty_engine::robotics::Robot>(),
-            world.resource::<DamageState>(),
+            damage,
         );
         let target = world
             .resource_mut::<Assets<Image>>()

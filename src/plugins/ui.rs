@@ -14,7 +14,12 @@ use crate::{
 };
 #[cfg(feature = "agent-viewer")]
 pub mod agent_panel;
+mod electrical;
+mod endurance;
 mod forest_map;
+mod frame;
+mod mission;
+mod water;
 use bevy::{ecs::system::SystemParam, prelude::*};
 use bevy_egui::{EguiContexts, EguiPlugin, EguiPrimaryContextPass, egui};
 use bevy_rapier3d::prelude::{DebugRenderContext, Velocity};
@@ -65,6 +70,7 @@ struct Telemetry<'w, 's> {
     visuals: Res<'w, VisualChunks>,
     ground: Query<'w, 's, &'static GroundChunk>,
     camera: Single<'w, 's, &'static Transform, With<bevy_egui::PrimaryEguiContext>>,
+    desktop: Query<'w, 's, &'static Camera, With<bevy_egui::PrimaryEguiContext>>,
 }
 
 /// Keep all tuning controls reachable on smaller displays via vertical scroll.
@@ -73,7 +79,7 @@ fn inspector(
     mut control: ResMut<SimControl>,
     mut config: ResMut<SimConfig>,
     mut wireframes: ResMut<DebugRenderContext>,
-    mut view: ResMut<ViewSettings>,
+    (mut view, mut overlay): (ResMut<ViewSettings>, Local<frame::Overlay>),
     telemetry: Telemetry,
     #[cfg(feature = "agent-viewer")] mut panel: Option<ResMut<agent_panel::AgentPanel>>,
 ) -> Result {
@@ -116,9 +122,21 @@ fn inspector(
             }
             if !controlled { playback(ui, &mut control); }
             if telemetry.preset.enabled() {
+                if let Some(run) = telemetry.damage.mission.as_deref() {
+                    mission::panel(ui, run, &telemetry.damage, &telemetry.preset, &telemetry.lidar, &telemetry.imu, control.tick);
+                    ui.collapsing("Frame and wheel alignment", |ui| {
+                        frame::panel(ui, &telemetry, &mut overlay, control.tick);
+                    });
+                }
+                condition_panels(ui, &telemetry.damage);
+                if telemetry.damage.mission.is_none() && telemetry.preset.frame().is_some() {
+                    frame::panel(ui, &telemetry, &mut overlay, control.tick);
+                }
                 show_damage(ui, &telemetry, control.tick);
             }
-            ui.checkbox(&mut view.first_person, "Rover camera  [V]");
+            let camera_on = telemetry.damage.power.as_ref().is_none_or(|p| p.sensors.camera);
+            let camera_label = if camera_on { "Rover camera  [V]" } else { "Rover camera  ·  Offline" };
+            ui.add_enabled(camera_on, egui::Checkbox::new(&mut view.first_person, camera_label));
             if forest {
                 section(ui, "EARTH   /   TEMPERATE FOREST");
                 forest_controls(ui, &mut view, &telemetry);
@@ -130,7 +148,7 @@ fn inspector(
             show_telemetry(ui, &telemetry);
             if !controlled {
                 section(ui, "ENVIRONMENT");
-                environment(ui, &mut config, forest);
+                environment(ui, &mut config, forest, telemetry.damage.water.as_deref());
             }
             ui.separator();
             ui.horizontal(|ui| {
@@ -149,6 +167,9 @@ fn inspector(
             ui.label(RichText::new(help)
                 .color(DIM).size(12.));
         });
+    if overlay.enabled && !view.first_person && telemetry.damage.frame.is_some() {
+        frame::project(ctx, &telemetry);
+    }
     if forest
         && view.map
         && !view.first_person
@@ -160,9 +181,80 @@ fn inspector(
     Ok(())
 }
 
+fn condition_panels(ui: &mut Ui, state: &DamageState) {
+    if let Some(power) = state.power.as_deref() {
+        if state.mission.is_some() {
+            ui.collapsing("Battery and motor output", |ui| {
+                electrical::panel(ui, power, state);
+            });
+        } else {
+            electrical::panel(ui, power, state);
+        }
+    }
+    if let Some(e) = state.endurance.as_deref() {
+        if state.power.is_some() {
+            ui.collapsing("Motor temperature and wear", |ui| {
+                ui.small("These torque caps apply before electrical limits.");
+                endurance::panel(ui, e);
+            });
+        } else {
+            endurance::panel(ui, e);
+        }
+    }
+    if let Some(w) = state.water.as_deref() {
+        if state.power.is_some() {
+            ui.collapsing("Water exposure", |ui| water::panel(ui, w));
+        } else {
+            water::panel(ui, w);
+        }
+    }
+}
+
 fn show_damage(ui: &mut Ui, data: &Telemetry, tick: u64) {
     let state = &data.damage;
-    section(ui, "D03   /   SYNTHETIC LIMITS");
+    if let Some(forest) = data.preset.forest() {
+        let edits = &state.edits;
+        section(ui, "W04   /   FOREST IMPACTS");
+        if tick == 0 && forest.fixture.is_some() {
+            ui.small("Drive straight to test the fixtures. Reset restores them.");
+        }
+        ui.monospace(format!(
+            "{} changed   ·   {}/{} moving",
+            edits.changes().len(),
+            edits.moving(),
+            crate::obstacles::MAX_MOVING
+        ));
+        if edits.saturated > 0 {
+            ui.colored_label(
+                GOLD,
+                format!("Budget full on {} hits · kept fixed", edits.saturated),
+            );
+        }
+        for e in state
+            .events()
+            .iter()
+            .rev()
+            .filter(|e| e.obstacle.is_some())
+            .take(2)
+        {
+            let decision = e.obstacle.unwrap();
+            ui.colored_label(
+                GOLD,
+                format!(
+                    "#{}  {}  ·  {:?}",
+                    e.tick,
+                    e.material.id(),
+                    decision.response
+                ),
+            );
+        }
+    } else if data.preset.frame().is_none()
+        && state.water.is_none()
+        && state.endurance.is_none()
+        && state.power.is_none()
+    {
+        section(ui, "D03   /   SYNTHETIC LIMITS");
+    }
     if let Some(label) = data.preset.drop_label() {
         ui.colored_label(GOLD, label);
         if tick == 0 {
@@ -239,6 +331,30 @@ fn show_damage(ui: &mut Ui, data: &Telemetry, tick: u64) {
                     e.material.id()
                 ))
                 .on_hover_text(format!("{:?} at {:.2?} m", e.other, e.point_m));
+                if let Some(d) = e.obstacle {
+                    ui.small(format!(
+                        "{:?}  ·  {:.1} kg  ·  {:?}",
+                        d.profile.support, d.profile.mass_kg, d.response
+                    ));
+                    if let Some(limit) = d.profile.limit_ns {
+                        ui.small(format!("Release threshold {limit:.2} N·s"));
+                    }
+                    if let crate::damage::Object::Obstacle { tile_x, tile_z, id } = e.other {
+                        ui.monospace(format!("ID {id}"));
+                        let home = crate::world::ChunkCoord {
+                            x: tile_x,
+                            z: tile_z,
+                        };
+                        let now = state
+                            .edits
+                            .get(crate::obstacles::ObstacleKey { home, id })
+                            .map_or(home, |c| c.current_tile());
+                        ui.small(format!(
+                            "Home ({tile_x}, {tile_z})   ·   Now ({}, {})",
+                            now.x, now.z
+                        ));
+                    }
+                }
                 let mount = e
                     .mount_impulse_ns
                     .map_or_else(|| "—".into(), |v| format!("{v:.2}"));
@@ -391,17 +507,24 @@ fn show_materials(ui: &mut Ui, data: &Telemetry, config: &SimConfig) {
                 ui.end_row();
             }
         });
-    for id in fluids {
-        let (density, drag) = super::physics_modules::fluid_parameters(registry, config, id);
-        ui.small(format!("{}   {density:.0} kg/m³   Cd {drag:.2}", id.id()));
-        sources.insert(registry.fluid_source(id));
+    if let Some(state) = data.damage.water.as_deref() {
+        // World samples define the waterline. C06 selects the liquid independently.
+        water::profile(ui, state);
+        sources.insert(state.fluid.source);
+    } else {
+        for id in fluids {
+            let (density, drag) = super::physics_modules::fluid_parameters(registry, config, id);
+            ui.small(format!("{}   {density:.0} kg/m³   Cd {drag:.2}", id.id()));
+            sources.insert(registry.fluid_source(id));
+        }
     }
     for source in sources {
         ui.small(format!("Source · {source}"));
     }
     let defaults = MaterialRegistry::reference();
-    if config.water_density != defaults.fluid_density(MaterialId::Freshwater)
-        || config.water_drag != defaults.fluid_drag(MaterialId::Freshwater)
+    if data.damage.water.is_none()
+        && (config.water_density != defaults.fluid_density(MaterialId::Freshwater)
+            || config.water_drag != defaults.fluid_drag(MaterialId::Freshwater))
     {
         ui.small("Water overrides · environment controls");
     }
@@ -419,6 +542,7 @@ fn show_materials(ui: &mut Ui, data: &Telemetry, config: &SimConfig) {
 /// Report wheel patches in front-left, front-right, rear-left, rear-right order.
 fn show_telemetry(ui: &mut Ui, data: &Telemetry) {
     let (pose, velocity, drive) = *data.chassis;
+    let power = data.damage.power.as_deref();
     let mut patches = std::array::from_fn::<_, 4, _>(|_| "Detached".to_owned());
     for (pose, wheel, _) in &data.wheels {
         let i = usize::from(wheel.axle_z > 0.0) * 2 + usize::from(wheel.side > 0.0);
@@ -456,10 +580,16 @@ fn show_telemetry(ui: &mut Ui, data: &Telemetry) {
                 ("Rear   L / R", format!("{} / {}", patches[2], patches[3])),
                 (
                     "LiDAR  m",
-                    data.lidar.min_max().map_or_else(
-                        || "No returns".into(),
-                        |(lo, hi)| format!("{lo:.2} min   {hi:.2} max"),
-                    ),
+                    if power.is_some_and(|p| !p.sensors.lidar) {
+                        "Offline".into()
+                    } else if power.is_some() && data.lidar.sample_tick.is_none() {
+                        "Awaiting scan".into()
+                    } else {
+                        data.lidar.min_max().map_or_else(
+                            || "No returns".into(),
+                            |(lo, hi)| format!("{lo:.2} min   {hi:.2} max"),
+                        )
+                    },
                 ),
             ] {
                 ui.colored_label(DIM, label);
@@ -492,6 +622,14 @@ fn show_telemetry(ui: &mut Ui, data: &Telemetry) {
         }
     }
     ui.collapsing("Inertial sensors", |ui| {
+        if power.is_some_and(|p| !p.sensors.imu) {
+            ui.colored_label(GOLD, "IMU offline");
+            return;
+        }
+        if power.is_some() && data.imu.sample_tick.is_none() {
+            ui.label("Awaiting IMU sample");
+            return;
+        }
         ui.monospace(format!(
             "m/s²   {}\nrad/s  {}",
             xyz(data.imu.acceleration),
@@ -500,7 +638,12 @@ fn show_telemetry(ui: &mut Ui, data: &Telemetry) {
     });
 }
 
-fn environment(ui: &mut Ui, cfg: &mut SimConfig, forest: bool) {
+fn environment(
+    ui: &mut Ui,
+    cfg: &mut SimConfig,
+    forest: bool,
+    water: Option<&crate::degradation::WaterState>,
+) {
     ui.add(Slider::new(&mut cfg.gravity, 0.0..=25.0).text("Gravity  m/s²"));
     ui.add(
         Slider::new(&mut cfg.lidar_noise, 0.0..=0.5)
@@ -524,8 +667,13 @@ fn environment(ui: &mut Ui, cfg: &mut SimConfig, forest: bool) {
         for (axis, value) in [("X", x), ("Y", y), ("Z", z)] {
             ui.add(Slider::new(value, -20.0..=20.0).text(format!("Wind {axis}  m/s")));
         }
-        ui.add(Slider::new(&mut cfg.water_density, 0.0..=1500.0).text("Density  kg/m³"));
-        ui.add(Slider::new(&mut cfg.water_drag, 0.0..=3.0).text("Drag Cd"));
+        if let Some(state) = water {
+            ui.small("C06 preset controls the water profile.");
+            water::profile(ui, state);
+        } else {
+            ui.add(Slider::new(&mut cfg.water_density, 0.0..=1500.0).text("Density  kg/m³"));
+            ui.add(Slider::new(&mut cfg.water_drag, 0.0..=3.0).text("Drag Cd"));
+        }
     });
     ui.collapsing("Sensor sampling", |ui| {
         ui.add(Slider::new(&mut cfg.lidar_period, 1..=HZ).text("LiDAR ticks"));

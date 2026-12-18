@@ -1,11 +1,10 @@
 //! Synchronous simulation residency. No camera, render asset or wall-time
 //! deadline participates in the decision to materialize a collider.
 use super::{contacts::ColliderMaterial, robot::Rover, sensors::MAX_RANGE};
-use crate::damage::{ApplyDamage, DamageState, Detached};
+use crate::damage::{ApplyDamage, DamageConfig, DamageState, Detached};
+use crate::obstacles::{self, ForestConfig, WorldEdits};
 use crate::robotics::Robot;
-use crate::world::{
-    ChunkCoord, ChunkData, Environment, Obstacle, ObstacleKind, SIZE, SPAWN, WorldConfig,
-};
+use crate::world::{ChunkCoord, ChunkData, Environment, Obstacle, ObstacleKind, SIZE, WorldConfig};
 use bevy::prelude::*;
 use bevy_rapier3d::prelude::*;
 use std::{
@@ -34,11 +33,19 @@ fn required_radius(robot: &Robot, mount: Vec3) -> f32 {
 pub struct GroundChunk(pub ChunkData);
 
 #[derive(Component)]
-pub struct ObstacleBatch(pub ChunkCoord);
+// Keep a snapshot in compound order. A rebuild can shift any later index.
+pub struct ObstacleBatch(pub ChunkCoord, pub Box<[Obstacle]>);
+
+struct ForestSource<'a> {
+    config: &'a WorldConfig,
+    preset: &'a DamageConfig,
+    edits: &'a WorldEdits,
+}
 
 /// A tile owns its two independent static entities. The ground entity holds
 /// the canonical data. Removing a tile drops the samples with its colliders.
 struct Resident {
+    revision: usize,
     ground: Entity,
     obstacles: Option<Entity>,
 }
@@ -46,9 +53,10 @@ struct Resident {
 #[derive(Resource, Default)]
 pub struct PhysicsChunks {
     active: BTreeMap<ChunkCoord, Resident>,
-    // A loose wheel is still dynamic even when the rover drives away.
-    wheel_tiles: BTreeSet<ChunkCoord>,
+    // A loose wheel or moving prop is still dynamic even when the rover drives away.
+    pinned_tiles: BTreeSet<ChunkCoord>,
     source: Option<WorldConfig>,
+    forest: Option<ForestConfig>,
     pub peak_chunks: usize,
     pub peak_colliders: usize,
     pub max_generation: Duration,
@@ -82,18 +90,25 @@ impl PhysicsChunks {
     fn reconcile(
         &mut self,
         commands: &mut Commands,
-        config: &WorldConfig,
+        source: ForestSource,
         center: Vec2,
         required: f32,
         lead: Vec2,
         reset: bool,
     ) {
         let start = Instant::now();
-        let invalidate = self.source != Some(*config);
+        let ForestSource {
+            config,
+            preset,
+            edits,
+        } = source;
+        let forest = preset.forest().copied();
+        let invalidate = self.source != Some(*config) || self.forest != forest;
         if reset || invalidate {
-            self.wheel_tiles.clear();
+            self.pinned_tiles.clear();
             self.epoch += 1;
             self.source = Some(*config);
+            self.forest = forest;
         }
         // On reset keep only matching static spawn tiles. Recreating those
         // repeatedly during a pause would queue removals until the next tick.
@@ -106,7 +121,8 @@ impl PhysicsChunks {
         let keep_max = ChunkCoord::at(center + radius);
         self.active.retain(|coord, tile| {
             if !invalidate
-                && (self.wheel_tiles.contains(coord)
+                && tile.revision == edits.revision(*coord)
+                && (self.pinned_tiles.contains(coord)
                     || (keep_min.x..=keep_max.x).contains(&coord.x)
                         && (keep_min.z..=keep_max.z).contains(&coord.z))
             {
@@ -125,7 +141,7 @@ impl PhysicsChunks {
         let requested_max = max + lead.max(Vec2::ZERO);
         let mut missing: Vec<_> = config
             .tiles(requested_min, requested_max)
-            .chain(self.wheel_tiles.iter().copied())
+            .chain(self.pinned_tiles.iter().copied())
             .filter(|c| !self.contains(*c))
             .collect();
         // Tie-break by signed coordinate. Neither allocation order nor camera
@@ -148,12 +164,13 @@ impl PhysicsChunks {
         missing.dedup();
         for coord in missing {
             let started = Instant::now();
-            let Some(data) = config.chunk(coord) else {
+            let Some(data) = obstacles::static_chunk(preset, config, edits, coord) else {
                 continue;
             };
             self.max_generation = self.max_generation.max(started.elapsed());
             self.generated += 1;
-            self.active.insert(coord, materialize(commands, data));
+            self.active
+                .insert(coord, materialize(commands, data, &source));
         }
         self.peak_chunks = self.peak_chunks.max(self.len());
         self.peak_colliders = self.peak_colliders.max(self.colliders());
@@ -184,16 +201,25 @@ fn heightfield(data: &ChunkData) -> Collider {
 
 // Standalone colliders are static. A redundant fixed body would queue mass
 // updates whose target can be evicted before Rapier writes them back.
-fn materialize(commands: &mut Commands, data: ChunkData) -> Resident {
+fn materialize(commands: &mut Commands, data: ChunkData, source: &ForestSource) -> Resident {
+    let revision = source.edits.revision(data.coord);
     let origin = data.coord.origin();
     let center = data.coord.center();
     let obstacles = (!data.obstacles.is_empty()).then(|| {
         commands
             .spawn((
-                ObstacleBatch(data.coord),
+                ObstacleBatch(data.coord, data.obstacles.clone().into_boxed_slice()),
                 ActiveHooks::MODIFY_SOLVER_CONTACTS,
                 ColliderMaterial::Compound(
-                    data.obstacles.iter().map(|o| o.kind.material()).collect(),
+                    data.obstacles
+                        .iter()
+                        .map(|o| {
+                            source.preset.forest().map_or_else(
+                                || o.kind.material(),
+                                |f| obstacles::profile(f, source.config, o).material,
+                            )
+                        })
+                        .collect(),
                 ),
                 Collider::compound(data.obstacles.iter().map(obstacle_shape).collect()),
                 Transform::from_xyz(origin.x, 0., origin.y),
@@ -209,7 +235,11 @@ fn materialize(commands: &mut Commands, data: ChunkData) -> Resident {
             Transform::from_xyz(center.x, 0., center.y),
         ))
         .id();
-    Resident { ground, obstacles }
+    Resident {
+        revision,
+        ground,
+        obstacles,
+    }
 }
 
 pub(super) fn install(app: &mut App) {
@@ -228,9 +258,13 @@ pub(super) fn install(app: &mut App) {
 pub(crate) fn check_source(
     config: Res<WorldConfig>,
     chunks: Res<PhysicsChunks>,
+    preset: Res<DamageConfig>,
     mut control: ResMut<crate::sim_state::SimControl>,
 ) {
-    if config.environment == Environment::Forest && chunks.source.is_some_and(|old| old != *config)
+    if config.environment == Environment::Forest
+        && chunks
+            .source
+            .is_some_and(|old| old != *config || chunks.forest != preset.forest().copied())
     {
         control.reset_requested = true;
     }
@@ -241,6 +275,7 @@ pub(crate) fn prepare_spawn(
     mut commands: Commands,
     config: Res<WorldConfig>,
     robot: Res<Robot>,
+    preset: Res<DamageConfig>,
     damage: Res<DamageState>,
     mut chunks: ResMut<PhysicsChunks>,
 ) {
@@ -248,8 +283,12 @@ pub(crate) fn prepare_spawn(
         let mount = damage.lidar(&robot).translation;
         chunks.reconcile(
             &mut commands,
-            &config,
-            SPAWN + mount.xz(),
+            ForestSource {
+                config: &config,
+                preset: &preset,
+                edits: &damage.edits,
+            },
+            preset.spawn() + mount.xz(),
             required_radius(&robot, mount),
             Vec2::ZERO,
             true,
@@ -263,20 +302,29 @@ fn stream(
     mut commands: Commands,
     config: Res<WorldConfig>,
     robot: Res<Robot>,
-    damage: Res<DamageState>,
+    (preset, mut damage): (Res<DamageConfig>, ResMut<DamageState>),
     mut chunks: ResMut<PhysicsChunks>,
     rover: Single<(&Transform, &Velocity), With<Rover>>,
     debris: Query<&Transform, With<Detached>>,
 ) {
     // One small neighborhood per loose wheel covers seams, overhanging
     // obstacles and motion until the next 120 Hz residency check.
-    chunks.wheel_tiles.clear();
+    chunks.pinned_tiles.clear();
     let margin = Vec2::splat(robot.radius.hypot(robot.width * 0.5) + 4.);
     for wheel in &debris {
         let center = wheel.translation.xz();
         chunks
-            .wheel_tiles
+            .pinned_tiles
             .extend(config.tiles(center - margin, center + margin));
+    }
+    if preset.forest().is_some() {
+        damage.edits.activate();
+        for prop in damage.edits.changes().filter(|c| c.is_moving()) {
+            let p = prop.pose.translation.xz();
+            chunks
+                .pinned_tiles
+                .extend(config.tiles(p - prop.margin(), p + prop.margin()));
+        }
     }
     let (pose, velocity) = *rover;
     let mount = damage.lidar(&robot).translation;
@@ -284,12 +332,19 @@ fn stream(
     let lead = (velocity.linear.xz() * 0.5).clamp_length_max(LEAD);
     chunks.reconcile(
         &mut commands,
-        &config,
+        ForestSource {
+            config: &config,
+            preset: &preset,
+            edits: &damage.edits,
+        },
         sensor,
         required_radius(&robot, mount),
         lead,
         false,
     );
+    if preset.forest().is_some() {
+        damage.edits.sync(&mut commands, &chunks, &config);
+    }
 }
 
 #[cfg(test)]

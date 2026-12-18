@@ -1,0 +1,1690 @@
+{
+  "attached_mass_kg": 112.0,
+  "controls": {
+    "throttle": 0.0,
+    "turn": 0.0
+  },
+  "events": [
+    {
+      "closing_mps": 12.459076881408691,
+      "id": 1,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 2.6800453662872314,
+      "material": "dirt",
+      "mount_impulse_ns": 368.3338928222656,
+      "normal": [
+        0.0,
+        0.9988327622413635,
+        -0.04830199480056763
+      ],
+      "normal_impulse_ns": 468.5791015625,
+      "other": "terrain",
+      "part": "wheel_fl",
+      "point_m": [
+        -0.8575183153152466,
+        1.458660364151001,
+        -22.521711349487305
+      ],
+      "substep": 2,
+      "tick": 76
+    },
+    {
+      "closing_mps": 9.80294132232666,
+      "id": 2,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 0.8057753443717957,
+      "material": "dirt",
+      "mount_impulse_ns": 234.70068359375,
+      "normal": [
+        0.0,
+        0.9983372688293457,
+        -0.057643014937639236
+      ],
+      "normal_impulse_ns": 304.6422119140625,
+      "other": "terrain",
+      "part": "wheel_fr",
+      "point_m": [
+        -0.03673756122589111,
+        1.3855042457580566,
+        -23.759449005126953
+      ],
+      "substep": 1,
+      "tick": 78
+    },
+    {
+      "closing_mps": 3.533022165298462,
+      "id": 3,
+      "interval_s": 0.008333333767950535,
+      "last_iteration_ns": 0.022146286442875862,
+      "material": "dirt",
+      "mount_impulse_ns": 66.20125579833984,
+      "normal": [
+        0.0,
+        0.9988327622413635,
+        -0.04830199480056763
+      ],
+      "normal_impulse_ns": 88.7957763671875,
+      "other": "terrain",
+      "part": "wheel_rl",
+      "point_m": [
+        -0.5546085238456726,
+        1.4712541103363037,
+        -22.358776092529297
+      ],
+      "substep": 1,
+      "tick": 101
+    },
+    {
+      "closing_mps": 3.7451975345611572,
+      "id": 4,
+      "interval_s": 0.008333333767950535,
+      "last_iteration_ns": 1.0927175283432007,
+      "material": "dirt",
+      "mount_impulse_ns": 61.2628173828125,
+      "normal": [
+        0.0,
+        0.9983372688293457,
+        -0.057643014937639236
+      ],
+      "normal_impulse_ns": 84.11521911621094,
+      "other": "terrain",
+      "part": "wheel_rr",
+      "point_m": [
+        0.5353422164916992,
+        1.4317560195922852,
+        -23.159440994262695
+      ],
+      "substep": 1,
+      "tick": 102
+    },
+    {
+      "closing_mps": 2.7235686779022217,
+      "id": 5,
+      "interval_s": 0.008333333767950535,
+      "last_iteration_ns": 1.7901417016983032,
+      "material": "dirt",
+      "mount_impulse_ns": 99.41121673583984,
+      "normal": [
+        0.0,
+        0.9983372688293457,
+        -0.057643014937639236
+      ],
+      "normal_impulse_ns": 119.8683090209961,
+      "other": "terrain",
+      "part": "wheel_fl",
+      "point_m": [
+        -1.0872366428375244,
+        1.4034287929534912,
+        -23.641254425048828
+      ],
+      "substep": 1,
+      "tick": 140
+    },
+    {
+      "closing_mps": 2.760032892227173,
+      "id": 6,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 0.3154318928718567,
+      "material": "dirt",
+      "mount_impulse_ns": 2.9760937690734863,
+      "normal": [
+        0.0,
+        0.996959924697876,
+        -0.07791637629270554
+      ],
+      "normal_impulse_ns": 18.813838958740234,
+      "other": "terrain",
+      "part": "wheel_fr",
+      "point_m": [
+        0.1365499347448349,
+        1.3605031967163086,
+        -24.235471725463867
+      ],
+      "substep": 2,
+      "tick": 140
+    },
+    {
+      "closing_mps": 0.628298819065094,
+      "id": 7,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 0.0068703582510352135,
+      "material": "dirt",
+      "mount_impulse_ns": 0.05075213313102722,
+      "normal": [
+        0.0,
+        0.9983372688293457,
+        -0.057643014937639236
+      ],
+      "normal_impulse_ns": 2.2632946968078613,
+      "other": "terrain",
+      "part": "wheel_rr",
+      "point_m": [
+        0.74945068359375,
+        1.4062912464141846,
+        -23.516103744506836
+      ],
+      "substep": 2,
+      "tick": 160
+    }
+  ],
+  "events_evicted": 0,
+  "frame": {
+    "assembly_kg": 112.0,
+    "bracket_attachments": {
+      "axis": "+Z",
+      "joint": "pinned clevis, elastic only",
+      "members": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "tab_offsets_m": [
+        -0.2,
+        0.2
+      ]
+    },
+    "crossmember": {
+      "area_m2": 0.0011000000000000003,
+      "material": "aluminum_6061_t6",
+      "outer_m": 0.06,
+      "second_moment_m4": 5.591666666666667e-7,
+      "section_modulus_m3": 0.00001863888888888889,
+      "span_m": 0.8600000143051147,
+      "wall_m": 0.005,
+      "yield_pa": 240000000.0,
+      "young_pa": 69000000000.0
+    },
+    "energy_convention": "One balance per tick, repeated for simultaneous contacts. Plastic work is included in the observed loss.",
+    "first_yield": {
+      "at_m": 0.16,
+      "deflection_m": 0.017722970950378857,
+      "effective_tick": 77,
+      "event_id": 1,
+      "force_n": 11229.853192538898,
+      "impulse_ns": 368.3338928222656,
+      "lug_x_m": -0.36,
+      "part": "wheel_fl",
+      "point_local_m": [
+        -0.7617624998092651,
+        -0.4797138571739197,
+        -0.7169751524925232
+      ],
+      "residual_angle_rad": 0.021138050714832126,
+      "residual_m": 0.0027648136493968857,
+      "side": 0,
+      "stress_pa": 312130903.3571846,
+      "tick": 76,
+      "yield_pa": 240000000.0
+    },
+    "frame_sensors": [
+      {
+        "position_m": [
+          0.00044679208076559007,
+          0.44041967391967773,
+          -0.6538423895835876
+        ],
+        "rotation_xyzw": [
+          -0.08281131833791733,
+          0.00004204643482808024,
+          -0.0005059937830083072,
+          0.9965651631355286
+        ]
+      },
+      {
+        "position_m": [
+          0.0014345849631354213,
+          0.48128217458724976,
+          0.00088124891044572
+        ],
+        "rotation_xyzw": [
+          0.0009179669432342052,
+          -1.3717777846977697e-6,
+          -0.0014943628339096904,
+          0.9999984502792358
+        ]
+      },
+      {
+        "position_m": [
+          0.0,
+          0.001285156817175448,
+          0.0
+        ],
+        "rotation_xyzw": [
+          0.0009179669432342052,
+          -1.3717777846977697e-6,
+          -0.0014943628339096904,
+          0.9999984502792358
+        ]
+      }
+    ],
+    "hinges": [
+      {
+        "axis": [
+          0.9999947547912598,
+          -0.003214882221072912,
+          0.0
+        ],
+        "position_m": [
+          -0.680639386177063,
+          -0.19642476737499237,
+          -0.5384950041770935
+        ],
+        "slot": 0
+      },
+      {
+        "axis": [
+          0.9999947547912598,
+          -0.003214882221072912,
+          0.0
+        ],
+        "position_m": [
+          0.6793534755706787,
+          -0.20079700648784637,
+          -0.5384950041770935
+        ],
+        "slot": 1
+      },
+      {
+        "axis": [
+          0.9999997615814209,
+          -0.00068313954398036,
+          0.0
+        ],
+        "position_m": [
+          -0.6801364421844482,
+          -0.19924134016036987,
+          0.5396328568458557
+        ],
+        "slot": 2
+      },
+      {
+        "axis": [
+          0.9999997615814209,
+          -0.00068313954398036,
+          0.0
+        ],
+        "position_m": [
+          0.6798632144927979,
+          -0.2001703977584839,
+          0.5396328568458557
+        ],
+        "slot": 3
+      }
+    ],
+    "hull_com_m": [
+      0.0,
+      0.09618563205003738,
+      0.0
+    ],
+    "hull_kg": 88.0,
+    "inertia_rotation_xyzw": [
+      0.5,
+      0.5,
+      0.5,
+      -0.5
+    ],
+    "invalid_balance": null,
+    "last_applied_tick": 77,
+    "load_path": {
+      "axis": "+Z",
+      "bracket_x_m": [
+        -0.36,
+        0.36
+      ],
+      "crossmember_z_m": [
+        -0.54,
+        0.54
+      ],
+      "crossmembers": [
+        "axle_front",
+        "axle_rear"
+      ],
+      "joint": "pinned inboard lug",
+      "rail_x_m": [
+        -0.4300000071525574,
+        0.4300000071525574
+      ],
+      "rails": [
+        "Frame_Left",
+        "Frame_Right"
+      ],
+      "span_z_m": [
+        -0.7,
+        0.7
+      ],
+      "supports": "pin at front, roller at rear",
+      "transverse": "+Y"
+    },
+    "peak": {
+      "at_m": 0.16,
+      "deflection_m": 0.017722970950378857,
+      "effective_tick": 77,
+      "event_id": 1,
+      "force_n": 11229.853192538898,
+      "impulse_ns": 368.3338928222656,
+      "lug_x_m": -0.36,
+      "part": "wheel_fl",
+      "point_local_m": [
+        -0.7617624998092651,
+        -0.4797138571739197,
+        -0.7169751524925232
+      ],
+      "residual_angle_rad": 0.021138050714832126,
+      "residual_m": 0.0027648136493968857,
+      "side": 0,
+      "stress_pa": 312130903.3571846,
+      "tick": 76,
+      "yield_pa": 240000000.0
+    },
+    "pending_tick": null,
+    "plastic_work_j": 25.865871689914336,
+    "principal_inertia_kg_m2": [
+      4.412635803222656,
+      7.736494064331055,
+      11.879871368408203
+    ],
+    "rail": {
+      "area_m2": 0.00044399999999999995,
+      "material": "aluminum_6061_t6",
+      "outer_m": 0.04,
+      "second_moment_m4": 1.0197199999999997e-7,
+      "section_modulus_m3": 5.098599999999998e-6,
+      "span_m": 1.4,
+      "wall_m": 0.003,
+      "yield_pa": 240000000.0,
+      "young_pa": 69000000000.0
+    },
+    "record_bytes": 9216,
+    "records": [
+      {
+        "balance": {
+          "after": {
+            "angular_momentum_nms": [
+              -163.9191018200736,
+              -53.06493303373881,
+              -99.44262843925598
+            ],
+            "com_m": [
+              -0.19945521226951055,
+              2.2866831996611188,
+              -23.00981092453003
+            ],
+            "kinetic_j": 1377.8222964177544,
+            "mass_kg": 112.0,
+            "momentum_ns": [
+              -4.951905846595764,
+              -237.15887069702148,
+              -63.641602516174316
+            ]
+          },
+          "angular_residual_nms": [
+            36.353387668321176,
+            -9.417553391165837,
+            27.30188721630327
+          ],
+          "before": {
+            "angular_momentum_nms": [
+              7.681092087779689,
+              -28.71278080862976,
+              182.07620322970138
+            ],
+            "com_m": [
+              -0.19766753472919976,
+              2.324572844164712,
+              -23.007889781679427
+            ],
+            "kinetic_j": 3049.578369973729,
+            "mass_kg": 112.0,
+            "momentum_ns": [
+              -33.8951210975647,
+              -694.1135401725769,
+              0.005637340247631073
+            ]
+          },
+          "continuous_angular_impulse_nms": [
+            -0.004898038188786022,
+            4.870934349463342e-6,
+            0.010670877335021034
+          ],
+          "gravity_impulse_ns": [
+            0.0,
+            -9.156000869164881,
+            0.0
+          ],
+          "gravity_work_j": 47.59063899096937,
+          "inferred_shear_and_solver_ns": [
+            28.942857092693394,
+            -1.983485991323505,
+            -41.0137856370381
+          ],
+          "net_gain_j": 0.0,
+          "net_loss_j": 1719.0309862048057,
+          "normal_angular_impulse_nms": [
+            -207.94868353798566,
+            -14.934603704877565,
+            -308.8313897625957
+          ],
+          "normal_impulse_ns": [
+            0.0,
+            468.03216552734375,
+            -22.633304595947266
+          ],
+          "status": "complete",
+          "user_impulse_ns": [
+            0.000358158275537996,
+            0.061990808700042255,
+            -0.0001496234365852972
+          ],
+          "user_work_j": -0.31572634213824907
+        },
+        "bracket_response": {
+          "deflection_m": 0.0005588527345411048,
+          "dissipated_j": 0.0,
+          "elastic_j": 3.415960394263271,
+          "elastic_m": 0.0005588527345411048,
+          "first_reaction_n": 6112.451784043333,
+          "hardening_change_j": 0.0,
+          "hardening_j": 0.0,
+          "moment_nm": 1222.4903568086668,
+          "residual_angle_rad": 0.0,
+          "residual_m": 0.0,
+          "second_reaction_n": 6112.451784043333,
+          "stress_pa": 167655820.36233142,
+          "yield_ratio": 0.6706232814493257,
+          "yielded": false
+        },
+        "contact_ns": 468.5791015625,
+        "cross_response": {
+          "deflection_m": 0.00037556552828811997,
+          "dissipated_j": 0.0,
+          "elastic_j": 2.2956261834098957,
+          "elastic_m": 0.00037556552828811997,
+          "first_reaction_n": 11229.853192538898,
+          "hardening_change_j": 0.0,
+          "hardening_j": 0.0,
+          "moment_nm": 786.0898037998921,
+          "residual_angle_rad": 0.0,
+          "residual_m": 0.0,
+          "second_reaction_n": 995.0503755477688,
+          "stress_pa": 42174713.765717015,
+          "yield_ratio": 0.1757279740238209,
+          "yielded": false
+        },
+        "crossmember": "axle_front",
+        "event_id": 1,
+        "lug_x_m": -0.36,
+        "normal_local": [
+          0.03415907919406891,
+          0.8297433257102966,
+          0.5570988655090332
+        ],
+        "part": "wheel_fl",
+        "point_local_m": [
+          -0.7617624998092651,
+          -0.4797138571739197,
+          -0.7169751524925232
+        ],
+        "rails": [
+          {
+            "deflection_m": 0.017722970950378857,
+            "dissipated_j": 25.865871689914336,
+            "elastic_j": 83.98895526046572,
+            "elastic_m": 0.014958157300981972,
+            "first_reaction_n": 9946.441399105883,
+            "hardening_change_j": 2.591289848770205,
+            "hardening_j": 2.591289848770205,
+            "moment_nm": 1591.4306238569409,
+            "residual_angle_rad": 0.021138050714832126,
+            "residual_m": 0.0027648136493968857,
+            "second_reaction_n": 1283.411793433017,
+            "stress_pa": 312130903.3571846,
+            "yield_ratio": 1.3005454306549358,
+            "yielded": true
+          },
+          {
+            "deflection_m": 0.0013254064665541403,
+            "dissipated_j": 0.0,
+            "elastic_j": 0.6594231011490692,
+            "elastic_m": 0.0013254064665541403,
+            "first_reaction_n": 881.3303326280238,
+            "hardening_change_j": 0.0,
+            "hardening_j": 0.0,
+            "moment_nm": 141.0128532204838,
+            "residual_angle_rad": 0.0,
+            "residual_m": 0.0,
+            "second_reaction_n": 113.72004291974501,
+            "stress_pa": 27657171.227490656,
+            "yield_ratio": 0.11523821344787773,
+            "yielded": false
+          }
+        ],
+        "rejection": null,
+        "tick": 76,
+        "transferred_ns": 368.3338928222656,
+        "vertical_n": 12224.903568086665
+      },
+      {
+        "balance": {
+          "after": {
+            "angular_momentum_nms": [
+              67.33277964665581,
+              -55.98809102564422,
+              -52.922272942391906
+            ],
+            "com_m": [
+              -0.19917347761137144,
+              2.2709664702415466,
+              -23.021779707499913
+            ],
+            "kinetic_j": 355.52739421996273,
+            "mass_kg": 112.0,
+            "momentum_ns": [
+              10.621184587478638,
+              47.62316584587097,
+              -99.51662376523018
+            ]
+          },
+          "angular_residual_nms": [
+            14.6198357367999,
+            -4.929125521405318,
+            13.485014460918777
+          ],
+          "before": {
+            "angular_momentum_nms": [
+              -165.73670840655723,
+              -52.975729090533775,
+              -99.60194580270229
+            ],
+            "com_m": [
+              -0.1998236178021346,
+              2.2686758743865147,
+              -23.014541932514735
+            ],
+            "kinetic_j": 1376.9058281846135,
+            "mass_kg": 112.0,
+            "momentum_ns": [
+              -4.951630242168903,
+              -246.3102741241455,
+              -63.69755280017853
+            ]
+          },
+          "continuous_angular_impulse_nms": [
+            -0.03285586091114442,
+            -8.048371827109026e-6,
+            -0.002506440210676253
+          ],
+          "gravity_impulse_ns": [
+            0.0,
+            -9.156000869164881,
+            0.0
+          ],
+          "gravity_work_j": 1.9271104464789306,
+          "inferred_shear_and_solver_ns": [
+            15.571921943019452,
+            -1.0543098357646272,
+            -18.259620634645138
+          ],
+          "net_gain_j": 0.0,
+          "net_loss_j": 1023.3023560558078,
+          "normal_angular_impulse_nms": [
+            218.4825081773243,
+            1.9167716346666968,
+            33.19716483960228
+          ],
+          "normal_impulse_ns": [
+            0.0,
+            304.1356964111328,
+            -17.56049633026123
+          ],
+          "status": "complete",
+          "user_impulse_ns": [
+            0.0008928866280879036,
+            0.008054263813146778,
+            0.001045999854718635
+          ],
+          "user_work_j": -0.003188355322010995
+        },
+        "bracket_response": {
+          "deflection_m": 0.0003668792348218816,
+          "dissipated_j": 0.0,
+          "elastic_j": 1.4721915790694144,
+          "elastic_m": 0.0003668792348218816,
+          "first_reaction_n": 4012.7416308643296,
+          "hardening_change_j": 0.0,
+          "hardening_j": 0.0,
+          "moment_nm": 802.548326172866,
+          "residual_angle_rad": 0.0,
+          "residual_m": 0.0,
+          "second_reaction_n": 4012.7416308643296,
+          "stress_pa": 110063770.44656448,
+          "yield_ratio": 0.44025508178625794,
+          "yielded": false
+        },
+        "contact_ns": 304.6422119140625,
+        "cross_response": {
+          "deflection_m": 0.0002465536717055944,
+          "dissipated_j": 0.0,
+          "elastic_j": 0.9893561826954954,
+          "elastic_m": 0.0002465536717055944,
+          "first_reaction_n": 653.2370655570984,
+          "hardening_change_j": 0.0,
+          "hardening_j": 0.0,
+          "moment_nm": 516.0572864624232,
+          "residual_angle_rad": 0.0,
+          "residual_m": 0.0,
+          "second_reaction_n": 7372.246196171562,
+          "stress_pa": 27687127.142544314,
+          "yield_ratio": 0.11536302976060131,
+          "yielded": false
+        },
+        "crossmember": "axle_front",
+        "event_id": 2,
+        "lug_x_m": 0.36,
+        "normal_local": [
+          -0.04203528165817261,
+          0.8548636436462402,
+          0.5171475410461426
+        ],
+        "part": "wheel_fr",
+        "point_local_m": [
+          0.76922607421875,
+          -0.49079033732414246,
+          -0.6988061666488647
+        ],
+        "rails": [
+          {
+            "deflection_m": 0.003634925004719584,
+            "dissipated_j": 0.0,
+            "elastic_j": 0.28419449422945464,
+            "elastic_m": 0.0008701113553226984,
+            "first_reaction_n": 578.5814009220015,
+            "hardening_change_j": 0.0,
+            "hardening_j": 2.591289848770205,
+            "moment_nm": 92.57302414752023,
+            "residual_angle_rad": 0.021138050714832126,
+            "residual_m": 0.0027648136493968857,
+            "second_reaction_n": 74.65566463509697,
+            "stress_pa": 18156557.515302293,
+            "yield_ratio": 0.07565232298042622,
+            "yielded": false
+          },
+          {
+            "deflection_m": 0.009819827238451075,
+            "dissipated_j": 0.0,
+            "elastic_j": 36.19709200286641,
+            "elastic_m": 0.009819827238451075,
+            "first_reaction_n": 6529.703773751955,
+            "hardening_change_j": 0.0,
+            "hardening_j": 0.0,
+            "moment_nm": 1044.7526038003127,
+            "residual_angle_rad": 0.0,
+            "residual_m": 0.0,
+            "second_reaction_n": 842.5424224196071,
+            "stress_pa": 204909701.44751757,
+            "yield_ratio": 0.8537904226979899,
+            "yielded": false
+          }
+        ],
+        "rejection": null,
+        "tick": 78,
+        "transferred_ns": 234.70068359375,
+        "vertical_n": 8025.483261728659
+      },
+      {
+        "balance": {
+          "after": {
+            "angular_momentum_nms": [
+              2.040653044875853,
+              -37.82479780764595,
+              -68.27632241354785
+            ],
+            "com_m": [
+              -0.17984996350216015,
+              2.1755386952842986,
+              -23.192263228552683
+            ],
+            "kinetic_j": 232.84492128287616,
+            "mass_kg": 112.0,
+            "momentum_ns": [
+              36.22493231296539,
+              -74.5130715072155,
+              -109.3066331744194
+            ]
+          },
+          "angular_residual_nms": [
+            4.82723869944104,
+            19.752496332016477,
+            17.908084758236765
+          ],
+          "before": {
+            "angular_momentum_nms": [
+              67.16558751601815,
+              -55.967314349889136,
+              -52.88444758970248
+            ],
+            "com_m": [
+              -0.18176643829792738,
+              2.18360412972314,
+              -23.184551613671438
+            ],
+            "kinetic_j": 414.45554651455706,
+            "mass_kg": 112.0,
+            "momentum_ns": [
+              10.634121507406235,
+              -153.78200340270996,
+              -99.41630148887634
+            ]
+          },
+          "continuous_angular_impulse_nms": [
+            -0.034401200514383626,
+            0.000015530875858155922,
+            -0.00700522441248419
+          ],
+          "gravity_impulse_ns": [
+            0.0,
+            -9.156000869164881,
+            0.0
+          ],
+          "gravity_work_j": 8.411032041094295,
+          "inferred_shear_and_solver_ns": [
+            25.590889942572545,
+            -0.27095071500230006,
+            -5.604239454024382
+          ],
+          "net_gain_j": 0.0,
+          "net_loss_j": 190.01549914033336,
+          "normal_angular_impulse_nms": [
+            -69.91777197006896,
+            -1.609995320649147,
+            -33.29295435766964
+          ],
+          "normal_impulse_ns": [
+            0.0,
+            88.6921329498291,
+            -4.289013147354126
+          ],
+          "status": "complete",
+          "user_impulse_ns": [
+            -0.00007913701338538824,
+            0.00375052983254473,
+            0.002920915835448179
+          ],
+          "user_work_j": -0.006158132441815474
+        },
+        "bracket_response": {
+          "deflection_m": 0.00011168870157123812,
+          "dissipated_j": 0.0,
+          "elastic_j": 0.13643837876669312,
+          "elastic_m": 0.00011168870157123812,
+          "first_reaction_n": 1221.5951734354167,
+          "hardening_change_j": 0.0,
+          "hardening_j": 0.0,
+          "moment_nm": 244.3190346870834,
+          "residual_angle_rad": 0.0,
+          "residual_m": 0.0,
+          "second_reaction_n": 1221.5951734354167,
+          "stress_pa": 33506610.47137143,
+          "yield_ratio": 0.13402644188548574,
+          "yielded": false
+        },
+        "contact_ns": 88.7957763671875,
+        "cross_response": {
+          "deflection_m": 0.00007505810317607199,
+          "dissipated_j": 0.0,
+          "elastic_j": 0.09169061656710706,
+          "elastic_m": 0.00007505810317607199,
+          "first_reaction_n": 2244.325999299624,
+          "hardening_change_j": 0.0,
+          "hardening_j": 0.0,
+          "moment_nm": 157.10283600364417,
+          "residual_angle_rad": 0.0,
+          "residual_m": 0.0,
+          "second_reaction_n": 198.86434757120952,
+          "stress_pa": 8428766.16412994,
+          "yield_ratio": 0.035119859017208085,
+          "yielded": false
+        },
+        "crossmember": "axle_rear",
+        "event_id": 3,
+        "lug_x_m": -0.36,
+        "normal_local": [
+          0.008150674402713776,
+          0.9226374626159668,
+          -0.3855821490287781
+        ],
+        "part": "wheel_rl",
+        "point_local_m": [
+          -0.7734124660491943,
+          -0.479749858379364,
+          0.685917317867279
+        ],
+        "rails": [
+          {
+            "deflection_m": 0.0035769410591756537,
+            "dissipated_j": 0.0,
+            "elastic_j": 3.3546398574441683,
+            "elastic_m": 0.002989440801818483,
+            "first_reaction_n": 256.49439991995695,
+            "hardening_change_j": 0.0,
+            "hardening_j": 2.591289848770205,
+            "moment_nm": 318.0530559007466,
+            "residual_angle_rad": 0.021138050714832126,
+            "residual_m": 0.0005875002573571708,
+            "second_reaction_n": 1987.8315993796673,
+            "stress_pa": 62380468.34439781,
+            "yield_ratio": 0.25991861810165756,
+            "yielded": false
+          },
+          {
+            "deflection_m": 0.00026488718432255684,
+            "dissipated_j": 0.0,
+            "elastic_j": 0.026338308545139993,
+            "elastic_m": 0.00026488718432255684,
+            "first_reaction_n": 22.72735400813822,
+            "hardening_change_j": 0.0,
+            "hardening_j": 0.0,
+            "moment_nm": 28.181918970091395,
+            "residual_angle_rad": 0.0,
+            "residual_m": 0.0,
+            "second_reaction_n": 176.13699356307131,
+            "stress_pa": 5527383.785763035,
+            "yield_ratio": 0.023030765774012644,
+            "yielded": false
+          }
+        ],
+        "rejection": null,
+        "tick": 101,
+        "transferred_ns": 66.20125579833984,
+        "vertical_n": 2443.1903468708333
+      },
+      {
+        "balance": {
+          "after": {
+            "angular_momentum_nms": [
+              2.100932649382571,
+              -26.62116134552457,
+              1.1638381321922537
+            ],
+            "com_m": [
+              -0.176470406885658,
+              2.17275324676718,
+              -23.200870547975814
+            ],
+            "kinetic_j": 91.66993642572044,
+            "mass_kg": 112.0,
+            "momentum_ns": [
+              49.58871594071388,
+              10.334662541747093,
+              -120.03959959745407
+            ]
+          },
+          "angular_residual_nms": [
+            4.296907993683662,
+            7.592989243432581,
+            9.476775267247497
+          ],
+          "before": {
+            "angular_momentum_nms": [
+              1.7182007190040167,
+              -37.71056889605131,
+              -68.40887426461273
+            ],
+            "com_m": [
+              -0.17984996350216015,
+              2.1755386952842986,
+              -23.192263228552683
+            ],
+            "kinetic_j": 232.71323450557082,
+            "mass_kg": 112.0,
+            "momentum_ns": [
+              36.26920735836029,
+              -74.51132543385029,
+              -109.27052563428879
+            ]
+          },
+          "continuous_angular_impulse_nms": [
+            -0.038346568351896204,
+            0.000016204145599951427,
+            -0.01413497559693766
+          ],
+          "gravity_impulse_ns": [
+            0.0,
+            -9.156000869164881,
+            0.0
+          ],
+          "gravity_work_j": 3.226109466514495,
+          "inferred_shear_and_solver_ns": [
+            13.31996153735124,
+            -0.3541100026449442,
+            -5.420525181524042
+          ],
+          "net_gain_j": 0.0,
+          "net_loss_j": 144.266644495051,
+          "normal_angular_impulse_nms": [
+            -3.875829494953211,
+            3.4964021029485624,
+            60.11007210515442
+          ],
+          "normal_impulse_ns": [
+            0.0,
+            94.35480165481567,
+            -5.350588448345661
+          ],
+          "status": "complete",
+          "user_impulse_ns": [
+            -0.0004529549976489307,
+            0.0012971925915306881,
+            0.002039666704418755
+          ],
+          "user_work_j": -0.002763051313871686
+        },
+        "bracket_response": {
+          "deflection_m": 0.00010249256715038793,
+          "dissipated_j": 0.0,
+          "elastic_j": 0.11489544413677724,
+          "elastic_m": 0.00010249256715038793,
+          "first_reaction_n": 1121.0124532073678,
+          "hardening_change_j": 0.0,
+          "hardening_j": 0.0,
+          "moment_nm": 224.20249064147362,
+          "residual_angle_rad": 0.0,
+          "residual_m": 0.0,
+          "second_reaction_n": 1121.0124532073678,
+          "stress_pa": 30747770.145116378,
+          "yield_ratio": 0.12299108058046551,
+          "yielded": false
+        },
+        "contact_ns": 84.11521911621094,
+        "cross_response": {
+          "deflection_m": 0.00006887802948490332,
+          "dissipated_j": 0.0,
+          "elastic_j": 0.07721312880496088,
+          "elastic_m": 0.00006887802948490332,
+          "first_reaction_n": 182.4904149705779,
+          "hardening_change_j": 0.0,
+          "hardening_j": 0.0,
+          "moment_nm": 144.16742913202967,
+          "residual_angle_rad": 0.0,
+          "residual_m": 0.0,
+          "second_reaction_n": 2059.534491444158,
+          "stress_pa": 7734765.199333931,
+          "yield_ratio": 0.032228188330558044,
+          "yielded": false
+        },
+        "crossmember": "axle_rear",
+        "event_id": 4,
+        "lug_x_m": 0.36,
+        "normal_local": [
+          0.0051645562052726746,
+          0.9149207472801208,
+          -0.40360063314437866
+        ],
+        "part": "wheel_rr",
+        "point_local_m": [
+          0.5808466672897339,
+          -0.4850606322288513,
+          0.6722112894058228
+        ],
+        "rails": [
+          {
+            "deflection_m": 0.0008305773738830575,
+            "dissipated_j": 0.0,
+            "elastic_j": 0.022179621932330296,
+            "elastic_m": 0.00024307711652588678,
+            "first_reaction_n": 20.856047425208892,
+            "hardening_change_j": 0.0,
+            "hardening_j": 2.591289848770205,
+            "moment_nm": 25.861498807259025,
+            "residual_angle_rad": 0.021138050714832126,
+            "residual_m": 0.0005875002573571708,
+            "second_reaction_n": 161.634367545369,
+            "stress_pa": 5072274.508151068,
+            "yield_ratio": 0.02113447711729612,
+            "yielded": false
+          },
+          {
+            "deflection_m": 0.002743298631035324,
+            "dissipated_j": 0.0,
+            "elastic_j": 2.8249590754743954,
+            "elastic_m": 0.002743298631035324,
+            "first_reaction_n": 235.3753704507608,
+            "hardening_change_j": 0.0,
+            "hardening_j": 0.0,
+            "moment_nm": 291.8654593589434,
+            "residual_angle_rad": 0.0,
+            "residual_m": 0.0,
+            "second_reaction_n": 1824.1591209933972,
+            "stress_pa": 57244235.54680569,
+            "yield_ratio": 0.23851764811169035,
+            "yielded": false
+          }
+        ],
+        "rejection": null,
+        "tick": 102,
+        "transferred_ns": 61.2628173828125,
+        "vertical_n": 2242.0249064147356
+      },
+      {
+        "balance": {
+          "after": {
+            "angular_momentum_nms": [
+              -11.878968580911987,
+              -9.17411357758806,
+              -2.3528925061723456
+            ],
+            "com_m": [
+              -0.151198681976114,
+              1.9555747019393104,
+              -23.541136945996964
+            ],
+            "kinetic_j": 120.67984935571805,
+            "mass_kg": 112.0,
+            "momentum_ns": [
+              -18.05042629316449,
+              41.85709583759308,
+              -151.41599333286285
+            ]
+          },
+          "angular_residual_nms": [
+            3.555390315016428,
+            -4.456943895680391,
+            11.642003665141136
+          ],
+          "before": {
+            "angular_momentum_nms": [
+              -39.57054832227959,
+              -2.8898057213581296,
+              19.56348011415058
+            ],
+            "com_m": [
+              -0.14880110802395002,
+              1.961728300367083,
+              -23.530718769345963
+            ],
+            "kinetic_j": 255.4880769026138,
+            "mass_kg": 112.0,
+            "momentum_ns": [
+              -38.512141244485974,
+              -159.8284820690751,
+              -132.94114291667938
+            ]
+          },
+          "continuous_angular_impulse_nms": [
+            -0.046656763027442476,
+            1.4881348339658798e-6,
+            0.012229721289667206
+          ],
+          "gravity_impulse_ns": [
+            0.0,
+            -9.156000869164881,
+            0.0
+          ],
+          "gravity_work_j": 8.223789476948465,
+          "inferred_shear_and_solver_ns": [
+            20.460757167587396,
+            -0.36912025416171446,
+            -5.906535680027844
+          ],
+          "net_gain_j": 0.0,
+          "net_loss_j": 143.02334211469196,
+          "normal_angular_impulse_nms": [
+            24.18284618937862,
+            -1.8273654486843727,
+            -33.57060600675373
+          ],
+          "normal_impulse_ns": [
+            0.0,
+            211.20626550912857,
+            -12.57178220525384
+          ],
+          "status": "complete",
+          "user_impulse_ns": [
+            0.0009577837340867951,
+            0.004433520866195195,
+            0.003467469098212439
+          ],
+          "user_work_j": -0.008674909152273078
+        },
+        "bracket_response": {
+          "deflection_m": 0.0001817790262127803,
+          "dissipated_j": 0.0,
+          "elastic_j": 0.361414532181354,
+          "elastic_m": 0.0001817790262127803,
+          "first_reaction_n": 1988.2080992022838,
+          "hardening_change_j": 0.0,
+          "hardening_j": 0.0,
+          "moment_nm": 397.6416198404568,
+          "residual_angle_rad": 0.0,
+          "residual_m": 0.0,
+          "second_reaction_n": 1988.2080992022838,
+          "stress_pa": 54533707.863834076,
+          "yield_ratio": 0.2181348314553363,
+          "yielded": false
+        },
+        "contact_ns": 119.8683090209961,
+        "cross_response": {
+          "deflection_m": 0.0001221608695667596,
+          "dissipated_j": 0.0,
+          "elastic_j": 0.2428812302782252,
+          "elastic_m": 0.0001221608695667596,
+          "first_reaction_n": 3652.754387125678,
+          "hardening_change_j": 0.0,
+          "hardening_j": 0.0,
+          "moment_nm": 255.6928332253328,
+          "residual_angle_rad": 0.0,
+          "residual_m": 0.0,
+          "second_reaction_n": 323.66181127889007,
+          "stress_pa": 13718244.405532014,
+          "yield_ratio": 0.057159351689716725,
+          "yielded": false
+        },
+        "crossmember": "axle_front",
+        "event_id": 5,
+        "lug_x_m": -0.36,
+        "normal_local": [
+          -0.0007251501083374023,
+          0.9999918341636658,
+          0.004004821181297302
+        ],
+        "part": "wheel_fl",
+        "point_local_m": [
+          -0.7832890152931213,
+          -0.5110090970993042,
+          -0.5307334661483765
+        ],
+        "rails": [
+          {
+            "deflection_m": 0.00763028016687368,
+            "dissipated_j": 0.0,
+            "elastic_j": 8.886177083563227,
+            "elastic_m": 0.004865466517476795,
+            "first_reaction_n": 3235.2967428827437,
+            "hardening_change_j": 0.0,
+            "hardening_j": 2.591289848770205,
+            "moment_nm": 517.6474788612389,
+            "residual_angle_rad": 0.021138050714832126,
+            "residual_m": 0.0027648136493968857,
+            "second_reaction_n": 417.4576442429347,
+            "stress_pa": 101527375.91912273,
+            "yield_ratio": 0.4230307329963447,
+            "yielded": false
+          },
+          {
+            "deflection_m": 0.0004311173265067249,
+            "dissipated_j": 0.0,
+            "elastic_j": 0.0697681073854396,
+            "elastic_m": 0.0004311173265067249,
+            "first_reaction_n": 286.6718899898741,
+            "hardening_change_j": 0.0,
+            "hardening_j": 0.0,
+            "moment_nm": 45.86750239837985,
+            "residual_angle_rad": 0.0,
+            "residual_m": 0.0,
+            "second_reaction_n": 36.98992128901601,
+            "stress_pa": 8996097.438194772,
+            "yield_ratio": 0.03748373932581155,
+            "yielded": false
+          }
+        ],
+        "rejection": null,
+        "tick": 140,
+        "transferred_ns": 99.41121673583984,
+        "vertical_n": 3976.4161984045677
+      },
+      {
+        "balance": {
+          "after": {
+            "angular_momentum_nms": [
+              -11.878968580911987,
+              -9.17411357758806,
+              -2.3528925061723456
+            ],
+            "com_m": [
+              -0.151198681976114,
+              1.9555747019393104,
+              -23.541136945996964
+            ],
+            "kinetic_j": 120.67984935571805,
+            "mass_kg": 112.0,
+            "momentum_ns": [
+              -18.05042629316449,
+              41.85709583759308,
+              -151.41599333286285
+            ]
+          },
+          "angular_residual_nms": [
+            3.555390315016428,
+            -4.456943895680391,
+            11.642003665141136
+          ],
+          "before": {
+            "angular_momentum_nms": [
+              -39.57054832227959,
+              -2.8898057213581296,
+              19.56348011415058
+            ],
+            "com_m": [
+              -0.14880110802395002,
+              1.961728300367083,
+              -23.530718769345963
+            ],
+            "kinetic_j": 255.4880769026138,
+            "mass_kg": 112.0,
+            "momentum_ns": [
+              -38.512141244485974,
+              -159.8284820690751,
+              -132.94114291667938
+            ]
+          },
+          "continuous_angular_impulse_nms": [
+            -0.046656763027442476,
+            1.4881348339658798e-6,
+            0.012229721289667206
+          ],
+          "gravity_impulse_ns": [
+            0.0,
+            -9.156000869164881,
+            0.0
+          ],
+          "gravity_work_j": 8.223789476948465,
+          "inferred_shear_and_solver_ns": [
+            20.460757167587396,
+            -0.36912025416171446,
+            -5.906535680027844
+          ],
+          "net_gain_j": 0.0,
+          "net_loss_j": 143.02334211469196,
+          "normal_angular_impulse_nms": [
+            24.18284618937862,
+            -1.8273654486843727,
+            -33.57060600675373
+          ],
+          "normal_impulse_ns": [
+            0.0,
+            211.20626550912857,
+            -12.57178220525384
+          ],
+          "status": "complete",
+          "user_impulse_ns": [
+            0.0009577837340867951,
+            0.004433520866195195,
+            0.003467469098212439
+          ],
+          "user_work_j": -0.008674909152273078
+        },
+        "bracket_response": {
+          "deflection_m": 5.441265664640899e-6,
+          "dissipated_j": 0.0,
+          "elastic_j": 0.0003238306316131245,
+          "elastic_m": 5.441265664640899e-6,
+          "first_reaction_n": 59.51384320700981,
+          "hardening_change_j": 0.0,
+          "hardening_j": 0.0,
+          "moment_nm": 11.902768641401964,
+          "residual_angle_rad": 0.0,
+          "residual_m": 0.0,
+          "second_reaction_n": 59.51384320700981,
+          "stress_pa": 1632379.6993922691,
+          "yield_ratio": 0.0065295187975690765,
+          "yielded": false
+        },
+        "contact_ns": 18.813838958740234,
+        "cross_response": {
+          "deflection_m": 3.656691087992807e-6,
+          "dissipated_j": 0.0,
+          "elastic_j": 0.00021762374006727402,
+          "elastic_m": 3.656691087992807e-6,
+          "first_reaction_n": 9.688300885745903,
+          "hardening_change_j": 0.0,
+          "hardening_j": 0.0,
+          "moment_nm": 7.65375776903539,
+          "residual_angle_rad": 0.0,
+          "residual_m": 0.0,
+          "second_reaction_n": 109.33938552827374,
+          "stress_pa": 410633.7998290224,
+          "yield_ratio": 0.00171097416595426,
+          "yielded": false
+        },
+        "crossmember": "axle_front",
+        "event_id": 6,
+        "lug_x_m": 0.36,
+        "normal_local": [
+          0.008179989643394947,
+          0.9998650550842285,
+          -0.014259595423936844
+        ],
+        "part": "wheel_fr",
+        "point_local_m": [
+          0.5777885913848877,
+          -0.518627405166626,
+          -0.5298771262168884
+        ],
+        "rails": [
+          {
+            "deflection_m": 0.0027777184600069225,
+            "dissipated_j": 0.0,
+            "elastic_j": 0.00006251284403180072,
+            "elastic_m": 0.000012904810610036676,
+            "first_reaction_n": 8.581066498803516,
+            "hardening_change_j": 0.0,
+            "hardening_j": 2.591289848770205,
+            "moment_nm": 1.3729706398085622,
+            "residual_angle_rad": 0.021138050714832126,
+            "residual_m": 0.0027648136493968857,
+            "second_reaction_n": 1.107234386942389,
+            "stress_pa": 269283.8504312091,
+            "yield_ratio": 0.0011220160434633711,
+            "yielded": false
+          },
+          {
+            "deflection_m": 0.00014563999189332817,
+            "dissipated_j": 0.0,
+            "elastic_j": 0.007962093610979635,
+            "elastic_m": 0.00014563999189332817,
+            "first_reaction_n": 96.8434557536139,
+            "hardening_change_j": 0.0,
+            "hardening_j": 0.0,
+            "moment_nm": 15.494952920578221,
+            "residual_angle_rad": 0.0,
+            "residual_m": 0.0,
+            "second_reaction_n": 12.495929774659857,
+            "stress_pa": 3039060.3147095726,
+            "yield_ratio": 0.012662751311289886,
+            "yielded": false
+          }
+        ],
+        "rejection": null,
+        "tick": 140,
+        "transferred_ns": 2.9760937690734863,
+        "vertical_n": 119.02768641401963
+      },
+      {
+        "balance": {
+          "after": {
+            "angular_momentum_nms": [
+              8.078516980487848,
+              -2.4797752274658933,
+              -2.1004259129384337
+            ],
+            "com_m": [
+              -0.18147242415164197,
+              1.9449512043169566,
+              -23.732826437268937
+            ],
+            "kinetic_j": 53.93466228918842,
+            "mass_kg": 112.0,
+            "momentum_ns": [
+              -15.831582844257355,
+              -40.19939398020506,
+              -97.87884664535522
+            ]
+          },
+          "angular_residual_nms": [
+            -2.6160965228517195,
+            -0.4970040080848925,
+            0.6061576946452369
+          ],
+          "before": {
+            "angular_momentum_nms": [
+              8.295442478526638,
+              -2.072051291418404,
+              -3.853208492703729
+            ],
+            "com_m": [
+              -0.18025547319224902,
+              1.9479979425668716,
+              -23.725341524396622
+            ],
+            "kinetic_j": 57.178953968264246,
+            "mass_kg": 112.0,
+            "momentum_ns": [
+              -16.854484498500824,
+              -39.14204936474562,
+              -102.15150487422943
+            ]
+          },
+          "continuous_angular_impulse_nms": [
+            -0.03444198874604305,
+            3.529125374678037e-7,
+            0.005620091163486773
+          ],
+          "gravity_impulse_ns": [
+            0.0,
+            -9.156000869164881,
+            0.0
+          ],
+          "gravity_work_j": 3.288870117045984,
+          "inferred_shear_and_solver_ns": [
+            1.022631107411828,
+            0.3095312143077873,
+            4.776324648948148
+          ],
+          "net_gain_j": 0.0,
+          "net_loss_j": 6.531446775500285,
+          "normal_angular_impulse_nms": [
+            2.433613013558972,
+            0.08927971912486588,
+            1.1410047939565715
+          ],
+          "normal_impulse_ns": [
+            0.0,
+            7.7885255217552185,
+            -0.5052543245255947
+          ],
+          "status": "complete",
+          "user_impulse_ns": [
+            0.0002705468316413044,
+            0.0005995176424331214,
+            0.0015879044516533408
+          ],
+          "user_work_j": -0.0017150206215257903
+        },
+        "bracket_response": {
+          "deflection_m": 9.279945322145328e-8,
+          "dissipated_j": 0.0,
+          "elastic_j": 9.419089004282011e-8,
+          "elastic_m": 9.279945322145328e-8,
+          "first_reaction_n": 1.0149940196096452,
+          "hardening_change_j": 0.0,
+          "hardening_j": 0.0,
+          "moment_nm": 0.20299880392192907,
+          "residual_angle_rad": 0.0,
+          "residual_m": 0.0,
+          "second_reaction_n": 1.0149940196096452,
+          "stress_pa": 27839.835966435985,
+          "yield_ratio": 0.00011135934386574395,
+          "yielded": false
+        },
+        "contact_ns": 2.2632946968078613,
+        "cross_response": {
+          "deflection_m": 6.236397089938608e-8,
+          "dissipated_j": 0.0,
+          "elastic_j": 6.329905750198682e-8,
+          "elastic_m": 6.236397089938608e-8,
+          "first_reaction_n": 0.16523159872244103,
+          "hardening_change_j": 0.0,
+          "hardening_j": 0.0,
+          "moment_nm": 0.13053296417255691,
+          "residual_angle_rad": 0.0,
+          "residual_m": 0.0,
+          "second_reaction_n": 1.8647564404968495,
+          "stress_pa": 7003.2588825812945,
+          "yield_ratio": 0.000029180245344088726,
+          "yielded": false
+        },
+        "crossmember": "axle_rear",
+        "event_id": 7,
+        "lug_x_m": 0.36,
+        "normal_local": [
+          -0.004140605218708515,
+          0.9999520778656006,
+          0.008867166936397552
+        ],
+        "part": "wheel_rr",
+        "point_local_m": [
+          0.7788840532302856,
+          -0.5189549922943115,
+          0.5408705472946167
+        ],
+        "rails": [
+          {
+            "deflection_m": 0.000587720345741445,
+            "dissipated_j": 0.0,
+            "elastic_j": 1.8182777796937308e-8,
+            "elastic_m": 2.200883842742581e-7,
+            "first_reaction_n": 0.01888361128256468,
+            "hardening_change_j": 0.0,
+            "hardening_j": 2.591289848770205,
+            "moment_nm": 0.023415677990380204,
+            "residual_angle_rad": 0.021138050714832126,
+            "residual_m": 0.0005875002573571708,
+            "second_reaction_n": 0.14634798743987634,
+            "stress_pa": 4592.570115400348,
+            "yield_ratio": 0.00001913570881416812,
+            "yielded": false
+          },
+          {
+            "deflection_m": 2.4838543912135373e-6,
+            "dissipated_j": 0.0,
+            "elastic_j": 2.3158917366359123e-6,
+            "elastic_m": 2.4838543912135373e-6,
+            "first_reaction_n": 0.21311502177106842,
+            "hardening_change_j": 0.0,
+            "hardening_j": 0.0,
+            "moment_nm": 0.26426262699612485,
+            "residual_angle_rad": 0.0,
+            "residual_m": 0.0,
+            "second_reaction_n": 1.651641418725781,
+            "stress_pa": 51830.42933278252,
+            "yield_ratio": 0.00021596012221992717,
+            "yielded": false
+          }
+        ],
+        "rejection": null,
+        "tick": 160,
+        "transferred_ns": 0.05075213313102722,
+        "vertical_n": 2.0299880392192904
+      }
+    ],
+    "records_evicted": 0,
+    "rejected": 0,
+    "residual_curvature_per_m": [
+      [
+        {
+          "k": 0.0,
+          "x": 0.0
+        },
+        {
+          "k": 8.078861497758127e-17,
+          "x": 0.12302530632815058
+        },
+        {
+          "k": 0.13067192637171124,
+          "x": 0.16
+        },
+        {
+          "k": 0.0,
+          "x": 0.44655387595683305
+        },
+        {
+          "k": 0.0,
+          "x": 1.4
+        }
+      ],
+      []
+    ],
+    "sensor_order": [
+      "camera",
+      "lidar",
+      "imu"
+    ],
+    "separations": [],
+    "valid": true,
+    "wheel_bracket": {
+      "area_m2": 0.0007000000000000001,
+      "material": "steel_a36",
+      "outer_m": 0.04,
+      "second_moment_m4": 1.4583333333333335e-7,
+      "section_modulus_m3": 7.2916666666666674e-6,
+      "span_m": 0.4,
+      "wall_m": 0.005,
+      "yield_pa": 250000000.0,
+      "young_pa": 200000000000.0
+    }
+  },
+  "initial": {
+    "angular_rad_s": [
+      0.0,
+      0.0,
+      9.899999618530273
+    ],
+    "position_m": [
+      0.0,
+      4.259994983673096,
+      -23.0
+    ],
+    "rotation_xyzw": [
+      -0.12082674354314804,
+      -0.01590714231133461,
+      0.12955327332019806,
+      0.9840548038482666
+    ],
+    "velocity_mps": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "material_preset": "reference_v1",
+  "materials_sha256": "8f8a99109be870c54ab832660e3a12518ad1008dc66b4e232e1cfe446e19b34d",
+  "pending": 0,
+  "robot": "rover_mk1",
+  "robot_source": {
+    "definition_sha256": "4fbe31c6b9ada229b5365784227c17b816c32cfe54424d1e9c11bbce61734187",
+    "glb_sha256": "5473466c4bfaee50d22aea7009cea73b958c70d3739a7756a887c799ce2bcbec"
+  },
+  "seed": 12345,
+  "settings": {
+    "bracket": null,
+    "coupling_limit_ns": null,
+    "drop": {
+      "angular_rad_s": [
+        0.0,
+        0.0,
+        9.899999618530273
+      ],
+      "height_m": 2.0,
+      "material": null,
+      "pitch_deg": -14.0,
+      "roll_deg": 15.0,
+      "shape": "terrain",
+      "start_xz_m": [
+        0.0,
+        -23.0
+      ],
+      "velocity_mps": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "frame": {
+      "material": "aluminum_6061_t6",
+      "pulse_ms": 25.0,
+      "rigid_control": false,
+      "version": 1,
+      "wall_mm": 3
+    },
+    "mount_limit_ns": null,
+    "version": 1
+  },
+  "source": "B05 synthetic beam limits and equivalent loads, uncalibrated",
+  "substeps": 2,
+  "tick": 360,
+  "tick_hz": 120,
+  "transitions": [],
+  "version": 1,
+  "world": "forest",
+  "world_version": 1
+}

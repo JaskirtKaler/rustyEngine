@@ -1,7 +1,9 @@
 //! North-up map of the physical tiles around the rover. Drawing the last
 //! scan here never requests additional tiles or a new Rapier query.
-use super::{BORDER, DIM, PANEL, Telemetry};
+use super::{AQUA, BORDER, DIM, GOLD, PANEL, Telemetry};
 use crate::{
+    materials::MaterialId,
+    obstacles::{Change, patch, profile},
     sim_state::SurfaceType,
     world::{ObstacleKind, SIZE, Vertex},
 };
@@ -14,7 +16,13 @@ const SCAN: Color32 = Color32::from_rgb(213, 192, 255);
 const WIDTH: f32 = 272.;
 const SCALE: f32 = 4.; // pixels per metre
 
-fn tint(v: Vertex) -> Color32 {
+fn tint(v: Vertex, patch: Option<MaterialId>) -> Color32 {
+    match patch {
+        Some(MaterialId::Grass) => return Color32::from_rgb(23, 93, 68),
+        Some(MaterialId::Gravel) => return Color32::from_rgb(155, 144, 124),
+        Some(MaterialId::Mud) => return Color32::from_rgb(82, 62, 42),
+        _ => {}
+    }
     if v.water > v.height {
         return Color32::from_rgb(13, 105, 139);
     }
@@ -24,6 +32,40 @@ fn tint(v: Vertex) -> Color32 {
         SurfaceType::Mud => Color32::from_rgb(82, 62, 42),
         _ => Color32::from_rgb(34, green, 42),
     }
+}
+
+fn stone(material: MaterialId) -> Color32 {
+    if material == MaterialId::Sandstone {
+        Color32::from_rgb(211, 143, 87)
+    } else {
+        Color32::GRAY
+    }
+}
+
+/// Project released objects once, independently of either tile's residency.
+/// The trunk line follows the actual cylinder axis as the tree tips over.
+fn changed_symbol(change: &Change, center: egui::Pos2) -> Shape {
+    let object = &change.obstacle;
+    if object.kind == ObstacleKind::Boulder {
+        let r = (object.radius * SCALE).max(1.8);
+        return Shape::Vec(vec![
+            Shape::circle_filled(center, r, stone(change.profile.material)),
+            Shape::circle_stroke(center, r + 1., (1., GOLD)),
+        ]);
+    }
+    let axis = change.pose.rotation * Vec3::Y * (object.height * 0.5 * SCALE);
+    let offset = vec2(axis.x, axis.z);
+    Shape::Vec(vec![
+        Shape::line_segment(
+            [center - offset, center + offset],
+            ((2. * object.radius * SCALE).max(1.5), GOLD),
+        ),
+        Shape::circle_filled(
+            center + offset,
+            (object.height * 0.48).max(2.),
+            Color32::LIGHT_GREEN,
+        ),
+    ])
 }
 
 pub(super) fn show(ctx: &egui::Context, data: &Telemetry, full: f32) {
@@ -65,6 +107,7 @@ pub(super) fn show(ctx: &egui::Context, data: &Telemetry, full: f32) {
             };
             let mut terrain = egui::Mesh::default();
             let mut symbols = Vec::new();
+            let forest = data.preset.forest();
             for tile in &data.ground {
                 let chunk = &tile.0;
                 let start = chunk.coord.origin();
@@ -76,8 +119,9 @@ pub(super) fn show(ctx: &egui::Context, data: &Telemetry, full: f32) {
                 let row = n as u32 + 1;
                 for x in 0..=n {
                     for z in 0..=n {
-                        let p = project(start + Vec2::new(x as f32, z as f32));
-                        terrain.colored_vertex(p, tint(chunk.vertex(x, z)));
+                        let point = start + Vec2::new(x as f32, z as f32);
+                        let bed = forest.and_then(|f| patch(f, point)).map(|(m, _)| m);
+                        terrain.colored_vertex(project(point), tint(chunk.vertex(x, z), bed));
                     }
                 }
                 for x in 0..row - 1 {
@@ -93,7 +137,10 @@ pub(super) fn show(ctx: &egui::Context, data: &Telemetry, full: f32) {
                         continue;
                     }
                     symbols.push(if prop.kind == ObstacleKind::Boulder {
-                        Shape::circle_filled(p, (prop.radius * SCALE).max(1.8), Color32::GRAY)
+                        let material = forest.map_or(MaterialId::Granite, |f| {
+                            profile(f, &data.world, prop).material
+                        });
+                        Shape::circle_filled(p, (prop.radius * SCALE).max(1.8), stone(material))
                     } else {
                         let color = if prop.kind == ObstacleKind::Fir {
                             Color32::from_rgb(106, 192, 163)
@@ -107,6 +154,15 @@ pub(super) fn show(ctx: &egui::Context, data: &Telemetry, full: f32) {
                             Stroke::NONE,
                         )
                     });
+                }
+            }
+            for change in data.damage.edits.changes() {
+                let center = project(change.pose.translation.xz());
+                if rect
+                    .expand(change.obstacle.height * SCALE * 0.5)
+                    .contains(center)
+                {
+                    symbols.push(changed_symbol(change, center));
                 }
             }
             paint.add(Shape::mesh(terrain));
@@ -129,6 +185,25 @@ pub(super) fn show(ctx: &egui::Context, data: &Telemetry, full: f32) {
                 }
             }
             let p = rect.center();
+            let goal_color = data
+                .damage
+                .mission
+                .as_ref()
+                .map(|run| if run.reached { AQUA } else { GOLD });
+            if let Some(color) = goal_color {
+                let goal = project(crate::mission::GOAL_XZ);
+                let radius = crate::mission::RADIUS_M * SCALE;
+                if rect.shrink(radius).contains(goal) {
+                    paint.circle_stroke(goal, radius, (4., PANEL));
+                    paint.circle_stroke(goal, radius, (2., color));
+                } else {
+                    let d = goal - p;
+                    let tip = p + d * ((WIDTH * 0.5 - 4.) / d.x.abs().max(d.y.abs()));
+                    let v = d.normalized() * 17.;
+                    paint.arrow(tip - v, v, (4., PANEL));
+                    paint.arrow(tip - v, v, (2., color));
+                }
+            }
             let d = vec2(f.x, f.z).normalized();
             let side = vec2(-d.y, d.x);
             paint.add(Shape::convex_polygon(
@@ -138,13 +213,84 @@ pub(super) fn show(ctx: &egui::Context, data: &Telemetry, full: f32) {
             ));
             ui.horizontal(|ui| {
                 ui.colored_label(CAMERA, format!("Camera  {full:.0} m"));
-                ui.colored_label(
-                    SCAN,
-                    format!(
-                        "LiDAR  {} returns",
-                        data.lidar.beams().filter(|b| b.2).count()
-                    ),
-                );
+                let power = data.damage.power.as_deref();
+                if power.is_some_and(|p| !p.sensors.lidar) {
+                    ui.colored_label(GOLD, "LiDAR offline");
+                } else if power.is_some() && data.lidar.sample_tick.is_none() {
+                    ui.colored_label(DIM, "Awaiting scan");
+                } else {
+                    ui.colored_label(
+                        SCAN,
+                        format!(
+                            "LiDAR  {} returns",
+                            data.lidar.beams().filter(|b| b.2).count()
+                        ),
+                    );
+                }
+                if let Some(color) = goal_color {
+                    ui.colored_label(color, "Goal");
+                }
             });
         });
+}
+
+#[test]
+fn map_tracks_both_impacts_while_the_camera_is_elsewhere() {
+    use crate::{
+        plugins::{
+            forest_view::{VisualChunks, w04::viewer},
+            robot::DriveInput,
+        },
+        sim_state::SimControl,
+    };
+    use bevy::ecs::system::RunSystemOnce;
+    let (mut app, camera) = viewer();
+    app.world_mut().entity_mut(camera).insert((
+        bevy_egui::PrimaryEguiContext,
+        Transform::from_xyz(384., 8., 0.),
+    ));
+    app.world_mut().resource_mut::<DriveInput>().throttle = 1.;
+    app.world_mut().resource_mut::<SimControl>().paused = false;
+    for _ in 0..300 {
+        app.update();
+    }
+    assert_eq!(app.world().resource::<VisualChunks>().changed_count(), 0);
+    app.world_mut()
+        .run_system_once(|data: Telemetry| {
+            let ctx = egui::Context::default();
+            let paint = || {
+                let mut output = ctx.run_ui(default(), |ui| show(ui.ctx(), &data, 25.));
+                output.textures_delta.clear(); // No GPU texture manager in this test.
+                output.shapes
+            };
+            let _ = paint(); // Window sizing pass.
+            let mut markers = Vec::new();
+            for clipped in paint() {
+                let Shape::Vec(parts) = clipped.shape else {
+                    continue;
+                };
+                let center = match &parts[..] {
+                    [Shape::Circle(stone), Shape::Circle(_)] => stone.center,
+                    [Shape::LineSegment { points, .. }, Shape::Circle(_)] => {
+                        points[0].lerp(points[1], 0.5)
+                    }
+                    _ => continue,
+                };
+                let d = (center - clipped.clip_rect.center()) / SCALE;
+                markers.push(data.chassis.0.translation.xz() + Vec2::new(d.x, d.y));
+            }
+            assert_eq!(data.damage.edits.changes().len(), 2);
+            assert_eq!(markers.len(), 2);
+            for (change, marker) in data.damage.edits.changes().zip(markers) {
+                assert!(marker.distance(change.pose.translation.xz()) < 0.02);
+                assert!(
+                    data.ground.iter().all(|tile| !tile
+                        .0
+                        .obstacles
+                        .iter()
+                        .any(|o| o.id == change.key.id))
+                );
+            }
+        })
+        .unwrap();
 }

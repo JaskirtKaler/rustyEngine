@@ -1,0 +1,213 @@
+{
+  "attached_mass_kg": 112.0,
+  "controls": {
+    "throttle": 1.0,
+    "turn": 0.0
+  },
+  "events": [],
+  "events_evicted": 0,
+  "initial": {
+    "angular_rad_s": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "position_m": [
+      0.0,
+      2.9200000762939453,
+      6.0
+    ],
+    "rotation_xyzw": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "velocity_mps": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "material_preset": "reference_v1",
+  "materials_sha256": "8f8a99109be870c54ab832660e3a12518ad1008dc66b4e232e1cfe446e19b34d",
+  "pending": 0,
+  "robot": "rover_mk1",
+  "robot_source": {
+    "definition_sha256": "4fbe31c6b9ada229b5365784227c17b816c32cfe54424d1e9c11bbce61734187",
+    "glb_sha256": "5473466c4bfaee50d22aea7009cea73b958c70d3739a7756a887c799ce2bcbec"
+  },
+  "seed": 12345,
+  "settings": {
+    "bracket": null,
+    "coupling_limit_ns": null,
+    "drop": null,
+    "mount_limit_ns": null,
+    "version": 1,
+    "water": {
+      "breach_limit_ns": null,
+      "coating": "scratched",
+      "connector_protected": true,
+      "density_kg_m3": null,
+      "fluid": "freshwater",
+      "history": [],
+      "powered": true,
+      "seal_breached": false,
+      "temperature_c": null,
+      "version": 1
+    }
+  },
+  "source": "C06 synthetic water exposure, uncalibrated",
+  "substeps": 2,
+  "tick": 1920,
+  "tick_hz": 120,
+  "transitions": [],
+  "version": 1,
+  "water": {
+    "applied_water_kg": 0.0,
+    "breach_event": null,
+    "breach_impulse_ns": null,
+    "breach_tick": null,
+    "coating": "scratched",
+    "connector_protected": true,
+    "displaced_l": 0.0,
+    "drag_n": 0.0,
+    "drained_l": 0.0,
+    "drive_ticks": 1920,
+    "evaporated_l": 0.0,
+    "fault_input": false,
+    "fault_input_s": 0.0,
+    "fluid": {
+      "chloride_g_kg": 0.0,
+      "conductivity_s_m": 0.05000000074505806,
+      "density_kg_m3": 1000.0,
+      "drag": 0.8999999761581421,
+      "kind": "freshwater",
+      "salinity_g_kg": 0.0,
+      "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+      "temperature_c": 20.0,
+      "version": 1
+    },
+    "free_flood_l": 0.0,
+    "history_s": 0,
+    "ingress_l": 0.0,
+    "interior": {
+      "depth_m": 0.0,
+      "exposure_index": 0.0,
+      "film_s": 0.0,
+      "first_wet_tick": null,
+      "last_wet_tick": null,
+      "max_depth_m": 0.0,
+      "normal_up": 1.0,
+      "residue_g": 0.0,
+      "wet": false,
+      "wet_s": 0.0,
+      "wettings": 0
+    },
+    "lift_n": 0.0,
+    "model": {
+      "alloy": "aluminum_6061_t6",
+      "capacity_l": 6.0,
+      "force_sample": "Hull and pod lift and drag before solve, wheel support from final substep. Water mass and impact breach apply next tick.",
+      "free_flood_capacity_l": 2.0,
+      "history": "Upright stationary pod, 1 s intervals. History precedes tick 0. Driving samples at 120 Hz.",
+      "mechanism": "chloride pitting exposure only, synthetic, no section loss or lifetime estimate",
+      "mounts": [
+        {
+          "outward_normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "position_m": [
+            0.0,
+            -0.4399999976158142,
+            -0.10000000149011612
+          ]
+        },
+        {
+          "outward_normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "position_m": [
+            0.0,
+            0.1599999964237213,
+            0.1599999964237213
+          ]
+        },
+        {
+          "outward_normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "position_m": [
+            0.20000000298023224,
+            -0.4300000071525574,
+            0.05999999865889549
+          ]
+        }
+      ],
+      "port_order": [
+        "seam",
+        "membrane_vent",
+        "connector"
+      ],
+      "version": 1
+    },
+    "peak_drag_n": 49.985477447509766,
+    "peak_lift_n": 31.71450424194336,
+    "peak_water_l": 0.0,
+    "ports": [
+      {
+        "depth_m": 0.0,
+        "exposure_index": 0.0,
+        "film_s": 7.491666666666869,
+        "first_wet_tick": 1239,
+        "last_wet_tick": 1379,
+        "max_depth_m": 0.04319113492965698,
+        "normal_up": -0.9807787537574768,
+        "residue_g": 0.0,
+        "wet": false,
+        "wet_s": 1.1749999999999983,
+        "wettings": 1
+      },
+      {
+        "depth_m": 0.0,
+        "exposure_index": 0.0,
+        "film_s": 0.0,
+        "first_wet_tick": null,
+        "last_wet_tick": null,
+        "max_depth_m": 0.0,
+        "normal_up": 0.9807787537574768,
+        "residue_g": 0.0,
+        "wet": false,
+        "wet_s": 0.0,
+        "wettings": 0
+      },
+      {
+        "depth_m": 0.0,
+        "exposure_index": 0.0,
+        "film_s": 0.0,
+        "first_wet_tick": null,
+        "last_wet_tick": null,
+        "max_depth_m": 0.03206184506416321,
+        "normal_up": 0.0016455372096970677,
+        "residue_g": 0.0,
+        "wet": false,
+        "wet_s": 0.0,
+        "wettings": 0
+      }
+    ],
+    "powered": true,
+    "seal_breached": false,
+    "valid": true,
+    "water_kg": 0.0,
+    "water_l": 0.0,
+    "wheel_support_n": 1290.6915283203125
+  },
+  "world": "forest",
+  "world_version": 1
+}

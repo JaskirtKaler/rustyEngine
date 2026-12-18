@@ -2,13 +2,15 @@ use super::{
     DamageConfig, DamageState, Effect, Transition,
     config::Settings,
     fixture::Target,
-    substeps::{Contact, Samples},
+    substeps::{Contact, SUBSTEP_DT, Samples},
 };
 use crate::{
     WorldConfig,
-    materials::MaterialId,
+    materials::{MaterialId, MaterialRegistry},
+    obstacles::{self, ChangedProp, Decision, ObstacleKey},
     plugins::{contacts::ColliderMaterial, robot::Wheel, streaming::ObstacleBatch},
-    sim_state::{DT, SimControl},
+    sim_state::SimControl,
+    world::Obstacle,
 };
 use bevy::prelude::*;
 use serde::Serialize;
@@ -45,20 +47,14 @@ impl Part {
 }
 
 /// All bed triangles share a single identity across physical tile boundaries.
-/// Obstacle indices refer to the immutable generator's local subshape order.
+/// Obstacle IDs belong to their original tile even after a body rolls away.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Object {
     Terrain,
     Fixture,
-    Obstacle {
-        tile_x: i32,
-        tile_z: i32,
-        index: u32,
-    },
-    Barrier {
-        center_mm: [i32; 3],
-    },
+    Obstacle { tile_x: i32, tile_z: i32, id: u64 },
+    Barrier { center_mm: [i32; 3] },
     Debris(Part),
 }
 
@@ -79,6 +75,8 @@ pub struct Impact {
     pub mount_impulse_ns: Option<f32>,
     /// Diagnostic only. Rapier's last solver iteration is not a total.
     pub last_iteration_ns: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub obstacle: Option<Decision>,
 }
 
 type Supports<'w, 's> = Query<
@@ -88,6 +86,7 @@ type Supports<'w, 's> = Query<
         &'static ColliderMaterial,
         &'static Transform,
         Option<&'static ObstacleBatch>,
+        Option<&'static ChangedProp>,
         Has<Target>,
     ),
 >;
@@ -97,7 +96,7 @@ type Supports<'w, 's> = Query<
 pub(super) fn reduce(
     clock: Res<SimControl>,
     config: Res<DamageConfig>,
-    world: Res<WorldConfig>,
+    (world, materials): (Res<WorldConfig>, Res<MaterialRegistry>),
     samples: Res<Samples>,
     wheels: Query<&Wheel>,
     supports: Supports,
@@ -105,19 +104,31 @@ pub(super) fn reduce(
 ) {
     let mut contacts = Vec::new();
     for c in &samples.contacts {
-        let Ok((surface, pose, batch, target)) = supports.get(c.other) else {
+        let Ok((surface, pose, batch, changed, target)) = supports.get(c.other) else {
             continue;
         };
         let part = wheels.get(c.part).map_or(Part::Chassis, Part::wheel);
+        let object = if let Some(batch) = batch {
+            let o = batch.1[c.subshape as usize];
+            Some((
+                ObstacleKey {
+                    home: batch.0,
+                    id: o.id,
+                },
+                o,
+            ))
+        } else {
+            changed.and_then(|prop| state.edits.get(prop.0).map(|c| (prop.0, c.obstacle)))
+        };
         let other = if let Ok(wheel) = wheels.get(c.other) {
             Object::Debris(Part::wheel(wheel))
         } else if target {
             Object::Fixture
-        } else if let Some(batch) = batch {
+        } else if let Some((key, _)) = object {
             Object::Obstacle {
-                tile_x: batch.0.x,
-                tile_z: batch.0.z,
-                index: c.subshape,
+                tile_x: key.home.x,
+                tile_z: key.home.z,
+                id: key.id,
             }
         } else if matches!(surface, ColliderMaterial::Terrain) {
             Object::Terrain
@@ -127,13 +138,15 @@ pub(super) fn reduce(
             }
         };
         let solid = match surface {
-            ColliderMaterial::Terrain => world.sample(c.point.x, c.point.z).bed,
+            ColliderMaterial::Terrain => {
+                obstacles::surface(&config, world.sample(c.point.x, c.point.z), c.point).0
+            }
             ColliderMaterial::Solid(id) => *id,
             ColliderMaterial::Compound(ids) => ids[c.subshape as usize],
         };
-        contacts.push(((part, other), solid, c));
+        contacts.push(((part, other), solid, c, object));
     }
-    contacts.sort_unstable_by(|(k, _, a), (l, _, b)| {
+    contacts.sort_unstable_by(|(k, _, a, _), (l, _, b, _)| {
         (a.substep, k)
             .cmp(&(b.substep, l))
             .then_with(|| b.impulse_ns.total_cmp(&a.impulse_ns))
@@ -142,18 +155,18 @@ pub(super) fn reduce(
             .then_with(|| a.point.z.total_cmp(&b.point.z))
     });
     let tick = clock.tick + 1;
-    let mut onsets: Vec<Impact> = Vec::new();
+    let mut onsets: Vec<(Impact, Option<(ObstacleKey, Obstacle)>)> = Vec::new();
     for group in contacts.chunk_by(|a, b| a.0 == b.0 && a.2.substep == b.2.substep) {
-        let (key, material, hit) = group[0];
+        let (key, material, hit, object) = group[0];
         let index = clock.tick * 2 + u64::from(hit.substep);
         let previous = state.active.insert(key, index);
         let closing = group
             .iter()
-            .map(|(_, _, c)| c.closing_mps)
+            .map(|(_, _, c, _)| c.closing_mps)
             .fold(0., f32::max);
-        let impulse = group.iter().map(|(_, _, c)| c.impulse_ns).sum::<f32>();
+        let impulse = group.iter().map(|(_, _, c, _)| c.impulse_ns).sum::<f32>();
         let (part, other) = key;
-        if let Some(event) = onsets.iter_mut().find(|e| (e.part, e.other) == key) {
+        if let Some((event, _)) = onsets.iter_mut().find(|(e, _)| (e.part, e.other) == key) {
             event.add(hit, impulse, &samples);
         } else if closing >= MIN_CLOSING_MPS
             && previous.is_none_or(|last| index - last > SEPARATION_STEPS)
@@ -173,15 +186,25 @@ pub(super) fn reduce(
                 interval_s: 0.,
                 mount_impulse_ns: None,
                 last_iteration_ns: None,
+                obstacle: None,
             };
             event.add(hit, impulse, &samples);
-            onsets.push(event);
+            onsets.push((event, object));
         }
     }
     state
         .active
         .retain(|_, last| tick * 2 - *last < SEPARATION_STEPS);
-    for event in onsets {
+    for (mut event, object) in onsets {
+        if let Some(forest) = config.forest()
+            && let Some((key, o)) = object
+        {
+            let spec = state.edits.get(key).map_or_else(
+                || obstacles::profile_with_materials(forest, &world, &o, &materials),
+                |c| c.profile,
+            );
+            event.obstacle = Some(state.edits.plan(spec, key, o, &event));
+        }
         state.record(event, config.0.as_ref().unwrap());
     }
 }
@@ -189,7 +212,7 @@ pub(super) fn reduce(
 impl Impact {
     fn add(&mut self, c: &Contact, impulse: f32, samples: &Samples) {
         self.normal_impulse_ns += impulse;
-        self.interval_s += DT * 0.5;
+        self.interval_s += SUBSTEP_DT;
         if self.part != Part::Chassis {
             *self.mount_impulse_ns.get_or_insert(0.) += samples.reaction_ns(c.part, c.substep);
             self.last_iteration_ns = Some(samples.last_iteration_ns(c.part, c.substep));
@@ -252,6 +275,7 @@ impl DamageState {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::sim_state::DT;
 
     #[test]
     fn seams_sustained_support_separation_and_eviction() {
@@ -259,6 +283,7 @@ mod tests {
         app.init_resource::<DamageState>()
             .init_resource::<SimControl>()
             .init_resource::<WorldConfig>()
+            .init_resource::<MaterialRegistry>()
             .init_resource::<Samples>()
             .insert_resource(DamageConfig::from_json(r#"{"version":1}"#).unwrap())
             .add_systems(FixedUpdate, reduce);

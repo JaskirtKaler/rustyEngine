@@ -1,0 +1,549 @@
+{
+  "after_coast_1s": {
+    "aux_wh": 0.0333333333333333,
+    "balance_error_wh": 2.275957200481571e-15,
+    "brake_wh": 0.0,
+    "delivered_nm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "depleted_tick": null,
+    "draw_w": 60.0,
+    "forward": [
+      0.0046939426101744175,
+      4.424944563652389e-6,
+      -0.9999890327453613
+    ],
+    "grade": -0.0,
+    "heat_error_j": 5.115907697472721e-13,
+    "initial_wh": 204.0,
+    "loss_wh": 0.11340058066559006,
+    "motor_c": [
+      21.1819248235104,
+      20.92203805949846,
+      21.695872670678593,
+      21.700510371721595
+    ],
+    "peak_w": 1799.9999999988468,
+    "position_m": [
+      0.03109782189130783,
+      2.919851541519165,
+      -0.035194553434848785
+    ],
+    "protection": {
+      "events": [],
+      "events_evicted": 0,
+      "left_latch_tick": null,
+      "left_latched": false,
+      "lidar_gap_ticks": 0,
+      "lidar_trip": false,
+      "lidar_trips": 0
+    },
+    "remaining_wh": 203.52338660861912,
+    "requested_nm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "shaft_wh": 0.32987947738196793,
+    "shutdown_wh": 0.0,
+    "speed_mps": 3.612338066101074,
+    "supply_limited_ticks": 42,
+    "tick": 240,
+    "used_wh": 0.47661339138089354
+  },
+  "both_180": {
+    "aux_wh": 0.024999999999999963,
+    "balance_error_wh": 0.0,
+    "brake_wh": 0.0,
+    "delivered_nm": [
+      8.38152763420726,
+      8.389799328598201,
+      8.402936192636389,
+      8.419935596698679
+    ],
+    "depleted_tick": null,
+    "draw_w": 604.3254701636141,
+    "forward": [
+      0.004418710246682167,
+      -0.00010208666208200157,
+      -0.9999903440475464
+    ],
+    "grade": -0.0,
+    "heat_error_j": -2.8421709430404007e-13,
+    "initial_wh": 204.0,
+    "loss_wh": 0.1307105493875932,
+    "motor_c": [
+      21.513377425573232,
+      21.235585851067757,
+      22.063104534222326,
+      22.067729670976057
+    ],
+    "peak_w": 1799.9999999988468,
+    "position_m": [
+      0.022725585848093033,
+      2.91968035697937,
+      1.6190658807754517
+    ],
+    "protection": {
+      "events": [],
+      "events_evicted": 0,
+      "left_latch_tick": null,
+      "left_latched": false,
+      "lidar_gap_ticks": 0,
+      "lidar_trip": false,
+      "lidar_trips": 0
+    },
+    "remaining_wh": 203.42327323634026,
+    "requested_nm": [
+      8.38152763420726,
+      8.389799328598201,
+      8.402936192636389,
+      8.419935596698679
+    ],
+    "shaft_wh": 0.4210162142721448,
+    "shutdown_wh": 0.0,
+    "speed_mps": 4.378726959228516,
+    "supply_limited_ticks": 42,
+    "tick": 180,
+    "used_wh": 0.576726763659738
+  },
+  "empty": {
+    "end": {
+      "aux_wh": 0.0,
+      "balance_error_wh": 0.0,
+      "brake_wh": 0.0,
+      "delivered_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depleted_tick": 0,
+      "draw_w": 0.0,
+      "forward": [
+        0.00010062960063805804,
+        6.57063949915937e-8,
+        -1.0
+      ],
+      "grade": -0.0,
+      "heat_error_j": 0.0,
+      "initial_wh": 0.0,
+      "loss_wh": 0.0,
+      "motor_c": [
+        20.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "peak_w": 0.0,
+      "position_m": [
+        0.001065306132659316,
+        2.9197795391082764,
+        6.0
+      ],
+      "protection": {
+        "events": [],
+        "events_evicted": 0,
+        "left_latch_tick": null,
+        "left_latched": false,
+        "lidar_gap_ticks": 0,
+        "lidar_trip": false,
+        "lidar_trips": 0
+      },
+      "remaining_wh": 0.0,
+      "requested_nm": [
+        95.00153599759231,
+        95.00121267186606,
+        95.00152335078198,
+        95.00145533641877
+      ],
+      "shaft_wh": 0.0,
+      "shutdown_wh": 0.0,
+      "speed_mps": -0.00008197555143851787,
+      "supply_limited_ticks": 0,
+      "tick": 3600,
+      "used_wh": 0.0
+    },
+    "imu_missing_ticks": 3600,
+    "last_action_ticks": 12,
+    "lidar_first_fresh": null,
+    "lidar_first_missing": 1,
+    "lidar_missing_ticks": 3600,
+    "result": "time_limit",
+    "reward": 0.0
+  },
+  "idle_60s": {
+    "aux_wh": 1.0000000000001874,
+    "balance_error_wh": -5.46229728115577e-14,
+    "brake_wh": 0.0,
+    "delivered_nm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "depleted_tick": null,
+    "draw_w": 60.0,
+    "forward": [
+      0.0002377050113864243,
+      -0.00003851419023703784,
+      -1.0
+    ],
+    "grade": -0.0,
+    "heat_error_j": 0.0,
+    "initial_wh": 204.0,
+    "loss_wh": 0.0,
+    "motor_c": [
+      20.0,
+      20.0,
+      20.0,
+      20.0
+    ],
+    "peak_w": 60.0,
+    "position_m": [
+      0.001008337363600731,
+      2.9197874069213867,
+      6.066281318664551
+    ],
+    "protection": {
+      "events": [],
+      "events_evicted": 0,
+      "left_latch_tick": null,
+      "left_latched": false,
+      "lidar_gap_ticks": 0,
+      "lidar_trip": false,
+      "lidar_trips": 0
+    },
+    "remaining_wh": 202.99999999999986,
+    "requested_nm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "shaft_wh": 0.0,
+    "shutdown_wh": 0.0,
+    "speed_mps": -0.0034343127626925707,
+    "supply_limited_ticks": 0,
+    "tick": 7200,
+    "used_wh": 1.0000000000001328
+  },
+  "launch_1s": {
+    "aux_wh": 0.016666666666666642,
+    "balance_error_wh": -3.885780586188048e-16,
+    "brake_wh": 0.0,
+    "delivered_nm": [
+      18.68875645810067,
+      18.741506252159297,
+      18.729196859557078,
+      18.773554160474987
+    ],
+    "depleted_tick": null,
+    "draw_w": 1159.8996399771854,
+    "forward": [
+      0.004693704657256603,
+      -0.00010340097651351243,
+      -0.9999890327453613
+    ],
+    "grade": -0.0,
+    "heat_error_j": 5.115907697472721e-13,
+    "initial_wh": 204.0,
+    "loss_wh": 0.11340058066559006,
+    "motor_c": [
+      21.35050372056921,
+      21.053549096431272,
+      21.937756366399697,
+      21.943055546507292
+    ],
+    "peak_w": 1799.9999999988468,
+    "position_m": [
+      0.012434576638042927,
+      2.919792652130127,
+      3.7022340297698975
+    ],
+    "protection": {
+      "events": [],
+      "events_evicted": 0,
+      "left_latch_tick": null,
+      "left_latched": false,
+      "lidar_gap_ticks": 0,
+      "lidar_trip": false,
+      "lidar_trips": 0
+    },
+    "remaining_wh": 203.54005327528577,
+    "requested_nm": [
+      18.68875645810067,
+      18.741506252159297,
+      18.729196859557078,
+      18.773554160474987
+    ],
+    "shaft_wh": 0.32987947738196793,
+    "shutdown_wh": 0.0,
+    "speed_mps": 3.8651342391967773,
+    "supply_limited_ticks": 42,
+    "tick": 120,
+    "used_wh": 0.45994672471422426
+  },
+  "left_open_180": {
+    "aux_wh": 0.024999999999999963,
+    "balance_error_wh": 1.1102230246251565e-16,
+    "brake_wh": 0.0,
+    "delivered_nm": [
+      0.0,
+      28.845303941491693,
+      0.0,
+      28.9510451271085
+    ],
+    "depleted_tick": null,
+    "draw_w": 821.2626801374072,
+    "forward": [
+      -0.07463940232992172,
+      0.000028887212465633638,
+      -0.9972105622291565
+    ],
+    "grade": -0.0,
+    "heat_error_j": -1.1368683772161603e-13,
+    "initial_wh": 204.0,
+    "loss_wh": 0.10226000111557666,
+    "motor_c": [
+      20.0,
+      22.253651450751747,
+      20.0,
+      23.22660194886283
+    ],
+    "peak_w": 1072.506535873962,
+    "position_m": [
+      -0.2151620090007782,
+      2.9198782444000244,
+      3.130403518676758
+    ],
+    "protection": {
+      "events": [],
+      "events_evicted": 0,
+      "left_latch_tick": null,
+      "left_latched": false,
+      "lidar_gap_ticks": 0,
+      "lidar_trip": false,
+      "lidar_trips": 0
+    },
+    "remaining_wh": 203.5968221220513,
+    "requested_nm": [
+      29.52714342469858,
+      28.845303941491693,
+      29.450535877559105,
+      28.9510451271085
+    ],
+    "shaft_wh": 0.2759178768331207,
+    "shutdown_wh": 0.0,
+    "speed_mps": 3.337590456008911,
+    "supply_limited_ticks": 0,
+    "tick": 180,
+    "used_wh": 0.4031778779486974
+  },
+  "locked_1s": {
+    "aux_wh": 0.016666666666666642,
+    "balance_error_wh": 2.220446049250313e-16,
+    "brake_wh": 0.0,
+    "delivered_nm": [
+      92.12895399349479,
+      92.12895399349479,
+      92.12895399349479,
+      92.12895399349479
+    ],
+    "depleted_tick": null,
+    "draw_w": 962.8514567733993,
+    "forward": [
+      -0.0,
+      -0.0,
+      -1.0
+    ],
+    "grade": -0.0,
+    "heat_error_j": 6.821210263296962e-13,
+    "initial_wh": 204.0,
+    "loss_wh": 0.2508492426428547,
+    "motor_c": [
+      23.52265833118129,
+      23.52265833118129,
+      23.52265833118129,
+      23.52265833118129
+    ],
+    "peak_w": 963.2639999999997,
+    "position_m": [
+      0.0,
+      2.9198548793792725,
+      6.0
+    ],
+    "protection": {
+      "events": [],
+      "events_evicted": 0,
+      "left_latch_tick": null,
+      "left_latched": false,
+      "lidar_gap_ticks": 0,
+      "lidar_trip": false,
+      "lidar_trips": 0
+    },
+    "remaining_wh": 203.7324840906905,
+    "requested_nm": [
+      95.00000238418579,
+      95.00000238418579,
+      95.00000238418579,
+      95.00000238418579
+    ],
+    "shaft_wh": 0.0,
+    "shutdown_wh": 0.0,
+    "speed_mps": -0.0,
+    "supply_limited_ticks": 0,
+    "tick": 120,
+    "used_wh": 0.26751590930952157
+  },
+  "low": {
+    "end": {
+      "aux_wh": 0.004583333333333336,
+      "balance_error_wh": 1.4904744105592727e-14,
+      "brake_wh": 0.0,
+      "delivered_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depleted_tick": 33,
+      "draw_w": 0.0,
+      "forward": [
+        0.002586076268926263,
+        0.0000136271728479187,
+        -0.9999966621398926
+      ],
+      "grade": -0.0,
+      "heat_error_j": 0.0,
+      "initial_wh": 0.12,
+      "loss_wh": 0.040066063591383996,
+      "motor_c": [
+        20.00842293405871,
+        20.00690027576793,
+        20.014709155285644,
+        20.014754087262435
+      ],
+      "peak_w": 1680.095863795857,
+      "position_m": [
+        0.008124916814267635,
+        2.9197590351104736,
+        0.4486713111400604
+      ],
+      "protection": {
+        "events": [],
+        "events_evicted": 0,
+        "left_latch_tick": null,
+        "left_latched": false,
+        "lidar_gap_ticks": 0,
+        "lidar_trip": false,
+        "lidar_trips": 0
+      },
+      "remaining_wh": 0.0,
+      "requested_nm": [
+        94.94423375682021,
+        94.94383541881396,
+        94.94462080828313,
+        94.94362042004303
+      ],
+      "shaft_wh": 0.07535060307526775,
+      "shutdown_wh": 0.0,
+      "speed_mps": 0.002872670302167535,
+      "supply_limited_ticks": 15,
+      "tick": 3600,
+      "used_wh": 0.12
+    },
+    "imu_missing_ticks": 3568,
+    "last_action_ticks": 12,
+    "lidar_first_fresh": null,
+    "lidar_first_missing": 33,
+    "lidar_missing_ticks": 3568,
+    "result": "time_limit",
+    "reward": 0.08673954010009766
+  },
+  "robot": "rover_mk1",
+  "seed": 12345,
+  "task": "reach_north_v1",
+  "tick_hz": 120,
+  "wet": {
+    "end": {
+      "aux_wh": 0.24864583333334211,
+      "balance_error_wh": -7.993605777301127e-15,
+      "brake_wh": 0.36989804109375535,
+      "delivered_nm": [
+        19.25393454871096,
+        19.224088197609944,
+        19.31228034485298,
+        19.194752221226736
+      ],
+      "depleted_tick": null,
+      "draw_w": 1184.1956516130456,
+      "forward": [
+        -0.009653455577790737,
+        0.19546447694301605,
+        -0.9806633591651917
+      ],
+      "grade": 0.19788773357868195,
+      "heat_error_j": 2.5920599000528455e-11,
+      "initial_wh": 204.0,
+      "loss_wh": 0.937947479514243,
+      "motor_c": [
+        26.102684577119202,
+        25.366403438472613,
+        26.09790860592325,
+        27.012164547438047
+      ],
+      "peak_w": 1799.9999999988468,
+      "position_m": [
+        0.192379429936409,
+        2.118896007537842,
+        -56.02491760253906
+      ],
+      "protection": {
+        "events": [
+          {
+            "change": "lidar_trip",
+            "effective_tick": 1255,
+            "source_tick": 1254
+          },
+          {
+            "change": "lidar_restored",
+            "effective_tick": 1742,
+            "source_tick": 1741
+          }
+        ],
+        "events_evicted": 0,
+        "left_latch_tick": null,
+        "left_latched": false,
+        "lidar_gap_ticks": 487,
+        "lidar_trip": false,
+        "lidar_trips": 1
+      },
+      "remaining_wh": 200.87699833819883,
+      "requested_nm": [
+        19.25393454871096,
+        19.224088197609944,
+        19.31228034485298,
+        19.194752221226736
+      ],
+      "shaft_wh": 1.936408348953586,
+      "shutdown_wh": 0.0,
+      "speed_mps": 3.829561710357666,
+      "supply_limited_ticks": 42,
+      "tick": 1912,
+      "used_wh": 3.1230016618011627
+    },
+    "imu_missing_ticks": 0,
+    "last_action_ticks": 4,
+    "lidar_first_fresh": 1753,
+    "lidar_first_missing": 1255,
+    "lidar_missing_ticks": 498,
+    "result": "goal",
+    "reward": 1.9689932893961668
+  },
+  "world": "forest"
+}

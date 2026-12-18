@@ -20,7 +20,7 @@ pub(super) struct Definition {
     wheel: Wheels,
     motor: Motor,
     mounts: Mounts,
-    parts: Vec<mass::Part>,
+    pub(super) parts: Vec<mass::Part>,
 }
 
 #[derive(Deserialize)]

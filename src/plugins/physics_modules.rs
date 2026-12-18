@@ -9,6 +9,7 @@ use super::{
     robot::{Rover, Wheel, center_of_mass},
 };
 use crate::{
+    damage::{DamageConfig, DamageState},
     materials::{MaterialId, MaterialRegistry},
     robotics::Robot,
     sim_state::{DT, SimConfig, SimSet, SurfaceParams},
@@ -122,7 +123,8 @@ fn wheel_loads(
     config: Res<SimConfig>,
     registry: Res<MaterialRegistry>,
     robot: Res<Robot>,
-    state: Res<crate::damage::DamageState>,
+    state: Res<DamageState>,
+    preset: Res<DamageConfig>,
     mut wheels: Query<TireLoad<'_>, With<Wheel>>,
 ) {
     for (detached, pose, velocity, mut tire, mut hooks, mut friction, mut load, mut impulse) in
@@ -130,8 +132,8 @@ fn wheel_loads(
     {
         let p = pose.translation;
         let patch = world.sample(p.x, p.z);
-        let condition = patch.condition_at(patch.height);
-        let surface = registry.tire(patch.bed, condition, &config);
+        let (bed, condition) = crate::obstacles::surface(&preset, patch, p.with_y(patch.height));
+        let surface = registry.tire(bed, condition, &config);
         let (height, normal) = (patch.height, patch.normal);
         tire.slip = slip_fraction(velocity, normal, robot.radius);
         // Rapier disables contact recycling for hooked pairs. Keep the
@@ -140,19 +142,22 @@ fn wheel_loads(
         let edge = pose.right() * (robot.width * 0.5);
         let split = [p - edge, p + edge].into_iter().any(|at| {
             let side = world.sample(at.x, at.z);
-            side.bed != patch.bed || side.condition_at(side.height) != condition
+            crate::obstacles::surface(&preset, side, at.with_y(side.height)) != (bed, condition)
         }) || tire.pairs.iter().any(|contact| !contact.terrain)
-            || registry.tire_restitution(patch.bed, condition) != 0.;
+            || registry.tire_restitution(bed, condition) != 0.;
         hooks.set_if_neq(if split {
             ActiveHooks::MODIFY_SOLVER_CONTACTS
         } else {
             ActiveHooks::empty()
         });
-        tire.bed_pair = (!split).then_some((patch.bed, condition));
+        tire.bed_pair = (!split).then_some((bed, condition));
         friction.coefficient = grip(surface, tire.slip);
         load.force = patch.fluid.map_or(Vec3::ZERO, |fluid| {
             let wet = submerged(p.y, 2.0 * robot.radius, fluid);
-            let (density, cd) = fluid_parameters(&registry, &config, fluid.material);
+            let (density, cd) = state.water.as_ref().filter(|w| w.valid).map_or_else(
+                || fluid_parameters(&registry, &config, fluid.material),
+                |w| (w.fluid.density_kg_m3, w.fluid.drag),
+            );
             drag(
                 density,
                 cd,
@@ -190,11 +195,32 @@ fn hull_loads(
     config: Res<SimConfig>,
     registry: Res<MaterialRegistry>,
     robot: Res<Robot>,
+    mut damage: ResMut<DamageState>,
     mut hulls: Query<(&Transform, &Velocity, &mut ExternalForce), With<Rover>>,
 ) {
     for (pose, velocity, mut load) in &mut hulls {
-        *load = hull_force(&world, &config, &registry, &robot, pose, velocity);
+        *load = if let Some(w) = damage.water.as_mut().filter(|w| w.valid) {
+            wind(&config, &robot, pose, velocity)
+                + crate::degradation::loads(&world, &robot, pose, velocity, config.gravity, w)
+        } else {
+            hull_force(&world, &config, &registry, &robot, pose, velocity)
+        };
     }
+}
+
+fn wind(config: &SimConfig, robot: &Robot, pose: &Transform, velocity: &Velocity) -> ExternalForce {
+    let center = center_of_mass(robot, pose);
+    let speed = velocity.linear_velocity_at_point(pose.translation, center);
+    ExternalForce::at_point(
+        drag(
+            1.225,
+            1.,
+            robot.hull_size.x * robot.hull_size.y,
+            speed - config.wind,
+        ),
+        pose.translation,
+        center,
+    )
 }
 
 /// Each probe represents one quarter of an upright rectangular displacement
@@ -209,12 +235,7 @@ fn hull_force(
 ) -> ExternalForce {
     let center = center_of_mass(robot, pose);
     let frontal_area = robot.hull_size.x * robot.hull_size.y;
-    let speed = velocity.linear_velocity_at_point(pose.translation, center);
-    let mut total = ExternalForce::at_point(
-        drag(1.225, 1.0, frontal_area, speed - config.wind),
-        pose.translation,
-        center,
-    );
+    let mut total = wind(config, robot, pose, velocity);
     let volume = robot.hull_size.element_product();
     for x in [-0.25, 0.25] {
         for z in [-0.25, 0.25] {
@@ -377,7 +398,8 @@ mod tests {
             .init_resource::<Robot>()
             .init_resource::<SimConfig>()
             .init_resource::<MaterialRegistry>()
-            .init_resource::<crate::damage::DamageState>()
+            .init_resource::<DamageConfig>()
+            .init_resource::<DamageState>()
             .add_systems(FixedUpdate, wheel_loads);
         let world = app.world_mut();
         let radius = world.resource::<Robot>().radius;

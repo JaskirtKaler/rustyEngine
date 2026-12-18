@@ -1,0 +1,368 @@
+{
+  "attached_mass_kg": 112.17620849609375,
+  "controls": {
+    "throttle": 1.0,
+    "turn": 0.0
+  },
+  "events": [
+    {
+      "closing_mps": 2.57015323638916,
+      "id": 1,
+      "interval_s": 0.008333333767950535,
+      "last_iteration_ns": 0.02630811184644699,
+      "material": "dirt",
+      "mount_impulse_ns": 70.14503479003906,
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "normal_impulse_ns": 88.22537994384766,
+      "other": "terrain",
+      "part": "wheel_fl",
+      "point_m": [
+        -0.6099814772605896,
+        2.4038970470428467,
+        5.51259708404541
+      ],
+      "substep": 1,
+      "tick": 3
+    },
+    {
+      "closing_mps": 5.886419296264648,
+      "id": 2,
+      "interval_s": 0.008333333767950535,
+      "last_iteration_ns": 0.08307815343141556,
+      "material": "dirt",
+      "mount_impulse_ns": 125.35429382324219,
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "normal_impulse_ns": 164.23284912109375,
+      "other": "terrain",
+      "part": "wheel_rr",
+      "point_m": [
+        0.7798205614089966,
+        2.4104161262512207,
+        6.576554298400879
+      ],
+      "substep": 1,
+      "tick": 16
+    },
+    {
+      "closing_mps": 2.821619749069214,
+      "id": 3,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 0.05454081669449806,
+      "material": "dirt",
+      "mount_impulse_ns": 69.68109893798828,
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "normal_impulse_ns": 91.91690063476562,
+      "other": "terrain",
+      "part": "wheel_rl",
+      "point_m": [
+        -0.7828322649002075,
+        2.400886297225952,
+        6.508164405822754
+      ],
+      "substep": 2,
+      "tick": 16
+    },
+    {
+      "closing_mps": 2.248516321182251,
+      "id": 4,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 7.666922569274902,
+      "material": "dirt",
+      "mount_impulse_ns": 50.765262603759766,
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "normal_impulse_ns": 63.99321746826172,
+      "other": "terrain",
+      "part": "wheel_fl",
+      "point_m": [
+        -0.7343608140945435,
+        2.402848720550537,
+        5.430431365966797
+      ],
+      "substep": 2,
+      "tick": 17
+    },
+    {
+      "closing_mps": 2.3709499835968018,
+      "id": 5,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 3.2519567012786865,
+      "material": "dirt",
+      "mount_impulse_ns": 54.144126892089844,
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "normal_impulse_ns": 69.33419799804688,
+      "other": "terrain",
+      "part": "wheel_fr",
+      "point_m": [
+        0.6243332624435425,
+        2.4026169776916504,
+        5.490029335021973
+      ],
+      "substep": 2,
+      "tick": 17
+    },
+    {
+      "closing_mps": 0.6298838257789612,
+      "id": 6,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 1.2921770811080933,
+      "material": "dirt",
+      "mount_impulse_ns": 15.154524803161621,
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "normal_impulse_ns": 18.973094940185547,
+      "other": "terrain",
+      "part": "wheel_rl",
+      "point_m": [
+        -0.7781437635421753,
+        2.4006407260894775,
+        6.470966339111328
+      ],
+      "substep": 1,
+      "tick": 26
+    }
+  ],
+  "events_evicted": 0,
+  "initial": {
+    "angular_rad_s": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "position_m": [
+      0.0,
+      3.2485437393188477,
+      6.0
+    ],
+    "rotation_xyzw": [
+      -0.10374932736158371,
+      -0.012738815508782864,
+      0.12120173871517181,
+      0.9871088862419128
+    ],
+    "velocity_mps": [
+      0.0,
+      -2.5,
+      0.0
+    ]
+  },
+  "material_preset": "reference_v1",
+  "materials_sha256": "8f8a99109be870c54ab832660e3a12518ad1008dc66b4e232e1cfe446e19b34d",
+  "pending": 0,
+  "robot": "rover_mk1",
+  "robot_source": {
+    "definition_sha256": "4fbe31c6b9ada229b5365784227c17b816c32cfe54424d1e9c11bbce61734187",
+    "glb_sha256": "5473466c4bfaee50d22aea7009cea73b958c70d3739a7756a887c799ce2bcbec"
+  },
+  "seed": 12345,
+  "settings": {
+    "bracket": null,
+    "coupling_limit_ns": null,
+    "drop": {
+      "angular_rad_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "height_m": 0.05000000074505806,
+      "material": null,
+      "pitch_deg": -12.0,
+      "roll_deg": 14.0,
+      "shape": "terrain",
+      "velocity_mps": [
+        0.0,
+        -2.5,
+        0.0
+      ]
+    },
+    "mount_limit_ns": null,
+    "version": 1,
+    "water": {
+      "breach_limit_ns": 80.0,
+      "coating": "intact",
+      "connector_protected": false,
+      "density_kg_m3": null,
+      "fluid": "seawater",
+      "history": [],
+      "powered": true,
+      "seal_breached": false,
+      "temperature_c": null,
+      "version": 1
+    }
+  },
+  "source": "C06 synthetic water exposure, uncalibrated",
+  "substeps": 2,
+  "tick": 1920,
+  "tick_hz": 120,
+  "transitions": [],
+  "version": 1,
+  "water": {
+    "applied_water_kg": 0.176205113530159,
+    "breach_event": 1,
+    "breach_impulse_ns": 88.22537994384766,
+    "breach_tick": 4,
+    "coating": "scratched",
+    "connector_protected": false,
+    "displaced_l": 0.0,
+    "drag_n": 0.0,
+    "drained_l": 0.22382218025388587,
+    "drive_ticks": 1920,
+    "evaporated_l": 0.0008383333333333295,
+    "fault_input": true,
+    "fault_input_s": 5.316666666666721,
+    "fluid": {
+      "chloride_g_kg": 19.0,
+      "conductivity_s_m": 5.0,
+      "density_kg_m3": 1025.0,
+      "drag": 0.8999999761581421,
+      "kind": "seawater",
+      "salinity_g_kg": 35.0,
+      "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+      "temperature_c": 20.0,
+      "version": 1
+    },
+    "free_flood_l": 0.0,
+    "history_s": 0,
+    "ingress_l": 0.3963174168910413,
+    "interior": {
+      "depth_m": 0.0028609484434127808,
+      "exposure_index": 0.0015185185185185115,
+      "film_s": 12.0,
+      "first_wet_tick": 1265,
+      "last_wet_tick": 1920,
+      "max_depth_m": 0.006605290342122316,
+      "normal_up": 1.0,
+      "residue_g": 0.00486875,
+      "wet": true,
+      "wet_s": 5.466666666666728,
+      "wettings": 1
+    },
+    "lift_n": 0.0,
+    "model": {
+      "alloy": "aluminum_6061_t6",
+      "capacity_l": 6.0,
+      "force_sample": "Hull and pod lift and drag before solve, wheel support from final substep. Water mass and impact breach apply next tick.",
+      "free_flood_capacity_l": 2.0,
+      "history": "Upright stationary pod, 1 s intervals. History precedes tick 0. Driving samples at 120 Hz.",
+      "mechanism": "chloride pitting exposure only, synthetic, no section loss or lifetime estimate",
+      "mounts": [
+        {
+          "outward_normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "position_m": [
+            0.0,
+            -0.4399999976158142,
+            -0.10000000149011612
+          ]
+        },
+        {
+          "outward_normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "position_m": [
+            0.0,
+            0.1599999964237213,
+            0.1599999964237213
+          ]
+        },
+        {
+          "outward_normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "position_m": [
+            0.20000000298023224,
+            -0.4300000071525574,
+            0.05999999865889549
+          ]
+        }
+      ],
+      "port_order": [
+        "seam",
+        "membrane_vent",
+        "connector"
+      ],
+      "version": 1
+    },
+    "peak_drag_n": 36.22123718261719,
+    "peak_lift_n": 23.478540420532227,
+    "peak_water_l": 0.3963174168910413,
+    "ports": [
+      {
+        "depth_m": 0.0,
+        "exposure_index": 0.0007738136574074029,
+        "film_s": 7.808333333333551,
+        "first_wet_tick": 1265,
+        "last_wet_tick": 1417,
+        "max_depth_m": 0.04125383496284485,
+        "normal_up": -0.9808555841445923,
+        "residue_g": 0.00486875,
+        "wet": false,
+        "wet_s": 1.274999999999998,
+        "wettings": 1
+      },
+      {
+        "depth_m": 0.0,
+        "exposure_index": 0.0,
+        "film_s": 0.0,
+        "first_wet_tick": null,
+        "last_wet_tick": null,
+        "max_depth_m": 0.0,
+        "normal_up": 0.9808555841445923,
+        "residue_g": 0.0,
+        "wet": false,
+        "wet_s": 0.0,
+        "wettings": 0
+      },
+      {
+        "depth_m": 0.0,
+        "exposure_index": 0.0007529803240740701,
+        "film_s": 7.808333333333551,
+        "first_wet_tick": 1283,
+        "last_wet_tick": 1417,
+        "max_depth_m": 0.03024151921272278,
+        "normal_up": -0.005553286522626877,
+        "residue_g": 0.00486875,
+        "wet": false,
+        "wet_s": 1.1249999999999984,
+        "wettings": 1
+      }
+    ],
+    "powered": true,
+    "seal_breached": true,
+    "valid": true,
+    "water_kg": 0.17594832181930542,
+    "water_l": 0.17165690330381658,
+    "wheel_support_n": 1046.465576171875
+  },
+  "world": "forest",
+  "world_version": 1
+}

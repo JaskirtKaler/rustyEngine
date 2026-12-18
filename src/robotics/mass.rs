@@ -1,18 +1,19 @@
 //! Fixed parts contribute to one chassis rigid body. Wheel masses belong to
 //! their own bodies and the visual meshes never contribute to either.
+use super::Robot;
 use crate::materials::{MaterialId, MaterialRegistry};
 use bevy::{math::DVec3, prelude::*};
 use bevy_rapier3d::{prelude::MassProperties, rapier::dynamics::MassProperties as RapierMass};
 use serde::Deserialize;
 
-#[derive(Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "snake_case")]
 enum Shape {
     Box,
     RectangularTube,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "snake_case")]
 enum MassSource {
     Measured,
@@ -20,7 +21,7 @@ enum MassSource {
 }
 
 /// Dimensions in the part's local frame, with the tube bore along Z.
-#[derive(Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Part {
     pub id: String,
@@ -33,6 +34,59 @@ pub(super) struct Part {
     wall_m: Option<f64>,
     mass_source: MassSource,
     mass_kg: Option<f64>,
+}
+
+impl Robot {
+    /// Chassis-local centers of the MK1 rails, left then right. Gate the
+    /// experiment on the verified rig, since user robots can share its ID.
+    pub fn frame_centers(&self) -> Option<[Vec3; 2]> {
+        let source = self.source.as_ref()?;
+        source.mk1_parts.as_ref()?;
+        let center = |name| Some(source.rig.frame(name, Some(0)).ok()?.pose().translation);
+        Some([center("Frame_Left")?, center("Frame_Right")?])
+    }
+
+    /// Build a B05 variant from the original part list. Both rails replace
+    /// their originals. The measured equipment and all four wheels stay put.
+    pub fn with_frame(
+        &self,
+        material: MaterialId,
+        wall_mm: u8,
+        registry: &MaterialRegistry,
+    ) -> Result<Self, String> {
+        if !matches!(material, MaterialId::Aluminum6061T6 | MaterialId::Steel) {
+            return Err("frame material must be aluminum_6061_t6 or steel_a36".into());
+        }
+        if !matches!(wall_mm, 3 | 5) {
+            return Err("frame wall_mm must be 3 or 5".into());
+        }
+        let required = "frame experiment requires the reference rover_mk1";
+        let source = self.source.as_ref().ok_or(required)?;
+        let mut parts = source.mk1_parts.clone().ok_or(required)?;
+        for name in ["Frame_Left", "Frame_Right"] {
+            let rail = parts.iter_mut().find(|p| p.node == name).ok_or(required)?;
+            if !matches!(rail.shape, Shape::RectangularTube)
+                || !matches!(rail.mass_source, MassSource::Geometry)
+                || [rail.width_m, rail.height_m, rail.length_m] != [0.040, 0.040, 1.40]
+            {
+                return Err(format!(
+                    "{name} requires a 40 × 40 mm tube of length 1.40 m"
+                ));
+            }
+            rail.material = material;
+            rail.wall_m = Some(f64::from(wall_mm) / 1000.);
+        }
+        let poses = parts
+            .iter()
+            .map(|p| source.rig.frame(&p.node, Some(0)).map(|f| f.pose()))
+            .collect::<Result<Vec<_>, _>>()?;
+        let hull = aggregate(&parts, &poses, registry)?;
+        Ok(Self {
+            hull_mass: hull.mass,
+            hull_inertia: Some(hull),
+            ..self.clone()
+        })
+    }
 }
 
 impl Part {
@@ -247,7 +301,7 @@ mod tests {
         check(
             Part {
                 mass_source: MassSource::Geometry,
-                material: MaterialId::Pine,
+                material: MaterialId::Grass,
                 mass_kg: None,
                 ..block()
             },

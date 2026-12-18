@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "endurance": {
+    "version": 1,
+    "ambient_c": 20.0,
+    "heater_w": 620.0,
+    "capacity_j_per_k": 60.0,
+    "cooling_w_per_k": 8.0,
+    "fatigue_limit": 1.0
+  }
+}

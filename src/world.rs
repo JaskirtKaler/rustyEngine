@@ -21,7 +21,7 @@ pub enum Environment {
 }
 
 /// Absolute signed address. Each tile owns its minimum X and Z boundaries.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize)]
 pub struct ChunkCoord {
     pub x: i32,
     pub z: i32,
@@ -182,7 +182,8 @@ pub struct Vertex {
     pub material: SurfaceType,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
 pub enum ObstacleKind {
     Pine,
     Fir,

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "water": {
+    "version": 1,
+    "fluid": "brackish",
+    "seal_breached": true,
+    "coating": "scratched",
+    "connector_protected": false,
+    "powered": true
+  }
+}

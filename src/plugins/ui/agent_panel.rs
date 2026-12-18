@@ -40,7 +40,9 @@ impl AgentPanel {
                 ui.label(RichText::new(self.activity).color(AQUA));
                 if let Some(distance) = self.goal_m {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.monospace(format!("Goal {distance:.1} m"));
+                        ui.monospace(format!("Cue {distance:.1} m")).on_hover_text(
+                            "Length of the navigation cue in the rover's right and forward axes. Tilting can shorten it. Arrival uses horizontal distance.",
+                        );
                     });
                 }
             });

@@ -1,5 +1,6 @@
 //! Explicit synthetic limits. Omitting a limit disables that failure mode.
 use crate::materials::{Condition, MaterialId, MaterialRegistry};
+use crate::obstacles::ForestConfig;
 use bevy::prelude::Resource;
 use serde::{Deserialize, Serialize};
 
@@ -13,6 +14,18 @@ pub struct DamageConfig(pub(super) Option<Settings>);
 pub(super) struct Settings {
     pub version: u32,
     pub drop: Option<DropFixture>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub forest: Option<ForestConfig>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub frame: Option<crate::frame::FrameConfig>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub water: Option<crate::degradation::WaterConfig>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub endurance: Option<crate::endurance::EnduranceConfig>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub electrical: Option<crate::electrical::ElectricalConfig>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mission: Option<crate::mission::Config>,
     pub mount_limit_ns: Option<f32>,
     pub coupling_limit_ns: Option<f32>,
     pub bracket: Option<Bracket>,
@@ -45,6 +58,8 @@ pub(super) enum Shape {
 #[serde(deny_unknown_fields)]
 pub(super) struct DropFixture {
     pub height_m: f32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub start_xz_m: Option<[f32; 2]>,
     #[serde(default)]
     pub pitch_deg: f32,
     #[serde(default)]
@@ -59,6 +74,36 @@ pub(super) struct DropFixture {
 }
 
 impl DamageConfig {
+    pub fn mission(&self) -> Option<&crate::mission::Config> {
+        self.0.as_ref()?.mission.as_ref()
+    }
+    pub fn electrical(&self) -> Option<&crate::electrical::ElectricalConfig> {
+        self.0.as_ref()?.electrical.as_ref()
+    }
+
+    pub fn endurance(&self) -> Option<&crate::endurance::EnduranceConfig> {
+        self.0.as_ref()?.endurance.as_ref()
+    }
+
+    pub fn water(&self) -> Option<&crate::degradation::WaterConfig> {
+        self.0.as_ref()?.water.as_ref()
+    }
+
+    pub fn frame(&self) -> Option<&crate::frame::FrameConfig> {
+        self.0.as_ref()?.frame.as_ref()
+    }
+
+    pub(crate) fn spawn(&self) -> bevy::prelude::Vec2 {
+        self.0
+            .as_ref()
+            .and_then(|s| s.drop.as_ref()?.start_xz_m)
+            .map_or(crate::world::SPAWN, bevy::prelude::Vec2::from_array)
+    }
+
+    pub fn forest(&self) -> Option<&ForestConfig> {
+        self.0.as_ref()?.forest.as_ref()
+    }
+
     pub fn enabled(&self) -> bool {
         self.0.is_some()
     }
@@ -83,6 +128,48 @@ impl DamageConfig {
         if settings.version != VERSION {
             return Err(format!("expected damage version {VERSION}"));
         }
+        if let Some(mission) = settings.mission
+            && (mission.version != 1
+                || mission.age_s > 86400
+                || settings.frame.is_none()
+                || settings.electrical.is_none()
+                || settings
+                    .water
+                    .as_ref()
+                    .is_none_or(|w| !w.history.is_empty() || w.seal_breached)
+                || settings.forest.is_some())
+        {
+            return Err("forest_recovery_v1 requires a frame, electrical system, fresh sealed housing and 0..=86400 s dry hold".into());
+        }
+        if let Some(power) = &settings.electrical {
+            power.validate()?;
+            if settings.endurance.as_ref().is_none_or(|e| e.heater_w != 0.) {
+                return Err("E08 requires endurance with heater_w set to zero".into());
+            }
+        }
+        if let Some(endurance) = &settings.endurance {
+            endurance.validate()?;
+            if (settings.water.is_some() && settings.electrical.is_none())
+                || (settings.frame.is_some() && settings.mission.is_none())
+                || settings.mount_limit_ns.is_some()
+                || settings.coupling_limit_ns.is_some()
+                || settings.bracket.is_some()
+            {
+                return Err(
+                    "F07 does not support corrosion, plastic bending or impact-triggered failures"
+                        .into(),
+                );
+            }
+        }
+        if let Some(water) = &settings.water {
+            water.validate()?;
+        }
+        if let Some(frame) = &settings.frame {
+            frame.validate()?;
+        }
+        if let Some(config) = &settings.forest {
+            config.validate()?;
+        }
         for (name, limit) in [
             ("mount_limit_ns", settings.mount_limit_ns),
             ("coupling_limit_ns", settings.coupling_limit_ns),
@@ -101,6 +188,13 @@ impl DamageConfig {
             }
         }
         if let Some(d) = &settings.drop {
+            if let Some(start) = d.start_xz_m
+                && (settings.frame.is_none() || !start.iter().all(|v| (-128.0..=128.0).contains(v)))
+            {
+                return Err(
+                    "start_xz_m requires a frame experiment within 128 m of the origin".into(),
+                );
+            }
             if !(0.0..=10.).contains(&d.height_m) {
                 return Err("drop.height_m must be in 0..=10".into());
             }

@@ -15,10 +15,30 @@ ALLOWED = re.compile(
     r"(?:LICENSE|README\.md|Cargo\.(?:toml(?:\.orig)?|lock)|\.cargo_vcs_info\.json"
     r"|(?:src|examples|tests)/[a-z0-9_/-]+\.rs|src/materials/reference\.json"
     r"|src/robotics/reference\.sha256|tests/fixtures/d03_tick3\.json"
+    r"|assets/agents/forest-scout-v1\.json"
+    r"|assets/damage/recovery-(?:roll|clean)\.json"
+    r"|assets/damage/e08-(?:wet|protected|leak|flood|left|low|empty)\.json"
+    r"|assets/damage/f07-(?:endurance|loop)\.json"
+    r"|assets/damage/c06-(?:seawater|freshwater|brackish|impact)\.json"
+    r"|assets/damage/b05-(?:roll|separation)\.json"
+    r"|assets/damage/w04-(?:demo|forest)\.json"
     r"|assets/damage/d03-(?:corner|drive|level)\.json"
     r"|assets/robots/rover_mk1/(?:README\.md|robot\.toml|robot\.resolved\.json|rover\.glb))"
 )
 REQUIRED = {
+    "src/adaptive.rs", "src/adaptive/onboard.rs", "src/training_camera.rs", "examples/forest_agent/adaptive.rs",
+    "examples/train_forest.rs", "examples/train_forest/task.rs",
+    "assets/damage/e08-flood.json", "assets/agents/forest-scout-v1.json",
+    "examples/forest_recovery.rs",
+    "assets/damage/recovery-roll.json", "assets/damage/recovery-clean.json",
+    "examples/rail_fea.rs", "examples/rail_fea/solver.rs",
+    "examples/rail_fea/case.rs", "examples/rail_fea/analysis.rs",
+    "assets/damage/e08-wet.json", "assets/damage/e08-protected.json", "assets/damage/e08-leak.json",
+    "assets/damage/e08-left.json", "assets/damage/e08-low.json", "assets/damage/e08-empty.json",
+    "assets/damage/f07-endurance.json", "assets/damage/f07-loop.json",
+    "assets/damage/c06-impact.json", "assets/damage/c06-seawater.json", "assets/damage/c06-freshwater.json", "assets/damage/c06-brackish.json",
+    "assets/damage/b05-roll.json", "assets/damage/b05-separation.json",
+    "assets/damage/w04-forest.json", "assets/damage/w04-demo.json",
     "LICENSE", "src/robotics/reference.sha256", "src/materials/reference.json",
     "assets/robots/rover_mk1/rover.glb", "assets/robots/rover_mk1/robot.toml",
     "assets/robots/rover_mk1/robot.resolved.json", "tests/fixtures/d03_tick3.json",
@@ -65,8 +85,11 @@ def binaries():
     env = dict(os.environ, CARGO_ENCODED_RUSTFLAGS="\x1f".join(flags),
                CARGO_PROFILE_RELEASE_STRIP="symbols")
     jobs = [
-        ("mcp-client", ["--bin", "rusty-engine-mcp", "--example", "forest_agent"],
-         ["rusty-engine-mcp", "examples/forest_agent"]),
+        ("mcp-client",
+         ["--bin", "rusty-engine-mcp", "--example", "forest_agent",
+          "--example", "rail_fea", "--example", "forest_recovery", "--example", "train_forest"],
+         ["rusty-engine-mcp", "examples/forest_agent", "examples/rail_fea", "examples/forest_recovery",
+          "examples/train_forest"]),
         ("agent-viewer", ["--bin", "rusty-engine"], ["rusty-engine"]),
     ]
     for features, options, names in jobs:
@@ -82,7 +105,7 @@ def binaries():
 if __name__ == "__main__":
     os.chdir(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--binaries", action="store_true", help="also build and scan all three executables")
+    parser.add_argument("--binaries", action="store_true", help="also build and scan release executables")
     args = parser.parse_args()
     if args.binaries:
         binaries()

@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "identity": {
+    "definition_sha256": "4fbe31c6b9ada229b5365784227c17b816c32cfe54424d1e9c11bbce61734187",
+    "endurance": {
+      "ambient_c": 20.0,
+      "capacity_j_per_k": 60.0,
+      "cooling_w_per_k": 8.0,
+      "fatigue_limit": 2e-7,
+      "heater_w": 620.0,
+      "version": 1
+    },
+    "glb_sha256": "5473466c4bfaee50d22aea7009cea73b958c70d3739a7756a887c799ce2bcbec",
+    "joint_material": "steel_a36",
+    "material_schema": 1,
+    "materials_sha256": "8f8a99109be870c54ab832660e3a12518ad1008dc66b4e232e1cfe446e19b34d",
+    "model": "F07-v1",
+    "rail_material": "aluminum_6061_t6",
+    "rig_sha256": "cc296027850d21fd476f1ca8ed164b2fdf0fc0be5858d490d9678df78f35b999",
+    "robot": "rover_mk1",
+    "robot_schema": 1,
+    "section_hz": 240,
+    "section_ids": [
+      "joint_fl",
+      "joint_fr",
+      "joint_rl",
+      "joint_rr",
+      "frame_left",
+      "frame_right"
+    ],
+    "tick_hz": 120,
+    "tire_material": "tire_rubber",
+    "units": {
+      "bearing_wear": "1",
+      "damage": "1",
+      "energy": "J",
+      "power": "W",
+      "stress": "Pa",
+      "temperature": "degC",
+      "time": "s",
+      "tread_loss": "mm"
+    },
+    "wheel_ids": [
+      "Wheel_FL",
+      "Wheel_FR",
+      "Wheel_RL",
+      "Wheel_RR"
+    ]
+  },
+  "elapsed_s": 5.0,
+  "history": {
+    "elapsed_ticks": 600,
+    "rest_ticks": 0,
+    "wheels": [
+      {
+        "motor": {
+          "temperature_c": 40.025265604053175,
+          "heat_w": 0.0,
+          "heat_input_j": 1808.333333333342,
+          "peak_c": 42.39000700782394
+        },
+        "wear": {
+          "friction_work_j": 332.56482221861916,
+          "tread_loss_mm": 0.033256482221861915,
+          "bearing_wear": 0.000524954599970409
+        },
+        "joint": {
+          "samples": 1200,
+          "reversals": 463,
+          "cycles": 229.5,
+          "damage": 9.151152371288464e-9,
+          "last_pa": -825875.6362513559,
+          "peak_pa": 18537299.26635012,
+          "turns_pa": [
+            18537299.26635012,
+            -925145.1961947819,
+            -454215.8579996288,
+            -897503.497892862,
+            -740532.1099474225
+          ],
+          "invalid": false
+        }
+      },
+      {
+        "motor": {
+          "temperature_c": 45.794442414072854,
+          "heat_w": 620.0,
+          "heat_input_j": 2118.3333333333435,
+          "peak_c": 45.794442414072854
+        },
+        "wear": {
+          "friction_work_j": 845.8516534678417,
+          "tread_loss_mm": 0.08458516534678417,
+          "bearing_wear": 0.0014461258268536768
+        },
+        "joint": {
+          "samples": 1200,
+          "reversals": 450,
+          "cycles": 221.0,
+          "damage": 2.1891185238477246e-8,
+          "last_pa": 6281940.5411204845,
+          "peak_pa": 32291843.709741376,
+          "turns_pa": [
+            32291843.709741376,
+            -4267214.661942634,
+            12566454.419015577,
+            -778150.4251675743,
+            6895020.026225433,
+            3518143.7729095034,
+            6741794.5820234055,
+            5941210.784866631,
+            6510925.072588524
+          ],
+          "invalid": false
+        }
+      },
+      {
+        "motor": {
+          "temperature_c": 50.19719969273891,
+          "heat_w": 620.0,
+          "heat_input_j": 2521.3333333333317,
+          "peak_c": 50.19719969273891
+        },
+        "wear": {
+          "friction_work_j": 181.93107252721612,
+          "tread_loss_mm": 0.01819310725272161,
+          "bearing_wear": 0.00032080906249613356
+        },
+        "joint": {
+          "samples": 1200,
+          "reversals": 469,
+          "cycles": 231.5,
+          "damage": 2.615672961321221e-9,
+          "last_pa": 5996381.44974834,
+          "peak_pa": 13101983.488426441,
+          "turns_pa": [
+            13101983.488426441,
+            -2131019.1429872867,
+            6985943.109956957,
+            4376113.25604964,
+            6610819.8033063095,
+            5890361.890911887,
+            6208431.218923707
+          ],
+          "invalid": false
+        }
+      },
+      {
+        "motor": {
+          "temperature_c": 50.59952719112996,
+          "heat_w": 620.0,
+          "heat_input_j": 2557.4999999999973,
+          "peak_c": 50.59952719112996
+        },
+        "wear": {
+          "friction_work_j": 368.67915006389234,
+          "tread_loss_mm": 0.03686791500638923,
+          "bearing_wear": 0.0015922824463551369
+        },
+        "joint": {
+          "samples": 1200,
+          "reversals": 421,
+          "cycles": 207.0,
+          "damage": 1.451054038555204e-9,
+          "last_pa": 303910.6804647802,
+          "peak_pa": 31954681.74435408,
+          "turns_pa": [
+            -2549861.887039859,
+            31954681.74435408,
+            -1307823.7796550426,
+            22420727.121567827,
+            -657865.9223313039,
+            1427941.8746671267,
+            -613131.7094731178,
+            590930.9546597805
+          ],
+          "invalid": false
+        }
+      }
+    ],
+    "rails": [
+      {
+        "samples": 1200,
+        "reversals": 511,
+        "cycles": 251.5,
+        "damage": 4.887530764669874e-8,
+        "last_pa": 5915601.128165723,
+        "peak_pa": 25058348.27854184,
+        "turns_pa": [
+          25058348.27854184,
+          -1991515.495198003,
+          14876550.724115752,
+          2449457.21662889,
+          7081518.916692337,
+          4487062.099783942,
+          6542614.473991408,
+          5869256.205128856,
+          6162426.7860832075
+        ],
+        "invalid": false
+      },
+      {
+        "samples": 1200,
+        "reversals": 533,
+        "cycles": 263.5,
+        "damage": 6.186854797634552e-8,
+        "last_pa": 7534904.769789236,
+        "peak_pa": 34027947.665194154,
+        "turns_pa": [
+          34027947.665194154,
+          523971.7551194508,
+          31677367.24736206,
+          524011.9593235282,
+          27256403.519833095,
+          5658840.912707481,
+          7905741.0030054385
+        ],
+        "invalid": false
+      }
+    ],
+    "failures": []
+  }
+}

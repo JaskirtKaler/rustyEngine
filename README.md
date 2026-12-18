@@ -25,7 +25,7 @@ Try the 120-step run first. The rover starts at (0, 0.52, 6) m. It should travel
 | W / S | Forward / reverse |
 | A / D | Rotate the nose left / right. Use alone to pivot or with W / S to drive a curve |
 | Shift + A / D | Half steering for small corrections, with the same throttle input |
-| Release WASD | Brake wheels with connected motors |
+| Release WASD | Coast in E08 electrical trials. Other presets brake wheels with connected motors |
 | Right drag / left drag | Orbit / pan |
 | Scroll / F | Zoom / recenter |
 | V / Rover camera | Switch between the chassis-mounted view and the previous orbit. The map hides in the mounted view |
@@ -50,7 +50,7 @@ cargo run --locked --no-default-features -- --headless --world forest --seed 123
 1. Start at X = 0, Z = 6 facing north (−Z). Look right for the 13 m fir at (8.60, −0.25). Its trunk crosses the chunk edge. The first scan sees it about 10.13 m away with noise disabled.
 2. Hold **W** along the dirt trail. To take the east spur at full speed, start holding **D** near Z = −8.75 m. Release **D** when the heading at the top of the map reaches **082°**. Momentum should carry you close to east (090°) on the trail at Z = −16. Use **Shift + A / D** to correct your line. The lake lies north of the spur's end at (48, −16).
 3. For the ford, continue straight at the junction. The crossing at (0, −42) is 14 cm deep. The wheel display marks submerged mud as **Wet Mud**. At 20 seconds the powered test reaches Z ≈ −73.62.
-4. To see regeneration, set **View distances** to 25 / 50 / 50 m. Drive north to about Z = −116 (29 seconds from spawn). The starting fir's tile has left both streams. Reverse with **S** and follow the trail back to the clearing. The same fir should reappear. Use **F** to recenter the camera.
+4. To see the forest regenerate, set **View distances** to 25 / 50 / 50 m. Drive north to about Z = −116 (29 seconds from spawn). The starting fir's tile has left both streams. Reverse with **S** and follow the trail back to the clearing. The same fir should reappear. Use **F** to recenter the camera.
 
 The north-up overhead map spans 68 m around the rover. Lavender lines show the last LiDAR scan and dots show measurements under 30 m. The orange ring shows the camera's full-detail radius. Pan while paused to move the ring independently. The map hides on small windows. Add `--diagnostics` to either command for chunk counts and timings, or enable **Diagnostics** in the inspector.
 
@@ -72,7 +72,7 @@ cargo run --locked --no-default-features --example import_robot -- path/to/robot
 cargo run --locked -- --world forest --seed 12345 --robot path/to/robot.toml
 ```
 
-See the [R02 forest comparison](./docs/materials/phase-2.md) for the supported model format, physics checks and replay results.
+The [import tests](./tests/robot_import.rs) compare the MK1 with the procedural rover on the same forest route.
 
 ## Test a broken wheel mount
 
@@ -83,7 +83,118 @@ cargo run --locked -- --world forest --seed 12345 --robot rover_mk1 --damage ass
 cargo run --locked --no-default-features -- --headless --world forest --seed 12345 --robot rover_mk1 --damage assets/damage/d03-corner.json --steps 180 --damage-log target/d03-landing.json
 ```
 
-Use [d03-drive.json](./assets/damage/d03-drive.json) for a normal ground start with breakable mounts or [d03-level.json](./assets/damage/d03-level.json) for a level landing. Omit `--damage` to disable damage. The limits are synthetic test settings. The [Phase 3 report](./docs/materials/phase-3.md) covers calibration limits, MCP playback, reset and the three-wheel ford crossing.
+Use [d03-drive.json](./assets/damage/d03-drive.json) for a normal ground start with breakable mounts or [d03-level.json](./assets/damage/d03-level.json) for a level landing. Omit `--damage` to disable damage. The limits are synthetic test settings. The [damage tests](./tests/damage.rs) cover mount failure, replay and reset.
+
+## Knock down a sapling and move a stone
+
+Start the MK1 in the [W04 test clearing](./assets/damage/w04-demo.json). Press **Play** and hold **W** without steering. The chassis tips the pine, then the right front wheel hits the granite stone. The **Forest impacts** panel shows both releases. Look for a gold line and ring on the map. **Reset episode** puts both objects back.
+
+```sh
+cargo run --locked -- --world forest --seed 12345 --robot rover_mk1 --damage assets/damage/w04-demo.json
+cargo run --locked --no-default-features -- --headless --world forest --seed 12345 --robot rover_mk1 --damage assets/damage/w04-demo.json --throttle 1 --steps 1200 --damage-log target/w04-run.json
+```
+
+For an ordinary forest drive, use [w04-forest.json](./assets/damage/w04-forest.json). It keeps the generated placements and enables yielding bases and movable rocks without adding the test objects or surface strips. Both presets leave the MK1 mounts intact. The [impact tests](./tests/obstacle_impacts.rs) compare anchored and movable obstacles under the same approach.
+
+## Roll the MK1 and inspect the frame
+
+Start the [B05 forest rollover](./assets/damage/b05-roll.json). Press **Play** with the drive keys released. At 0.63 s the front-left wheel loads the left rail. The **Frame overlay** traces the load path and the inspector magnifies vertical offsets 20 times. Let the rover settle until 3 s, then press **W**. **Reset episode** restores the straight rails, hinges and sensors.
+
+```sh
+cargo run --locked -- --world forest --seed 12345 --robot rover_mk1 --damage assets/damage/b05-roll.json
+cargo run --locked --no-default-features --example frame_bench > target/b05-bench.json
+```
+
+The [separation preset](./assets/damage/b05-separation.json) adds a separate limit for the wheel mounts. The front-left wheel detaches in this landing. The [frame benchmark](./examples/frame_bench.rs) compares two wall thicknesses in aluminum and steel, each with a rigid control. The beam model uses synthetic limits and an assumed impact duration.
+
+## Drive the MK1 through seawater
+
+Start the [C06 seawater run](./assets/damage/c06-seawater.json), press **Play** and hold **W** without steering. Around 11 seconds, watch **Water exposure** for the low seam and connector to get wet. On the far bank, lift and water drag drop to zero. Retained water drains from the instrument housing and chloride remains on the surface. **Reset episode** clears the crossing.
+
+```sh
+cargo run --locked -- --world forest --seed 12345 --robot rover_mk1 --damage assets/damage/c06-seawater.json
+cargo run --locked --no-default-features --example water_bench > target/c06-bench.json
+```
+
+Use [freshwater with an intact seal](./assets/damage/c06-freshwater.json), [brackish water with a breached seal](./assets/damage/c06-brackish.json) or [a landing that opens a leak](./assets/damage/c06-impact.json) for other demonstrations. Use the [water benchmark](./examples/water_bench.rs) to compare fluids and seal conditions. In C06 presets the electrical signal is diagnostic only. The synthetic corrosion index leaves the frame strength unchanged.
+
+## Test MK1 endurance
+
+Drive the [F07 forest preset](./assets/damage/f07-endurance.json) with **W** for about eight simulated seconds. The **Endurance** panel shows four motor temperatures, torque limits, tread loss, bearing wear and the most fatigued sections. Release **W** for six seconds with the clock running. The motors cool and recover torque. Wear stays with the rover until **Reset episode**.
+
+```sh
+cargo run --locked -- --world forest --seed 12345 --robot rover_mk1 --damage assets/damage/f07-endurance.json
+cargo run --locked --no-default-features --example endurance_bench > target/f07-bench.json
+```
+
+In headless runs, save the rover’s condition with `--save-endurance NEW.json`. Resume with `--load-endurance NEW.json` and optionally add `--rest-ticks N` to let the motors cool between runs. The [two-pass obstacle test](./assets/damage/f07-loop.json) lowers the service threshold to demonstrate permanent drive isolation. These models use synthetic data. Tire wear leaves grip and collision geometry unchanged.
+
+## Drive through a LiDAR power outage
+
+Start the [E08 wet connector trial](./assets/damage/e08-wet.json) with the Blender MK1. Press **Play** and hold **W** straight through the ford. Watch **E08 / Electrical** for battery charge, requested and delivered torque, and motor heat. Around 10.5 simulated seconds, the wet pins cut power to LiDAR for about four seconds. The scan clears immediately. Press **V** to drive by camera while the pins dry. The IMU and both drive branches stay on.
+
+```sh
+cargo run --locked -- --world forest --seed 12345 --robot rover_mk1 --damage assets/damage/e08-wet.json
+cargo run --locked --no-default-features -- --headless --world forest --seed 12345 --robot rover_mk1 --damage assets/damage/e08-wet.json --steps 1920 --throttle 1 --damage-log target/e08-wet.json
+```
+
+Repeat with [covered pins](./assets/damage/e08-protected.json) to keep LiDAR online. With a [leaking housing](./assets/damage/e08-leak.json), water cuts power to the two left motors until **Reset episode**. Reset restores the preset's starting charge. The [electrical tests](./tests/electrical.rs) cover battery depletion and loss of power to individual branches.
+
+## Check the MK1 rail offline
+
+Compare the analytical bending calculation for the left frame rail with a static finite element model. The [offline tool](./examples/rail_fea.rs) records the B05 rollover and drive on forest seed 12345, including both physics samples per tick. It checks the analytical beam against centered and off-center loads. The transient impact remains outside the static model. The ordinary viewer and headless runner need no external solver.
+
+Use fresh output names from the repository root. The last command replays the forest and checks the entire result.
+
+```sh
+cargo run --locked --no-default-features --example rail_fea -- export target/v09-case.json
+cargo run --locked --no-default-features --example rail_fea -- solve target/v09-case.json target/v09-result.json
+cargo run --locked --no-default-features --example rail_fea -- verify target/v09-case.json target/v09-result.json
+```
+
+## Recover the MK1 after a forest rollover
+
+The [combined mission](./examples/forest_recovery.rs) puts the Blender MK1 on a slope above the ford. After the landing, choose `continue`, `reroute` or `stop`. The evaluator reports arrival, new damage and battery use separately. Run all nine comparisons or one freshwater drive from the repository root.
+
+```sh
+cargo run --locked --no-default-features --example forest_recovery -- matrix
+cargo run --locked --no-default-features --example forest_recovery -- reroute
+```
+
+To watch the drive, build the MCP server and start the viewer in one terminal.
+
+```sh
+cargo build --locked --release --no-default-features --features mcp --bin rusty-engine-mcp
+cargo run --locked --features agent-viewer -- --world forest --seed 12345 --robot rover_mk1 --damage assets/damage/recovery-roll.json --agent-endpoint forest-recovery
+```
+
+In another terminal, run the [client](./examples/forest_agent.rs) and click **Allow control** in the viewer. The client resets the forest, waits three simulated seconds for the rollover, pivots right and drives north. Use [the clean preset](./assets/damage/recovery-clean.json) with `--straight` for a reference drive.
+
+```sh
+cargo run --locked --no-default-features --features mcp-client --example forest_agent -- --endpoint forest-recovery --recovery continue
+```
+
+## Train the MK1 to compensate for drive loss
+
+[Forest Scout](./src/adaptive.rs) uses the onboard camera and LiDAR. The trained classifier detects a persistent pull to one side. The controller slows during a scan outage and countersteers when it detects a pull. Try the [trained weights](./assets/agents/forest-scout-v1.json) on the Blender MK1 or fit another model locally.
+
+```sh
+cargo run --locked --no-default-features --example train_forest -- train target/scout-trained.json
+cargo run --locked --no-default-features --example train_forest -- evaluate target/scout-trained.json
+```
+
+For a live drive, build the relay and start the viewer with the [seawater test](./assets/damage/e08-flood.json).
+
+```sh
+cargo build --locked --release --no-default-features --features mcp --bin rusty-engine-mcp
+cargo run --locked --features agent-viewer -- --world forest --seed 43421 --robot rover_mk1 --damage assets/damage/e08-flood.json --agent-endpoint forest-scout
+```
+
+In a second terminal, run the client and click **Allow control** for the **sensors only** request. Press **V** to see the onboard view.
+
+```sh
+cargo run --locked --no-default-features --features mcp-client --example forest_agent -- --endpoint forest-scout --adaptive assets/agents/forest-scout-v1.json --capture
+```
 
 ## Inspect physical materials
 
@@ -96,13 +207,13 @@ cargo run --locked -- --world forest --seed 12345 --materials src/materials/refe
 cargo test --locked --no-default-features --test surfaces -- --nocapture
 ```
 
-The [Phase 1 report](./docs/materials/phase-1.md) compares the launches, mixed tire contact and seeded drive. The coefficients are synthetic. Frame deformation, wear and corrosion remain future work.
+The [surface tests](./tests/surfaces.rs) compare launches on dirt, grass and wet mud. The coefficients are synthetic. The C06 presets add water exposure to the MK1. F07 tracks tread and bearing wear separately.
 
 ## Repeat runs and package a build
 
 Damage reports create a new file by default. Choose another name for a second run or add `--overwrite-damage-log` to replace that report. Keep recorded episodes under ignored output directories. The example recorder stops at 256 MiB without deleting earlier files.
 
-Run `cargo run --locked --no-default-features --example reset_soak -- 2000` for a persistent forest reset check. See [Phase 3.5](./docs/materials/phase-3.5.md) for memory and CPU measurements, model limits and distribution checks. Use `python3 tools/release_check.py --binaries` before distributing a build. Local development builds may include workstation paths.
+Run `cargo run --locked --no-default-features --example reset_soak -- 2000` for a persistent forest reset check. Run `python3 tools/release_check.py --binaries` to [check the package and executables](./tools/release_check.py) before distribution. Local development builds may include workstation paths.
 
 ## Drive with an MCP agent
 
@@ -147,9 +258,9 @@ flowchart LR
 
 - [Runtime](./src/README.md) covers the CLI, library entry points, clock, reset and configuration. Start at [CoreSimPlugin](./src/lib.rs) when changing system order.
 - [Plugins](./src/plugins/README.md) describes the physical model, terrain queries, sensor conventions, optional GLB props and viewer integration.
-- [Forest design and measurements](./FOREST_DESIGN.md) covers generation, residency, precision and verification. The [design review](./critic_report.md) records decisions and remaining risks.
-- [The MCP design guide](./MCP_AGENT_GUIDE.md) describes the episode core, local server and attached viewer (A–C), plus future training work.
-- [Materials and damage roadmap](./MATERIALS_AND_DAMAGE_ROADMAP.md) tracks physical materials, Blender rover imports, breakable parts, environmental damage and structural validation.
+- [Forest generation](./src/world/forest.rs) defines the landscape. [Streaming](./src/plugins/streaming.rs) manages the tiles around the rover and camera.
+- [MCP setup](./docs/mcp/README.md) covers the headless server, viewer connection and agent API.
+- [Damage presets](./assets/damage/) configure impacts, frame bending, water exposure and electrical faults.
 - [Episode tests](./tests/episodes.rs) show how to control a headless Bevy app from Rust.
 
 ### Global invariants

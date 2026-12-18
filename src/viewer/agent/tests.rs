@@ -568,3 +568,393 @@ fn mk1_damage_inspector_shows_effective_ticks_and_synthetic_limits() {
         );
     }
 }
+
+fn check_sensor_reply(reply: &Value) {
+    let text = reply.to_string();
+    for key in [
+        "damage",
+        "endurance",
+        "temperature_c",
+        "wear",
+        "fatigue",
+        "failures",
+        "water",
+        "water_l",
+        "power",
+        "remaining_wh",
+        "used_wh",
+        "depleted_tick",
+        "sensors",
+        "voltage_v",
+        "mission",
+        "timeline",
+        "alignment",
+        "seal_breached",
+        "frame",
+        "goal_m",
+        "goal_right_forward_m",
+        "score",
+        "destination_reached",
+        "additional_damage",
+        "energy_wh",
+        "reward",
+    ] {
+        assert!(
+            !text.contains(&format!("\"{key}\":")),
+            "{key} leaked to sensor lease"
+        );
+    }
+    if let Some(obs) = reply.get("observation") {
+        let fields = obs.as_object().unwrap();
+        assert_eq!(fields.len(), 3);
+        assert!(fields.keys().all(|k| k.starts_with("lidar_")));
+    }
+}
+
+fn sensor_trial(preset: DamageConfig) -> (App, Client, Value) {
+    let registry = MaterialRegistry::reference();
+    let mut robot = Robot::load(MK1, registry).unwrap();
+    // This test viewer starts before the preset is installed for reset.
+    // Match the assembly that PreStartup builds in a fresh mission.
+    if let Some(frame) = preset.frame() {
+        robot = robot
+            .with_frame(frame.material, frame.wall_mm, registry)
+            .unwrap();
+    }
+    let mut app = super::super::test_viewer_with_robot(WorldConfig::forest(12345), robot);
+    let name = format!("history-{:016x}", rand::random::<u64>());
+    install(&mut app, name.clone()).unwrap();
+    capture::tests::mock_onboard_readback(&mut app);
+    let mut client = Client::connect_with_profile(&name, Profile::SensorsOnly).unwrap();
+    approve(&mut app);
+    app.insert_resource(preset);
+    let status = call(&mut app, &mut client, json!("Status")).unwrap();
+    check_sensor_reply(&status);
+    let mut command = reset(&status);
+    command["Reset"]["seed"] = json!(SENSOR_RESET_SEED);
+    let initial = call(&mut app, &mut client, command).unwrap();
+    check_sensor_reply(&initial);
+    (app, client, initial)
+}
+
+// Exercise the local transport on the durability presets. One request
+// advances 12 ticks, and takeover interrupts the next request after three.
+fn sensor_histories<T: PartialEq + std::fmt::Debug>(
+    preset: DamageConfig,
+    history: impl Fn(&App) -> T,
+) -> (App, T, T, T) {
+    let (mut app, mut client, initial) = sensor_trial(preset);
+    let original = history(&app);
+    let command = step(&initial);
+    let stepped = call(&mut app, &mut client, command.clone()).unwrap();
+    check_sensor_reply(&stepped);
+    assert_eq!(stepped["tick"], 12);
+    let saved = history(&app);
+    assert_eq!(call(&mut app, &mut client, command).unwrap(), stepped);
+    assert_eq!(history(&app), saved);
+    for _ in 0..2 {
+        let observed = call(
+            &mut app,
+            &mut client,
+            json!({"Observe":{"episode_id":stepped["episode_id"]}}),
+        )
+        .unwrap();
+        check_sensor_reply(&observed);
+        assert_eq!(observed["observation"], stepped["observation"]);
+        let capture = json!({"Capture":{"episode_id":stepped["episode_id"],"expected_tick":12,"view":"first_person"}});
+        let image = call(&mut app, &mut client, capture).unwrap();
+        check_sensor_reply(&image);
+        assert_eq!(image["tick"], 12);
+        assert_eq!(image["inspector_visible"], false);
+        assert!(image["_png"].is_string());
+        assert_eq!(history(&app), saved);
+    }
+    thread::scope(|scope| {
+        let pending = scope.spawn(|| client.request(step(&stepped)));
+        pump(&mut app, |world| world.resource::<SimControl>().tick == 15);
+        app.world_mut().resource_mut::<AgentPanel>().decision = Some(false);
+        app.update();
+        assert!(pending.join().unwrap().is_err());
+    });
+    assert_eq!(
+        app.world().resource::<AgentPanel>().last_stop,
+        Some((15, 3))
+    );
+    assert_eq!(app.world().resource::<DriveInput>().throttle, 0.);
+    assert!(app.world().resource::<SimControl>().paused);
+    let interrupted = history(&app);
+    app.update();
+    assert_eq!(history(&app), interrupted);
+    app.world_mut().resource_mut::<SimControl>().reset_requested = true;
+    app.update();
+    assert_eq!(history(&app), original);
+    (app, original, saved, interrupted)
+}
+
+#[test]
+fn water_ages_only_on_completed_sensor_actions_and_survives_takeover() {
+    let mut doc: Value =
+        serde_json::from_str(include_str!("../../../assets/damage/c06-seawater.json")).unwrap();
+    // Start with a draining pod and a damp powered connector so any
+    // accidental clock advance changes the local evaluator's history.
+    doc["water"]["history"] = json!([{"seconds":2,"seam_depth_m":0.05}]);
+    let preset = DamageConfig::from_json(&doc.to_string()).unwrap();
+    let (_, original, saved, interrupted) = sensor_histories(preset, |app| {
+        app.world()
+            .resource::<DamageState>()
+            .water
+            .as_ref()
+            .unwrap()
+            .report()
+    });
+    assert_eq!(original["drive_ticks"], 0);
+    assert_eq!(saved["drive_ticks"], 12);
+    assert!(saved["water_l"].as_f64().unwrap() < original["water_l"].as_f64().unwrap());
+    assert_eq!(interrupted["drive_ticks"], 15);
+}
+
+#[test]
+fn mk1_endurance_matches_single_ticks_and_survives_sensor_takeover() {
+    let preset =
+        DamageConfig::from_json(include_str!("../../../assets/damage/f07-endurance.json")).unwrap();
+    let history = |app: &App| {
+        app.world()
+            .resource::<DamageState>()
+            .endurance
+            .as_deref()
+            .unwrap()
+            .clone()
+    };
+    let (mut app, original, saved, interrupted) = sensor_histories(preset, history);
+    assert_eq!(original.elapsed_ticks, 0);
+    assert_eq!(saved.elapsed_ticks, 12);
+    assert_eq!(interrupted.elapsed_ticks, 15);
+    assert_eq!(saved.wheels[0].joint.samples, 24);
+    assert!(saved.wheels[0].wear.tread_loss_mm > 0.);
+    assert!(saved.wheels[0].motor.heat_input_j > 0.);
+
+    // Replay the action and the interrupted prefix with the operator's
+    // forward key and one explicit step at a time in the same viewer.
+    app.update();
+    app.world_mut()
+        .resource_mut::<ButtonInput<KeyCode>>()
+        .press(KeyCode::KeyW);
+    for tick in 1..=15 {
+        app.world_mut().resource_mut::<SimControl>().step_requested = true;
+        app.update();
+        assert_eq!(app.world().resource::<SimControl>().tick, tick);
+        if tick == 12 {
+            assert_eq!(history(&app), saved);
+        }
+    }
+    assert_eq!(history(&app), interrupted);
+}
+
+#[test]
+fn mk1_power_accounts_for_completed_ticks_on_retry_capture_and_takeover() {
+    let preset =
+        DamageConfig::from_json(include_str!("../../../assets/damage/e08-wet.json")).unwrap();
+    let (_, original, saved, interrupted) = sensor_histories(preset, |app| {
+        app.world()
+            .resource::<DamageState>()
+            .power
+            .as_deref()
+            .unwrap()
+            .clone()
+    });
+    assert_eq!(original.used_wh, 0.);
+    assert!(saved.used_wh > original.used_wh);
+    assert!(interrupted.used_wh > saved.used_wh);
+    assert!(interrupted.remaining_wh < saved.remaining_wh);
+}
+
+fn recovery_preset() -> DamageConfig {
+    DamageConfig::from_json(include_str!("../../../assets/damage/recovery-roll.json")).unwrap()
+}
+
+fn recovery(app: &App) -> &rusty_engine::mission::Mission {
+    app.world()
+        .resource::<DamageState>()
+        .mission
+        .as_deref()
+        .unwrap()
+}
+
+#[test]
+fn mk1_recovery_only_records_completed_ticks_across_retry_capture_and_takeover() {
+    let (_, original, saved, interrupted) =
+        sensor_histories(recovery_preset(), |app| recovery(app).clone());
+    assert_eq!((original.tick, saved.tick, interrupted.tick), (0, 12, 15));
+    assert_eq!(original.timeline.count(), 0);
+    assert_eq!(original.energy_wh, 0.);
+    assert!(saved.energy_wh > 0. && interrupted.energy_wh > saved.energy_wh);
+    assert!(interrupted.timeline.complete());
+}
+
+#[test]
+fn mk1_recovery_sensor_actions_match_fresh_single_ticks_through_the_rollover() {
+    let preset = recovery_preset();
+    let materials = MaterialRegistry::default();
+    let robot = Robot::load(MK1, &materials).unwrap();
+    let mut reference = rusty_engine::headless_app_with_damage(
+        WorldConfig::forest(12345),
+        materials,
+        robot,
+        preset.clone(),
+    );
+    let (mut app, mut client, mut state) = sensor_trial(preset);
+    let initial = recovery(&reference).clone();
+    assert_eq!(recovery(&app), &initial);
+    for _ in 0..10 {
+        let mut command = step(&state);
+        command["Step"]["throttle"] = json!(0.0);
+        state = call(&mut app, &mut client, command).unwrap();
+        check_sensor_reply(&state);
+        for _ in 0..ACTION_TICKS {
+            reference.update();
+        }
+        assert_eq!(state["tick"], recovery(&reference).tick);
+        assert_eq!(recovery(&app), recovery(&reference));
+    }
+    let damage = app.world().resource::<DamageState>();
+    let frame = damage.frame.as_deref().unwrap();
+    let impact = frame.first_yield.unwrap();
+    assert_eq!((impact.side, impact.part), (0, Part::WheelFl));
+    assert_eq!(frame.applied_tick, Some(impact.tick + 1));
+    assert!(damage.water.as_ref().unwrap().seal_breached);
+    assert_ne!(recovery(&app).alignment, initial.alignment);
+    assert_eq!(recovery(&app).extra_damage, 0);
+
+    let mut command = reset(&state);
+    command["Reset"]["seed"] = json!(SENSOR_RESET_SEED);
+    let fresh = call(&mut app, &mut client, command).unwrap();
+    check_sensor_reply(&fresh);
+    assert_ne!(fresh["episode_id"], state["episode_id"]);
+    assert_eq!(fresh["tick"], 0);
+    assert_eq!(recovery(&app), &initial);
+    let damage = app.world().resource::<DamageState>();
+    assert!(damage.frame.as_ref().unwrap().first_yield.is_none());
+    assert!(!damage.water.as_ref().unwrap().seal_breached);
+}
+
+#[test]
+fn mk1_unpowered_sensors_have_no_sample_or_image_even_at_reset() {
+    let robot = Robot::load(MK1, MaterialRegistry::reference()).unwrap();
+    let (mut app, _, mut client) = setup_with_robot(robot);
+    capture::tests::mock_onboard_readback(&mut app);
+    approve(&mut app);
+    app.insert_resource(
+        DamageConfig::from_json(include_str!("../../../assets/damage/e08-empty.json")).unwrap(),
+    );
+    let status = call(&mut app, &mut client, json!("Status")).unwrap();
+    let mut state = call(&mut app, &mut client, reset(&status)).unwrap();
+    for tick in [0, 12] {
+        assert_eq!(state["tick"], tick);
+        let obs = &state["observation"];
+        assert_eq!(obs.as_object().unwrap().len(), 7);
+        assert_eq!(obs["lidar_age_ticks"], -1);
+        assert_eq!(obs["imu_age_ticks"], -1);
+        assert_eq!(
+            obs["lidar_valid"],
+            serde_json::to_value([false; 16]).unwrap()
+        );
+        assert_eq!(obs["lidar_m"], serde_json::to_value([0.; 16]).unwrap());
+        assert_eq!(
+            obs["imu_accel_mps2"],
+            serde_json::to_value([0.; 3]).unwrap()
+        );
+        assert_eq!(
+            obs["imu_gyro_rad_s"],
+            serde_json::to_value([0.; 3]).unwrap()
+        );
+        let capture = json!({"Capture":{
+            "episode_id":state["episode_id"],"expected_tick":tick,"view":"first_person"
+        }});
+        let error = call(&mut app, &mut client, capture).unwrap_err();
+        assert_eq!(error["code"], "capture_unavailable");
+        assert_eq!(error["message"], "The rover camera is unavailable.");
+        assert!(!app.world().contains_resource::<capture::Capture>());
+        let command = step(&state);
+        state = call(&mut app, &mut client, command.clone()).unwrap();
+        assert_eq!(state["ticks_advanced"], 12);
+        assert_eq!(state["terminated"], false);
+        assert_eq!(state["truncated"], false);
+        assert_eq!(state, call(&mut app, &mut client, command).unwrap());
+    }
+    assert_eq!(app.world().resource::<SimControl>().tick, 24);
+    assert_eq!(
+        app.world()
+            .resource::<DamageState>()
+            .power
+            .as_ref()
+            .unwrap()
+            .used_wh,
+        0.
+    );
+}
+
+#[test]
+fn mk1_sensor_lease_loses_power_during_an_action_and_recovers_on_reset() {
+    let preset =
+        DamageConfig::from_json(include_str!("../../../assets/damage/e08-low.json")).unwrap();
+    let (mut app, mut client, mut state) = sensor_trial(preset);
+    let onboard = |s: &Value| {
+        json!({"Capture":{
+            "episode_id":s["episode_id"],"expected_tick":s["tick"],"view":"first_person"
+        }})
+    };
+    let power = |app: &App| {
+        app.world()
+            .resource::<DamageState>()
+            .power
+            .as_deref()
+            .unwrap()
+            .clone()
+    };
+    let original = power(&app);
+    assert!(original.sensors.camera);
+    let first = step(&state);
+    state = call(&mut app, &mut client, first).unwrap();
+    check_sensor_reply(&state);
+    assert_eq!(state["observation"]["lidar_age_ticks"], 11);
+    assert_eq!(state["observation"]["lidar_valid"][0], true);
+    assert!(call(&mut app, &mut client, onboard(&state)).unwrap()["_png"].is_string());
+
+    // The small pack can sustain even its auxiliaries for at most 864 ticks.
+    let last = loop {
+        assert!(app.world().resource::<SimControl>().tick < 864);
+        let command = step(&state);
+        state = call(&mut app, &mut client, command.clone()).unwrap();
+        check_sensor_reply(&state);
+        if power(&app).depleted_tick.is_some() {
+            break command;
+        }
+    };
+    let empty = power(&app);
+    assert_eq!(empty.remaining_wh, 0.);
+    let obs = &state["observation"];
+    assert_eq!(obs["lidar_age_ticks"], -1);
+    assert_eq!(
+        obs["lidar_valid"],
+        serde_json::to_value([false; 16]).unwrap()
+    );
+    assert_eq!(obs["lidar_m"], serde_json::to_value([0.; 16]).unwrap());
+    let err = call(&mut app, &mut client, onboard(&state)).unwrap_err();
+    check_sensor_reply(&err);
+    assert_eq!(err["code"], "capture_unavailable");
+    assert!(err.get("_png").is_none());
+    assert_eq!(state, call(&mut app, &mut client, last).unwrap());
+    assert_eq!(power(&app), empty);
+
+    let mut command = reset(&state);
+    command["Reset"]["seed"] = json!(SENSOR_RESET_SEED);
+    let fresh = call(&mut app, &mut client, command).unwrap();
+    check_sensor_reply(&fresh);
+    assert_eq!(fresh["tick"], 0);
+    assert_ne!(fresh["episode_id"], state["episode_id"]);
+    assert_eq!(power(&app), original);
+    let image = call(&mut app, &mut client, onboard(&fresh)).unwrap();
+    check_sensor_reply(&image);
+    assert!(image["_png"].is_string());
+    assert_eq!(power(&app), original);
+}

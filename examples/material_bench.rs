@@ -6,6 +6,7 @@ use rusty_engine::{
     damage::{DamageConfig, DamageState},
     headless_app_with_damage,
     materials::MaterialRegistry,
+    mission::Choice,
     plugins::robot::DriveInput,
     robotics::Robot,
     sim_state::{HZ, SimControl},
@@ -31,9 +32,23 @@ fn main() -> Result<(), String> {
         robot.mass(),
         preset.enabled()
     );
-    let neutral_ticks = if preset.has_drop() { 180 } else { 0 };
+    let neutral_ticks = if preset.frame().is_some() && preset.has_drop() {
+        360
+    } else if preset.has_drop() {
+        180
+    } else {
+        0
+    };
+    let recovery = preset.mission().is_some() && preset.has_drop();
     let mut peak_bytes = 0;
     let mut peak_detached = 0;
+    let mut peak_edits = 0;
+    let mut peak_moving = 0;
+    let mut peak_loaded = 0;
+    let mut peak_edit_bytes = 0;
+    let mut peak_saturation = 0;
+    let mut peak_tiles = 0;
+    let mut peak_static = 0;
     let budget = Duration::from_secs_f64(1. / f64::from(HZ));
     let mut samples = Vec::with_capacity(RUNS * TICKS);
     let mut peak_awake = 0;
@@ -50,7 +65,9 @@ fn main() -> Result<(), String> {
             .world_mut()
             .query::<(&RapierRigidBodySet, &RapierContextColliders)>();
         for tick in 1..=TICKS {
-            if tick == neutral_ticks + 1 {
+            if recovery {
+                *app.world_mut().resource_mut::<DriveInput>() = Choice::Continue.input(tick as u64);
+            } else if tick == neutral_ticks + 1 {
                 app.world_mut().resource_mut::<DriveInput>().throttle = 1.;
             }
             // One whole headless tick, including streaming and both Rapier
@@ -63,6 +80,16 @@ fn main() -> Result<(), String> {
             let state = world.resource::<DamageState>();
             peak_bytes = peak_bytes.max(state.log_bytes());
             peak_detached = peak_detached.max(state.detached_count());
+            let chunks = world.resource::<rusty_engine::plugins::streaming::PhysicsChunks>();
+            peak_tiles = peak_tiles.max(chunks.peak_chunks);
+            peak_static = peak_static.max(chunks.peak_colliders);
+            if preset.forest().is_some() {
+                peak_edits = peak_edits.max(state.edits.changes().len());
+                peak_moving = peak_moving.max(state.edits.peak_moving);
+                peak_loaded = peak_loaded.max(state.edits.peak_loaded);
+                peak_edit_bytes = peak_edit_bytes.max(state.edits.bytes());
+                peak_saturation = peak_saturation.max(state.edits.saturated);
+            }
             let (bodies, colliders) = context.single(world).unwrap();
             let awake = bodies
                 .bodies
@@ -81,7 +108,12 @@ fn main() -> Result<(), String> {
         samples[rank - 1].as_secs_f64() * 1e6
     };
     println!(
-        "forest seed={SEED} runs={RUNS} ticks_per_run={TICKS} hz={HZ} neutral_ticks={neutral_ticks} throttle=1 turn=0"
+        "forest seed={SEED} runs={RUNS} ticks_per_run={TICKS} hz={HZ} neutral_ticks={neutral_ticks} {}",
+        if recovery {
+            "policy=continue"
+        } else {
+            "throttle=1 turn=0"
+        }
     );
     println!(
         "p50_us={:.3} p95_us={:.3} max_us={:.3} overruns={} ticks_per_second={:.1}",
@@ -93,6 +125,9 @@ fn main() -> Result<(), String> {
     );
     println!(
         "peak_awake_dynamic={peak_awake} peak_bodies={peak_bodies} peak_colliders={peak_colliders} peak_log_bytes={peak_bytes} peak_detached={peak_detached}"
+    );
+    println!(
+        "peak_tiles={peak_tiles} peak_static_tile_colliders={peak_static} peak_edited={peak_edits} peak_moving_props={peak_moving} peak_loaded_props={peak_loaded} peak_edit_bytes={peak_edit_bytes} peak_saturation_count={peak_saturation}"
     );
     Ok(())
 }

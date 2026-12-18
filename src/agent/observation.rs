@@ -15,10 +15,10 @@ pub struct Frame {
     distance: f32,
 }
 
-fn age(tick: u64, stamp: Option<u64>) -> Option<i64> {
+fn age(tick: u64, stamp: Option<u64>, power_gap: bool) -> Option<i64> {
     match stamp {
-        None if tick == 0 => Some(-1),
-        Some(t) if (1..=tick).contains(&t) => Some((tick - t) as i64),
+        None if tick == 0 || power_gap => Some(-1),
+        Some(t) if !power_gap && (1..=tick).contains(&t) => Some((tick - t) as i64),
         _ => None,
     }
 }
@@ -65,10 +65,10 @@ impl Frame {
         let observation = Observation {
             lidar_m: scan.distances.map(Option::unwrap_or_default),
             lidar_valid: scan.distances.map(|d| d.is_some()),
-            lidar_age_ticks: age(tick, scan.sample_tick)?,
+            lidar_age_ticks: age(tick, scan.sample_tick, scan.power_gap)?,
             imu_accel_mps2: imu.acceleration.to_array(),
             imu_gyro_rad_s: imu.angular_velocity.to_array(),
-            imu_age_ticks: age(tick, imu.sample_tick)?,
+            imu_age_ticks: age(tick, imu.sample_tick, imu.last_unpowered_tick.is_some())?,
             goal_right_forward_m,
         };
         let reason = reach_north::ending(distance, tick);
@@ -83,4 +83,15 @@ impl Frame {
             },
         })
     }
+}
+
+#[test]
+fn a_known_outage_is_distinct_from_a_bad_sensor_clock() {
+    assert_eq!(age(0, None, false), Some(-1));
+    assert_eq!(age(8, None, true), Some(-1));
+    assert_eq!(age(8, None, false), None);
+    assert_eq!(age(8, Some(8), true), None);
+    assert_eq!(age(8, Some(9), false), None);
+    assert_eq!(age(8, Some(0), false), None);
+    assert_eq!(age(8, Some(8), false), Some(0));
 }

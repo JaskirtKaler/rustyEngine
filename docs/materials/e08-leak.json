@@ -1,0 +1,560 @@
+{
+  "attached_mass_kg": 112.21366119384766,
+  "controls": {
+    "throttle": 1.0,
+    "turn": 0.0
+  },
+  "electrical": {
+    "drive_branches": [
+      [
+        "FL",
+        "RL"
+      ],
+      [
+        "FR",
+        "RR"
+      ]
+    ],
+    "energy_balance_error_wh": -1.6431300764452317e-14,
+    "model": "E08-v1",
+    "motor_order": [
+      "FL",
+      "FR",
+      "RL",
+      "RR"
+    ],
+    "regeneration": false,
+    "sampling": "Positive torque drives forward. Mean of two 240 Hz deliveries. Branches and sensor power at tick end.",
+    "sensor_order": [
+      "lidar",
+      "imu",
+      "camera"
+    ],
+    "state": {
+      "battery_w": 537.7444549853648,
+      "brake_wh": 0.3700295183796591,
+      "capacity_wh": 240.0,
+      "current_a": 11.107615001734302,
+      "depleted_tick": null,
+      "drive_online": [
+        false,
+        true
+      ],
+      "idle_wh": 0.14222222222222988,
+      "initial_wh": 204.0,
+      "limited_ticks": 42,
+      "loss_wh": 0.7882969469750332,
+      "motors": [
+        {
+          "delivered_nm": 0.0,
+          "electrical_w": 0.0,
+          "limit_nm": 0.0,
+          "loss_w": 0.0,
+          "requested_nm": 75.8312536038328,
+          "shaft_w": 0.0,
+          "speed_rad_s": 3.034984152696449
+        },
+        {
+          "delivered_nm": 74.66645241410566,
+          "electrical_w": 477.74420066906356,
+          "limit_nm": 91.98324428657727,
+          "loss_w": 194.38560200783576,
+          "requested_nm": 74.66645241410566,
+          "shaft_w": 283.3585986612278,
+          "speed_rad_s": 3.7950303908830634
+        },
+        {
+          "delivered_nm": 0.0,
+          "electrical_w": 0.0,
+          "limit_nm": 0.0,
+          "loss_w": 0.0,
+          "requested_nm": 75.6409095038257,
+          "shaft_w": 0.0,
+          "speed_rad_s": 3.0650384835222546
+        },
+        {
+          "delivered_nm": -0.08712609827625784,
+          "electrical_w": 0.0002543163011995855,
+          "limit_nm": 91.98324428657727,
+          "loss_w": 1.309307700310506,
+          "requested_nm": -0.08712609827625784,
+          "shaft_w": -1.3090533840093066,
+          "speed_rad_s": 15.021424166412427
+        }
+      ],
+      "peak_w": 1799.9999999988468,
+      "protection": {
+        "events": [
+          {
+            "change": "left_drive_latched",
+            "effective_tick": 1265,
+            "source_tick": 1264
+          }
+        ],
+        "events_evicted": 0,
+        "left_latch_tick": 1265,
+        "left_latched": true,
+        "lidar_gap_ticks": 0,
+        "lidar_trip": false,
+        "lidar_trips": 0
+      },
+      "remaining_wh": 201.8926788276951,
+      "sensors": {
+        "camera": true,
+        "imu": true,
+        "lidar": true
+      },
+      "sensors_wh": [
+        0.0666666666666712,
+        0.013333333333333964,
+        0.04444444444444296
+      ],
+      "shaft_wh": 1.0523575586631866,
+      "shutdown_wh": 0.0,
+      "used_wh": 2.1073211723048817,
+      "voltage_v": 48.412194951153964
+    }
+  },
+  "endurance": {
+    "capability": [
+      {
+        "effective_radius_m": 0.31998371031755013,
+        "thermal_and_fatigue_limit_nm": 95.0,
+        "thermal_fraction": 1.0,
+        "wheel": "Wheel_FL"
+      },
+      {
+        "effective_radius_m": 0.31993207309457766,
+        "thermal_and_fatigue_limit_nm": 95.0,
+        "thermal_fraction": 1.0,
+        "wheel": "Wheel_FR"
+      },
+      {
+        "effective_radius_m": 0.3199861805796743,
+        "thermal_and_fatigue_limit_nm": 95.0,
+        "thermal_fraction": 1.0,
+        "wheel": "Wheel_RL"
+      },
+      {
+        "effective_radius_m": 0.31989661551631904,
+        "thermal_and_fatigue_limit_nm": 95.0,
+        "thermal_fraction": 1.0,
+        "wheel": "Wheel_RR"
+      }
+    ],
+    "corrosion_coupling": false,
+    "elapsed_s": 16.0,
+    "grip_feedback": false,
+    "history": {
+      "elapsed_ticks": 1920,
+      "failures": [],
+      "rails": [
+        {
+          "cycles": 1187.0,
+          "damage": 2.490339170129589e-9,
+          "invalid": false,
+          "last_pa": 8263837.0689343875,
+          "peak_pa": 9658651.586595684,
+          "reversals": 2385,
+          "samples": 3840,
+          "turns_pa": [
+            1013772.6025803387,
+            9658651.586595684,
+            3263707.009678685,
+            9655543.405344352,
+            3687212.2089683446,
+            9603603.268431727,
+            5088697.334704701,
+            8732499.8865056,
+            7728141.6163199665,
+            8644127.026721498,
+            7786083.657070586,
+            8302472.071043965
+          ]
+        },
+        {
+          "cycles": 1175.0,
+          "damage": 5.124419226316918e-9,
+          "invalid": false,
+          "last_pa": 5031010.365863961,
+          "peak_pa": 11135246.292967563,
+          "reversals": 2352,
+          "samples": 3840,
+          "turns_pa": [
+            1216269.5962403633,
+            11135246.292967563,
+            4988317.117800486
+          ]
+        }
+      ],
+      "rest_ticks": 0,
+      "wheels": [
+        {
+          "joint": {
+            "cycles": 915.0,
+            "damage": 2.8138785502634547e-9,
+            "invalid": false,
+            "last_pa": -420448.7670850645,
+            "peak_pa": 8344451.309894121,
+            "reversals": 1834,
+            "samples": 3840,
+            "turns_pa": [
+              8344451.309894121,
+              -963221.9219328897,
+              978276.205967965,
+              -753951.3440275078,
+              -303154.07513825386
+            ]
+          },
+          "motor": {
+            "heat_input_j": 500.5081518628095,
+            "heat_w": 0.0,
+            "peak_c": 24.879562646830124,
+            "temperature_c": 22.349978587837686
+          },
+          "wear": {
+            "bearing_wear": 0.00023251623666445758,
+            "friction_work_j": 162.82529892489455,
+            "tread_loss_mm": 0.016282529892489454
+          }
+        },
+        {
+          "joint": {
+            "cycles": 939.0,
+            "damage": 2.2848528121399096e-9,
+            "invalid": false,
+            "last_pa": 5206755.479205934,
+            "peak_pa": 7387137.136471039,
+            "reversals": 1883,
+            "samples": 3840,
+            "turns_pa": [
+              7387137.136471039,
+              -1299969.2430050217,
+              6941723.723824216,
+              5018659.536135333,
+              6122960.5167320585,
+              5102415.283853726
+            ]
+          },
+          "motor": {
+            "heat_input_j": 777.5466277826574,
+            "heat_w": 194.38560200783576,
+            "peak_c": 27.028622804804783,
+            "temperature_c": 25.504342397781475
+          },
+          "wear": {
+            "bearing_wear": 0.00028593666495732486,
+            "friction_work_j": 679.1975286497936,
+            "tread_loss_mm": 0.06791975286497937
+          }
+        },
+        {
+          "joint": {
+            "cycles": 937.5,
+            "damage": 2.060920343109341e-9,
+            "invalid": false,
+            "last_pa": 7643420.14074258,
+            "peak_pa": 8390624.682184463,
+            "reversals": 1878,
+            "samples": 3840,
+            "turns_pa": [
+              8390624.682184463,
+              -887007.3222280026,
+              8270784.8730342,
+              7224139.725754441
+            ]
+          },
+          "motor": {
+            "heat_input_j": 544.7112371000826,
+            "heat_w": 0.0,
+            "peak_c": 25.121669257058095,
+            "temperature_c": 22.470264362287782
+          },
+          "wear": {
+            "bearing_wear": 0.00020019086675223318,
+            "friction_work_j": 138.12267768289936,
+            "tread_loss_mm": 0.013812267768289936
+          }
+        },
+        {
+          "joint": {
+            "cycles": 899.5,
+            "damage": 3.773697258543167e-9,
+            "invalid": false,
+            "last_pa": -809422.4303955381,
+            "peak_pa": 11032683.542889204,
+            "reversals": 1801,
+            "samples": 3840,
+            "turns_pa": [
+              11032683.542889204,
+              -895668.2249961251,
+              -721312.4007413292
+            ]
+          },
+          "motor": {
+            "heat_input_j": 1015.1029923645705,
+            "heat_w": 1.309307700310506,
+            "peak_c": 28.78620161300981,
+            "temperature_c": 28.345727121586517
+          },
+          "wear": {
+            "bearing_wear": 0.00041202174633461124,
+            "friction_work_j": 1033.773311236163,
+            "tread_loss_mm": 0.1033773311236163
+          }
+        }
+      ]
+    },
+    "model": "F07-v1",
+    "section_hz": 240,
+    "section_ids": [
+      "joint_fl",
+      "joint_fr",
+      "joint_rl",
+      "joint_rr",
+      "frame_left",
+      "frame_right"
+    ],
+    "valid": true,
+    "wheel_ids": [
+      "Wheel_FL",
+      "Wheel_FR",
+      "Wheel_RL",
+      "Wheel_RR"
+    ]
+  },
+  "events": [],
+  "events_evicted": 0,
+  "initial": {
+    "angular_rad_s": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "position_m": [
+      0.0,
+      2.9200000762939453,
+      6.0
+    ],
+    "rotation_xyzw": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "velocity_mps": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "material_preset": "reference_v1",
+  "materials_sha256": "8f8a99109be870c54ab832660e3a12518ad1008dc66b4e232e1cfe446e19b34d",
+  "pending": 0,
+  "robot": "rover_mk1",
+  "robot_source": {
+    "definition_sha256": "4fbe31c6b9ada229b5365784227c17b816c32cfe54424d1e9c11bbce61734187",
+    "glb_sha256": "5473466c4bfaee50d22aea7009cea73b958c70d3739a7756a887c799ce2bcbec"
+  },
+  "seed": 12345,
+  "settings": {
+    "bracket": null,
+    "coupling_limit_ns": null,
+    "drop": null,
+    "electrical": {
+      "camera_w": 10.0,
+      "capacity_wh": 240.0,
+      "controller_fraction": 1.0,
+      "drive_enabled": [
+        true,
+        true
+      ],
+      "efficiency": 0.86,
+      "empty_v": 40.0,
+      "full_v": 50.0,
+      "idle_w": 32.0,
+      "imu_w": 3.0,
+      "initial_soc": 0.85,
+      "lidar_w": 15.0,
+      "max_a": 42.0,
+      "max_w": 1800.0,
+      "stall_loss_w": 240.0,
+      "version": 1
+    },
+    "endurance": {
+      "ambient_c": 20.0,
+      "capacity_j_per_k": 60.0,
+      "cooling_w_per_k": 8.0,
+      "fatigue_limit": 1.0,
+      "heater_w": 0.0,
+      "version": 1
+    },
+    "mount_limit_ns": null,
+    "version": 1,
+    "water": {
+      "breach_limit_ns": null,
+      "coating": "intact",
+      "connector_protected": true,
+      "density_kg_m3": null,
+      "fluid": "seawater",
+      "history": [],
+      "powered": true,
+      "seal_breached": true,
+      "temperature_c": 40.0,
+      "version": 1
+    }
+  },
+  "source": "E08 synthetic electrical and thermal model, uncalibrated",
+  "substeps": 2,
+  "tick": 1920,
+  "tick_hz": 120,
+  "transitions": [],
+  "version": 1,
+  "water": {
+    "applied_water_kg": 0.21366332471370697,
+    "breach_event": null,
+    "breach_impulse_ns": null,
+    "breach_tick": null,
+    "coating": "intact",
+    "connector_protected": true,
+    "displaced_l": 0.0,
+    "drag_n": 0.0,
+    "drained_l": 0.275317930000285,
+    "drive_ticks": 1920,
+    "evaporated_l": 0.0008066666666666634,
+    "fault_input": false,
+    "fault_input_s": 0.0,
+    "fluid": {
+      "chloride_g_kg": 19.0,
+      "conductivity_s_m": 5.0,
+      "density_kg_m3": 1025.0,
+      "drag": 0.8999999761581421,
+      "kind": "seawater",
+      "salinity_g_kg": 35.0,
+      "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+      "temperature_c": 40.0,
+      "version": 1
+    },
+    "free_flood_l": 0.0,
+    "history_s": 0,
+    "ingress_l": 0.484245289296894,
+    "interior": {
+      "depth_m": 0.0034686781000345945,
+      "exposure_index": 0.006305555555555526,
+      "film_s": 3.0,
+      "first_wet_tick": 1240,
+      "last_wet_tick": 1920,
+      "max_depth_m": 0.008070754818618298,
+      "normal_up": 1.0,
+      "residue_g": 0.00486875,
+      "wet": true,
+      "wet_s": 5.675000000000072,
+      "wettings": 1
+    },
+    "lift_n": 0.0,
+    "model": {
+      "alloy": "aluminum_6061_t6",
+      "capacity_l": 6.0,
+      "force_sample": "Hull and pod lift and drag before solve, wheel support from final substep. Water mass and impact breach apply next tick.",
+      "free_flood_capacity_l": 2.0,
+      "history": "Upright stationary pod, 1 s intervals. History precedes tick 0. Driving samples at 120 Hz.",
+      "mechanism": "chloride pitting exposure only, synthetic, no section loss or lifetime estimate",
+      "mounts": [
+        {
+          "outward_normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "position_m": [
+            0.0,
+            -0.4399999976158142,
+            -0.10000000149011612
+          ]
+        },
+        {
+          "outward_normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "position_m": [
+            0.0,
+            0.1599999964237213,
+            0.1599999964237213
+          ]
+        },
+        {
+          "outward_normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "position_m": [
+            0.20000000298023224,
+            -0.4300000071525574,
+            0.05999999865889549
+          ]
+        }
+      ],
+      "port_order": [
+        "seam",
+        "membrane_vent",
+        "connector"
+      ],
+      "version": 1
+    },
+    "peak_drag_n": 45.884334564208984,
+    "peak_lift_n": 24.29845428466797,
+    "peak_water_l": 0.484245289296894,
+    "ports": [
+      {
+        "depth_m": 0.0,
+        "exposure_index": 0.0001048148148148158,
+        "film_s": 0.0,
+        "first_wet_tick": 1240,
+        "last_wet_tick": 1436,
+        "max_depth_m": 0.04313674569129944,
+        "normal_up": -0.9997035264968872,
+        "residue_g": 0.00486875,
+        "wet": false,
+        "wet_s": 1.6416666666666633,
+        "wettings": 1
+      },
+      {
+        "depth_m": 0.0,
+        "exposure_index": 0.0,
+        "film_s": 0.0,
+        "first_wet_tick": null,
+        "last_wet_tick": null,
+        "max_depth_m": 0.0,
+        "normal_up": 0.9997035264968872,
+        "residue_g": 0.0,
+        "wet": false,
+        "wet_s": 0.0,
+        "wettings": 0
+      },
+      {
+        "depth_m": 0.0,
+        "exposure_index": 0.0,
+        "film_s": 0.0,
+        "first_wet_tick": null,
+        "last_wet_tick": null,
+        "max_depth_m": 0.03179121017456055,
+        "normal_up": 0.02137475274503231,
+        "residue_g": 0.0,
+        "wet": false,
+        "wet_s": 0.0,
+        "wettings": 0
+      }
+    ],
+    "powered": true,
+    "seal_breached": true,
+    "valid": true,
+    "water_kg": 0.213323712348938,
+    "water_l": 0.20812069262993674,
+    "wheel_support_n": 1081.590087890625
+  },
+  "world": "forest",
+  "world_version": 1
+}

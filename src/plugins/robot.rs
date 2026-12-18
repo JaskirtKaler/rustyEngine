@@ -237,10 +237,11 @@ fn body_rates(pose: &Transform, velocity: &Velocity, robot: &Robot) -> (f32, f32
     )
 }
 
-/// Only the wheel motors apply drive torque. Rapier enforces the torque
-/// limits and resolves traction, including when the tires leave the ground.
+/// Route commands to the E08 power supply or to Rapier's velocity motors.
+/// In both cases Rapier resolves traction and airborne wheel motion.
 fn drive_motors(
     input: Res<DriveInput>,
+    mut damage: ResMut<crate::damage::DamageState>,
     robot: Res<Robot>,
     rover: Single<(&Transform, &Velocity, &mut Steering), With<Rover>>,
     mut wheels: Query<(&Wheel, &mut ImpulseJoint), Without<crate::damage::DriveDisconnected>>,
@@ -250,6 +251,27 @@ fn drive_motors(
     let targets = steering.targets(*input, forward, yaw, &robot);
     for (wheel, mut joint) in &mut wheels {
         if let TypedJoint::RevoluteJoint(hinge) = &mut joint.data {
+            if let Some(bus) = &mut damage.power {
+                // E08 coasts at neutral. The metered actuator supplies the
+                // entire torque, including the equal chassis reaction.
+                let gain = if input.throttle == 0. && input.turn == 0. {
+                    0.
+                } else {
+                    targets.gain
+                };
+                bus.command(
+                    wheel.slot(),
+                    -targets.target_speed(wheel, robot.free_speed),
+                    gain,
+                );
+                hinge.set_motor_velocity(0., 0.).set_motor_max_force(0.);
+                continue;
+            }
+            if let Some(history) = &damage.endurance {
+                hinge.set_motor_max_force(
+                    robot.torque * history.drive_fraction(wheel.slot()) as f32,
+                );
+            }
             hinge.set_motor_velocity(targets.target_speed(wheel, robot.free_speed), targets.gain);
         }
     }

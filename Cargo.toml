@@ -9,8 +9,8 @@ license = "MIT"
 # recordings and developer reports stay in the source checkout.
 include = [
     "/Cargo.toml", "/Cargo.lock", "/LICENSE", "/README.md",
-    "/src/**/*.rs", "/src/materials/reference.json", "/src/robotics/reference.sha256", "/examples/*.rs",
-    "/tests/**/*.rs", "/tests/fixtures/*.json", "/assets/damage/*.json",
+    "/src/**/*.rs", "/src/materials/reference.json", "/src/robotics/reference.sha256", "/examples/**/*.rs",
+    "/tests/**/*.rs", "/tests/fixtures/*.json", "/assets/damage/*.json", "/assets/agents/*.json",
     "/assets/robots/*/robot.toml", "/assets/robots/*/robot.resolved.json",
     "/assets/robots/*/rover.glb", "/assets/robots/*/README.md",
 ]
@@ -25,6 +25,10 @@ required-features = ["mcp"]
 name = "forest_agent"
 required-features = ["mcp-client"]
 
+[[example]]
+name = "electrical_bench"
+required-features = ["mcp"]
+
 [features]
 default = ["viewer"]
 viewer = [
@@ -37,7 +41,7 @@ mcp = [
     "dep:rmcp", "dep:tokio", "dep:schemars",
     "rand/thread_rng", "dep:windows-sys",
 ]
-mcp-client = ["mcp", "rmcp/client", "rmcp/transport-child-process", "dep:base64"]
+mcp-client = ["mcp", "dep:image", "rmcp/client", "rmcp/transport-child-process", "dep:base64"]
 agent-viewer = ["viewer", "mcp", "dep:image", "dep:base64", "dep:objc2-metal"]
 
 [dependencies]
@@ -51,7 +55,7 @@ tokio = { version = "1", optional = true, features = ["rt", "macros", "sync", "t
 base64 = { version = "0.23", optional = true }
 image = { version = "0.25", optional = true, default-features = false, features = ["png"] }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["float_roundtrip"] }
 serde_path_to_error = "0.1"
 toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }
 gltf = { version = "1.4", default-features = false, features = ["names", "extras", "utils"] }

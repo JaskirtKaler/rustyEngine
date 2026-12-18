@@ -1,8 +1,8 @@
 use super::*;
 use MaterialId::*;
 
-const CONTACT_SOLIDS: [MaterialId; 10] = [
-    Asphalt, Grass, Dirt, Mud, Ice, BasinBed, Steel, Pine, Fir, Granite,
+const CONTACT_SOLIDS: [MaterialId; 12] = [
+    Asphalt, Grass, Dirt, Mud, Ice, BasinBed, Steel, Pine, Fir, Granite, Sandstone, Gravel,
 ];
 const FLUIDS: [MaterialId; 2] = [Freshwater, Saltwater];
 
@@ -48,7 +48,11 @@ fn properties(
 }
 
 impl Document {
-    pub(super) fn validate(self, sha256: String) -> Result<MaterialRegistry, String> {
+    pub(super) fn validate(
+        self,
+        sha256: String,
+        allow_legacy: bool,
+    ) -> Result<MaterialRegistry, String> {
         if self.schema_version != SCHEMA_VERSION {
             return Err(format!("schema_version expected {SCHEMA_VERSION}"));
         }
@@ -126,13 +130,6 @@ impl Document {
                 }
             }
         }
-        for solid in CONTACT_SOLIDS {
-            for condition in [Condition::Dry, Condition::Wet] {
-                if !contacts.contains_key(&(solid, condition)) {
-                    return Err(format!("contacts missing {:?} {}", condition, solid.id()));
-                }
-            }
-        }
         let mut fluids = BTreeMap::new();
         for (i, mut fluid) in self.fluids.into_iter().enumerate() {
             let path = format!("fluids[{i}]");
@@ -166,6 +163,33 @@ impl Document {
         // Structural material identity is available before a strength law exists.
         if !ids.contains(&Aluminum6061T6) {
             return Err(format!("materials missing {}", Aluminum6061T6.id()));
+        }
+        // Pre-W04 catalogs knew neither of these solids. Supplement only
+        // those two contacts, after validating every user-supplied reference.
+        // Declaring either material opts into full dry/wet validation.
+        if allow_legacy && !ids.contains(&Sandstone) && !ids.contains(&Gravel) {
+            let reference = MaterialRegistry::reference();
+            let source = &reference.0.sources["w04"];
+            if sources
+                .get("w04")
+                .is_some_and(|existing| existing != source)
+            {
+                return Err("sources: conflicting W04 reference source".into());
+            }
+            sources.insert(source.id.clone(), source.clone());
+            for solid in [Sandstone, Gravel] {
+                for condition in [Condition::Dry, Condition::Wet] {
+                    let key = (solid, condition);
+                    contacts.insert(key, reference.0.contacts[&key].clone());
+                }
+            }
+        }
+        for solid in CONTACT_SOLIDS {
+            for condition in [Condition::Dry, Condition::Wet] {
+                if !contacts.contains_key(&(solid, condition)) {
+                    return Err(format!("contacts missing {:?} {}", condition, solid.id()));
+                }
+            }
         }
         Ok(MaterialRegistry(Arc::new(Catalog {
             sha256,

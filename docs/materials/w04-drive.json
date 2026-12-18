@@ -1,0 +1,635 @@
+{
+  "attached_mass_kg": 112.0,
+  "controls": {
+    "throttle": 1.0,
+    "turn": 0.0
+  },
+  "events": [
+    {
+      "closing_mps": 3.993164539337158,
+      "id": 1,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": null,
+      "material": "pine",
+      "mount_impulse_ns": null,
+      "normal": [
+        -0.0008212254615500569,
+        0.0,
+        0.9999997019767761
+      ],
+      "normal_impulse_ns": 262.73345947265625,
+      "obstacle": {
+        "effective_tick": 132,
+        "profile": {
+          "decay_fraction": 0.0,
+          "density_kg_m3": 500.0,
+          "diameter_m": 0.11999999731779099,
+          "grain_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "height_m": 2.299999952316284,
+          "limit_ns": 10.0,
+          "mass_kg": 13.006193161010742,
+          "material": "pine",
+          "moisture_fraction": 0.11999999731779099,
+          "shape": "trunk",
+          "support": "breakable_base"
+        },
+        "response": "released"
+      },
+      "other": {
+        "obstacle": {
+          "id": 95882735873637,
+          "tile_x": 0,
+          "tile_z": 0
+        }
+      },
+      "part": "chassis",
+      "point_m": [
+        0.07993883639574051,
+        2.7598185539245605,
+        2.5686230659484863
+      ],
+      "substep": 2,
+      "tick": 131
+    },
+    {
+      "closing_mps": 3.704322099685669,
+      "id": 2,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 29.617828369140625,
+      "material": "granite",
+      "mount_impulse_ns": 209.0603790283203,
+      "normal": [
+        0.029774419963359833,
+        0.22736404836177826,
+        0.9733546376228333
+      ],
+      "normal_impulse_ns": 233.4508514404297,
+      "obstacle": {
+        "effective_tick": 217,
+        "profile": {
+          "density_kg_m3": 2600.0,
+          "diameter_m": 0.4000000059604645,
+          "height_m": 0.4000000059604645,
+          "limit_ns": 0.8712683916091919,
+          "mass_kg": 87.12683868408203,
+          "material": "granite",
+          "shape": "sphere",
+          "support": "loose"
+        },
+        "response": "released"
+      },
+      "other": {
+        "obstacle": {
+          "id": 95882769818475,
+          "tile_x": 0,
+          "tile_z": 0
+        }
+      },
+      "part": "wheel_fr",
+      "point_m": [
+        0.6060569286346436,
+        2.6462526321411133,
+        0.4980076551437378
+      ],
+      "substep": 2,
+      "tick": 216
+    },
+    {
+      "closing_mps": 2.3190982341766357,
+      "id": 3,
+      "interval_s": 0.008333333767950535,
+      "last_iteration_ns": 0.7592525482177734,
+      "material": "pine",
+      "mount_impulse_ns": 53.07586669921875,
+      "normal": [
+        -0.8611222505569458,
+        0.5081884860992432,
+        0.014589369297027588
+      ],
+      "normal_impulse_ns": 61.013389587402344,
+      "obstacle": {
+        "effective_tick": null,
+        "profile": {
+          "decay_fraction": 0.0,
+          "density_kg_m3": 500.0,
+          "diameter_m": 0.11999999731779099,
+          "grain_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "height_m": 2.299999952316284,
+          "limit_ns": 10.0,
+          "mass_kg": 13.006193161010742,
+          "material": "pine",
+          "moisture_fraction": 0.11999999731779099,
+          "shape": "trunk",
+          "support": "breakable_base"
+        },
+        "response": "moving"
+      },
+      "other": {
+        "obstacle": {
+          "id": 95882735873637,
+          "tile_x": 0,
+          "tile_z": 0
+        }
+      },
+      "part": "wheel_fl",
+      "point_m": [
+        0.014973562210798264,
+        2.4924798011779785,
+        0.02498580515384674
+      ],
+      "substep": 1,
+      "tick": 241
+    },
+    {
+      "closing_mps": 1.9827170372009277,
+      "id": 4,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 3.484488010406494,
+      "material": "dirt",
+      "mount_impulse_ns": 45.71784210205078,
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "normal_impulse_ns": 59.37505340576172,
+      "other": "terrain",
+      "part": "wheel_rr",
+      "point_m": [
+        0.388247549533844,
+        2.402266025543213,
+        1.8494584560394287
+      ],
+      "substep": 2,
+      "tick": 241
+    },
+    {
+      "closing_mps": 2.486513614654541,
+      "id": 5,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 0.004004048649221659,
+      "material": "pine",
+      "mount_impulse_ns": 11.311847686767578,
+      "normal": [
+        0.7964682579040527,
+        -0.007044841535389423,
+        0.6046392321586609
+      ],
+      "normal_impulse_ns": 12.702762603759766,
+      "obstacle": {
+        "effective_tick": null,
+        "profile": {
+          "decay_fraction": 0.0,
+          "density_kg_m3": 500.0,
+          "diameter_m": 0.11999999731779099,
+          "grain_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "height_m": 2.299999952316284,
+          "limit_ns": 10.0,
+          "mass_kg": 13.006193161010742,
+          "material": "pine",
+          "moisture_fraction": 0.11999999731779099,
+          "shape": "trunk",
+          "support": "breakable_base"
+        },
+        "response": "moving"
+      },
+      "other": {
+        "obstacle": {
+          "id": 95882735873637,
+          "tile_x": 0,
+          "tile_z": 0
+        }
+      },
+      "part": "wheel_rr",
+      "point_m": [
+        0.1958857923746109,
+        2.459928512573242,
+        1.641544222831726
+      ],
+      "substep": 2,
+      "tick": 245
+    },
+    {
+      "closing_mps": 0.6063681244850159,
+      "id": 6,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 6.170933246612549,
+      "material": "dirt",
+      "mount_impulse_ns": 12.338953971862793,
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "normal_impulse_ns": 15.52010440826416,
+      "other": "terrain",
+      "part": "wheel_rl",
+      "point_m": [
+        -0.8775893449783325,
+        2.400820016860962,
+        0.7554835677146912
+      ],
+      "substep": 2,
+      "tick": 250
+    },
+    {
+      "closing_mps": 0.7843214869499207,
+      "id": 7,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 2.260443925857544,
+      "material": "pine",
+      "mount_impulse_ns": 3.304344654083252,
+      "normal": [
+        0.7556564807891846,
+        -0.00001928152414620854,
+        0.6549683809280396
+      ],
+      "normal_impulse_ns": 3.019136905670166,
+      "obstacle": {
+        "effective_tick": null,
+        "profile": {
+          "decay_fraction": 0.0,
+          "density_kg_m3": 500.0,
+          "diameter_m": 0.11999999731779099,
+          "grain_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "height_m": 2.299999952316284,
+          "limit_ns": 10.0,
+          "mass_kg": 13.006193161010742,
+          "material": "pine",
+          "moisture_fraction": 0.11999999731779099,
+          "shape": "trunk",
+          "support": "breakable_base"
+        },
+        "response": "moving"
+      },
+      "other": {
+        "obstacle": {
+          "id": 95882735873637,
+          "tile_x": 0,
+          "tile_z": 0
+        }
+      },
+      "part": "wheel_rr",
+      "point_m": [
+        0.07360003888607025,
+        2.460249662399292,
+        1.6308342218399048
+      ],
+      "substep": 2,
+      "tick": 255
+    },
+    {
+      "closing_mps": 0.723580539226532,
+      "id": 8,
+      "interval_s": 0.008333333767950535,
+      "last_iteration_ns": null,
+      "material": "granite",
+      "mount_impulse_ns": null,
+      "normal": [
+        -0.3889658451080322,
+        0.7913873791694641,
+        0.47160571813583374
+      ],
+      "normal_impulse_ns": 29.530973434448242,
+      "obstacle": {
+        "effective_tick": null,
+        "profile": {
+          "density_kg_m3": 2600.0,
+          "diameter_m": 0.4000000059604645,
+          "height_m": 0.4000000059604645,
+          "limit_ns": 0.8712683916091919,
+          "mass_kg": 87.12683868408203,
+          "material": "granite",
+          "shape": "sphere",
+          "support": "loose"
+        },
+        "response": "moving"
+      },
+      "other": {
+        "obstacle": {
+          "id": 95882769818475,
+          "tile_x": 0,
+          "tile_z": 0
+        }
+      },
+      "part": "chassis",
+      "point_m": [
+        0.49979811906814575,
+        2.759091377258301,
+        -0.32326874136924744
+      ],
+      "substep": 1,
+      "tick": 276
+    },
+    {
+      "closing_mps": 0.9214133024215698,
+      "id": 9,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 0.39285290241241455,
+      "material": "dirt",
+      "mount_impulse_ns": 19.411693572998047,
+      "normal": [
+        0.0,
+        0.999991774559021,
+        0.004069533199071884
+      ],
+      "normal_impulse_ns": 26.500041961669922,
+      "other": "terrain",
+      "part": "wheel_fr",
+      "point_m": [
+        2.161870002746582,
+        2.4004743099212646,
+        -1.902657389640808
+      ],
+      "substep": 2,
+      "tick": 388
+    },
+    {
+      "closing_mps": 0.8784423470497131,
+      "id": 10,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 3.91685152053833,
+      "material": "dirt",
+      "mount_impulse_ns": 16.96894073486328,
+      "normal": [
+        0.0,
+        0.999991774559021,
+        0.004069533199071884
+      ],
+      "normal_impulse_ns": 21.66937255859375,
+      "other": "terrain",
+      "part": "wheel_fl",
+      "point_m": [
+        0.7778205275535583,
+        2.4037325382232666,
+        -2.6569221019744873
+      ],
+      "substep": 2,
+      "tick": 398
+    },
+    {
+      "closing_mps": 0.8410823941230774,
+      "id": 11,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 2.198335886001587,
+      "material": "dirt",
+      "mount_impulse_ns": 2.3109381198883057,
+      "normal": [
+        0.0,
+        0.999991774559021,
+        0.004069533199071884
+      ],
+      "normal_impulse_ns": 6.767152786254883,
+      "other": "terrain",
+      "part": "wheel_rl",
+      "point_m": [
+        0.8596763610839844,
+        2.4034409523010254,
+        -2.5268959999084473
+      ],
+      "substep": 2,
+      "tick": 444
+    },
+    {
+      "closing_mps": 0.8244394063949585,
+      "id": 12,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": 7.124034881591797,
+      "material": "dirt",
+      "mount_impulse_ns": 33.88811111450195,
+      "normal": [
+        0.0,
+        0.999991774559021,
+        0.004069533199071884
+      ],
+      "normal_impulse_ns": 37.886314392089844,
+      "other": "terrain",
+      "part": "wheel_rr",
+      "point_m": [
+        2.205759048461914,
+        2.4022202491760254,
+        -2.3328347206115723
+      ],
+      "substep": 2,
+      "tick": 444
+    },
+    {
+      "closing_mps": 4.780923366546631,
+      "id": 13,
+      "interval_s": 0.004166666883975267,
+      "last_iteration_ns": null,
+      "material": "fir",
+      "mount_impulse_ns": null,
+      "normal": [
+        -0.140744149684906,
+        0.0,
+        0.9900460243225098
+      ],
+      "normal_impulse_ns": 583.2907104492188,
+      "obstacle": {
+        "effective_tick": null,
+        "profile": {
+          "decay_fraction": 0.0029411765281111,
+          "density_kg_m3": 450.0,
+          "diameter_m": 0.626930832862854,
+          "grain_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "height_m": 8.813297271728516,
+          "limit_ns": null,
+          "mass_kg": 1224.278076171875,
+          "material": "fir",
+          "moisture_fraction": 0.30000001192092896,
+          "shape": "trunk",
+          "support": "rooted"
+        },
+        "response": "restrained"
+      },
+      "other": {
+        "obstacle": {
+          "id": 8964470741965046201,
+          "tile_x": 0,
+          "tile_z": -1
+        }
+      },
+      "part": "chassis",
+      "point_m": [
+        5.256746292114258,
+        1.5736374855041504,
+        -28.865297317504883
+      ],
+      "substep": 1,
+      "tick": 1110
+    }
+  ],
+  "events_evicted": 0,
+  "forest": {
+    "changes": [
+      {
+        "current_tile": {
+          "x": 0,
+          "z": 0
+        },
+        "effective_tick": 132,
+        "event_id": 1,
+        "key": {
+          "home": {
+            "x": 0,
+            "z": 0
+          },
+          "id": 95882735873637
+        },
+        "kind": "pine",
+        "loaded": true,
+        "moving": false,
+        "position_m": [
+          0.27496373653411865,
+          2.4599735736846924,
+          0.49444830417633057
+        ],
+        "profile": {
+          "decay_fraction": 0.0,
+          "density_kg_m3": 500.0,
+          "diameter_m": 0.11999999731779099,
+          "grain_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "height_m": 2.299999952316284,
+          "limit_ns": 10.0,
+          "mass_kg": 13.006193161010742,
+          "material": "pine",
+          "moisture_fraction": 0.11999999731779099,
+          "shape": "trunk",
+          "support": "breakable_base"
+        },
+        "rotation_xyzw": [
+          0.36082732677459717,
+          0.6546366214752197,
+          -0.6081146597862244,
+          -0.2673035264015198
+        ]
+      },
+      {
+        "current_tile": {
+          "x": 0,
+          "z": -1
+        },
+        "effective_tick": 217,
+        "event_id": 2,
+        "key": {
+          "home": {
+            "x": 0,
+            "z": 0
+          },
+          "id": 95882769818475
+        },
+        "kind": "boulder",
+        "loaded": true,
+        "moving": false,
+        "position_m": [
+          1.8309382200241089,
+          2.6050541400909424,
+          -3.1236464977264404
+        ],
+        "profile": {
+          "density_kg_m3": 2600.0,
+          "diameter_m": 0.4000000059604645,
+          "height_m": 0.4000000059604645,
+          "limit_ns": 0.8712683916091919,
+          "mass_kg": 87.12683868408203,
+          "material": "granite",
+          "shape": "sphere",
+          "support": "loose"
+        },
+        "rotation_xyzw": [
+          -0.19060389697551727,
+          0.32223889231681824,
+          0.3097614347934723,
+          -0.8740023970603943
+        ]
+      }
+    ],
+    "loaded": 2,
+    "max_edits": 1024,
+    "max_moving": 16,
+    "max_per_home_tile": 64,
+    "max_record_bytes": 1048576,
+    "moving": 0,
+    "peak_loaded": 2,
+    "peak_moving": 2,
+    "pending": 0,
+    "record_bytes": 1416,
+    "saturated": 0
+  },
+  "initial": {
+    "angular_rad_s": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "position_m": [
+      0.0,
+      2.9200000762939453,
+      6.0
+    ],
+    "rotation_xyzw": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "velocity_mps": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "material_preset": "reference_v1",
+  "materials_sha256": "8f8a99109be870c54ab832660e3a12518ad1008dc66b4e232e1cfe446e19b34d",
+  "pending": 0,
+  "robot": "rover_mk1",
+  "robot_source": {
+    "definition_sha256": "4fbe31c6b9ada229b5365784227c17b816c32cfe54424d1e9c11bbce61734187",
+    "glb_sha256": "5473466c4bfaee50d22aea7009cea73b958c70d3739a7756a887c799ce2bcbec"
+  },
+  "seed": 12345,
+  "settings": {
+    "bracket": null,
+    "coupling_limit_ns": null,
+    "drop": null,
+    "forest": {
+      "fixture": "demo",
+      "mapping_version": 1
+    },
+    "mount_limit_ns": null,
+    "version": 1
+  },
+  "source": "W04 synthetic forest and support limits, uncalibrated",
+  "substeps": 2,
+  "tick": 1200,
+  "tick_hz": 120,
+  "transitions": [],
+  "version": 1,
+  "world": "forest",
+  "world_version": 1
+}

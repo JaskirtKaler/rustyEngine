@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "forest": { "mapping_version": 1, "fixture": "demo" },
+  "endurance": {
+    "version": 1,
+    "ambient_c": 20.0,
+    "heater_w": 620.0,
+    "capacity_j_per_k": 60.0,
+    "cooling_w_per_k": 8.0,
+    "fatigue_limit": 2e-7
+  }
+}

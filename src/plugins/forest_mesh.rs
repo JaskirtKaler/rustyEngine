@@ -1,8 +1,12 @@
 //! Chunk-local geometry. Only the viewer owns these meshes. Ground and water
 //! share the source's cell diagonal and every detail level keeps all rim samples.
 
-use crate::sim_state::SurfaceType;
-use crate::world::{ChunkData, Obstacle, ObstacleKind, SIZE, Vertex, mix};
+use crate::{
+    materials::MaterialId,
+    obstacles::{ForestConfig, patch, profile},
+    sim_state::SurfaceType,
+    world::{ChunkData, Obstacle, ObstacleKind, SIZE, Vertex, WorldConfig, mix},
+};
 use bevy::{
     asset::RenderAssetUsages, mesh::Indices, prelude::*, render::render_resource::PrimitiveTopology,
 };
@@ -12,7 +16,14 @@ const N: usize = SIZE as usize;
 
 /// One indexed ground mesh, one flat-shaded foliage/rock batch and one water
 /// batch. Material tints are linear RGB. The material supplies water opacity.
-pub(super) fn build(data: &ChunkData, lod: usize, seed: u64) -> (Mesh, Option<Mesh>, Option<Mesh>) {
+pub(super) fn build(
+    data: &ChunkData,
+    lod: usize,
+    world: &WorldConfig,
+    forest: Option<&ForestConfig>,
+) -> (Mesh, Option<Mesh>, Option<Mesh>) {
+    let seed = world.key();
+    let origin = data.coord.origin();
     let mut ground = Batch::default();
     let mut props = Batch::default();
     let mut water = Batch::default();
@@ -21,7 +32,7 @@ pub(super) fn build(data: &ChunkData, lod: usize, seed: u64) -> (Mesh, Option<Me
     let stride = [1, 4, 8][lod];
     for x in (0..N).step_by(stride) {
         for z in (0..N).step_by(stride) {
-            tile(data, x, z, stride, &mut indices, &mut water);
+            tile(data, x, z, stride, forest, &mut indices, &mut water);
         }
     }
     // Remap just the referenced lattice vertices into a compact indexed mesh.
@@ -32,13 +43,16 @@ pub(super) fn build(data: &ChunkData, lod: usize, seed: u64) -> (Mesh, Option<Me
             let v = data.vertex(x, z);
             let p = Vec3::new(x as f32, v.height, z as f32);
             let hash = scatter(seed, data, x, z);
-            let color = ground_color(v) * (0.88 + 0.22 * unit(hash));
+            let bed = forest
+                .and_then(|f| patch(f, origin + p.xz()))
+                .map(|(m, _)| m);
+            let color = ground_color(v, bed) * (0.88 + 0.22 * unit(hash));
             slots[i] = ground.positions.len() as u32;
             ground.add(p, v.normal, color);
             if lod == 0
                 && x < N
                 && z < N
-                && v.material == SurfaceType::Grass
+                && bed.map_or(v.material == SurfaceType::Grass, |m| m == MaterialId::Grass)
                 && v.normal.y > 0.9
                 && v.height > v.water
                 && hash % 5 < 2
@@ -49,7 +63,11 @@ pub(super) fn build(data: &ChunkData, lod: usize, seed: u64) -> (Mesh, Option<Me
         *index = slots[i];
     }
     for obstacle in &data.obstacles {
-        obstacle_mesh(&mut props, obstacle, lod);
+        let material = forest.map_or_else(
+            || obstacle.kind.material(),
+            |f| profile(f, world, obstacle).material,
+        );
+        obstacle_mesh(&mut props, obstacle, lod, material, false);
     }
     (
         ground.mesh().with_inserted_indices(Indices::U32(indices)),
@@ -73,7 +91,13 @@ fn unit(h: u64) -> f32 {
     (h >> 40) as f32 / 16_777_216.0
 }
 
-fn ground_color(v: Vertex) -> Vec3 {
+fn ground_color(v: Vertex, patch: Option<MaterialId>) -> Vec3 {
+    match patch {
+        Some(MaterialId::Grass) => return Vec3::new(0.07, 0.18, 0.083),
+        Some(MaterialId::Gravel) => return Vec3::new(0.35, 0.32, 0.27),
+        Some(MaterialId::Mud) => return Vec3::new(0.16, 0.087, 0.04),
+        _ => {}
+    }
     if v.water > v.height {
         return Vec3::new(0.085, 0.137, 0.115);
     }
@@ -94,6 +118,7 @@ fn tile(
     x: usize,
     z: usize,
     size: usize,
+    forest: Option<&ForestConfig>,
     indices: &mut Vec<u32>,
     water: &mut Batch,
 ) {
@@ -102,7 +127,11 @@ fn tile(
         || (x..=x + size).any(|i| {
             (z..=z + size).any(|j| {
                 let v = data.vertex(i, j);
-                v.water > v.height || v.normal.y < 0.965
+                v.water > v.height
+                    || v.normal.y < 0.965
+                    || forest.is_some_and(|f| {
+                        patch(f, data.coord.origin() + Vec2::new(i as f32, j as f32)).is_some()
+                    })
             })
         });
     if detailed {
@@ -253,20 +282,38 @@ impl Batch {
     }
 }
 
-/// Visible obstacles keep their generated centers, trunk radii and heights
-/// at every distance. Embed roots below the soil to cover slope variation.
-fn obstacle_mesh(batch: &mut Batch, o: &Obstacle, lod: usize) {
+/// Use the same local axis and center as the new Rapier cylinder or sphere.
+/// A separated trunk exposes a cross section instead of a buried root.
+pub(super) fn released(mut obstacle: Obstacle, material: MaterialId) -> Mesh {
+    obstacle.base = Vec3::NEG_Y * (obstacle.height * 0.5);
+    let mut batch = Batch::default();
+    obstacle_mesh(&mut batch, &obstacle, 0, material, true);
+    batch.mesh()
+}
+
+fn obstacle_mesh(
+    batch: &mut Batch,
+    o: &Obstacle,
+    lod: usize,
+    material: MaterialId,
+    released: bool,
+) {
     let h = o.height;
     let r = o.radius;
     let angle = TAU * unit(mix(o.id));
     let sides = [8, 6, 4][lod];
     let value = 0.8 + 0.38 * unit(mix(o.id ^ 0x73b7));
     if o.kind == ObstacleKind::Boulder {
-        let rock = Vec3::new(0.21, 0.226, 0.23) * value;
+        let rock = if material == MaterialId::Sandstone {
+            Vec3::new(0.55, 0.27, 0.105)
+        } else {
+            Vec3::new(0.21, 0.226, 0.23)
+        } * value;
+        let embed = if released { 0. } else { 0.22 };
         batch.layer(
-            o.base - Vec3::Y * 0.22,
-            [0.6 * r, r],
-            0.48 * h + 0.22,
+            o.base - Vec3::Y * embed,
+            [if released { 0. } else { 0.6 * r }, r],
+            0.48 * h + embed,
             sides,
             angle,
             rock * 0.72,
@@ -291,10 +338,21 @@ fn obstacle_mesh(batch: &mut Batch, o: &Obstacle, lod: usize) {
     }
     let fir = o.kind == ObstacleKind::Fir;
     let bark = Vec3::new(0.168, 0.083, 0.042) * value;
+    let embed = if released { 0. } else { 0.42 };
+    if released {
+        batch.layer(
+            o.base,
+            [0., r],
+            0.,
+            sides,
+            angle,
+            Vec3::new(0.61, 0.36, 0.16),
+        );
+    }
     batch.layer(
-        o.base - Vec3::Y * 0.42,
+        o.base - Vec3::Y * embed,
         [r, r],
-        0.6 * h + 0.42,
+        0.6 * h + embed,
         sides,
         angle,
         bark,
@@ -350,13 +408,40 @@ fn grass(batch: &mut Batch, base: Vec3, seed: u64) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::world::{ChunkCoord, WorldConfig};
+    use crate::world::ChunkCoord;
 
     fn positions(mesh: &Mesh) -> &[[f32; 3]] {
         mesh.attribute(Mesh::ATTRIBUTE_POSITION)
             .unwrap()
             .as_float3()
             .unwrap()
+    }
+
+    #[test]
+    fn moving_meshes_pivot_about_the_collider_center_without_buried_roots() {
+        use crate::obstacles::{Fixture, MAPPING_VERSION, SAPLING_ID, STONE_ID, add_fixtures};
+        let world = WorldConfig::forest(12345);
+        let config = ForestConfig {
+            mapping_version: MAPPING_VERSION,
+            fixture: Some(Fixture::Demo),
+        };
+        let mut data = world.chunk(ChunkCoord::at(Vec2::ZERO)).unwrap();
+        add_fixtures(&config, &world, &mut data);
+        for id in [SAPLING_ID, STONE_ID] {
+            let obstacle = *data.obstacles.iter().find(|o| o.id == id).unwrap();
+            let mesh = released(obstacle, obstacle.kind.material());
+            let points = positions(&mesh);
+            let half = obstacle.height * 0.5;
+            let bottom = points.iter().map(|p| p[1]).reduce(f32::min).unwrap();
+            let top = points.iter().map(|p| p[1]).reduce(f32::max).unwrap();
+            assert!((bottom + half).abs() < 1e-5 && (top - half).abs() < 1e-5);
+            assert!(points.contains(&[0., -half, 0.]));
+            assert!(
+                points
+                    .iter()
+                    .any(|p| { Vec3::from(*p).distance(Vec3::Y * half) < 1e-5 })
+            );
+        }
     }
 
     /// Count the triangles' actual boundary segments as well as their vertices.
@@ -400,7 +485,8 @@ mod tests {
             build(
                 &config.chunk(ChunkCoord { x, z }).unwrap(),
                 lod,
-                config.key(),
+                &config,
+                None,
             )
             .0
         };
@@ -418,7 +504,7 @@ mod tests {
         let data = config.chunk(ChunkCoord { x: 0, z: -2 }).unwrap();
         let origin = data.coord.origin();
         for lod in 0..=2 {
-            let water = build(&data, lod, config.key()).2.unwrap();
+            let water = build(&data, lod, &config, None).2.unwrap();
             for tri in positions(&water).as_chunks::<3>().0 {
                 let [a, b, c] = tri.map(Vec3::from);
                 assert!((b - a).cross(c - a).y > 0.);

@@ -1,0 +1,1114 @@
+{
+  "axle_order": [
+    "front",
+    "rear"
+  ],
+  "base_preset": {
+    "drop": {
+      "angular_rad_s": [
+        0.0,
+        0.0,
+        9.9
+      ],
+      "height_m": 2.0,
+      "pitch_deg": -14.0,
+      "roll_deg": 15.0,
+      "start_xz_m": [
+        0.0,
+        -23.0
+      ]
+    },
+    "frame": {
+      "material": "aluminum_6061_t6",
+      "pulse_ms": 25.0,
+      "version": 1,
+      "wall_mm": 3
+    },
+    "version": 1
+  },
+  "bench": [
+    {
+      "beam": {
+        "area_m2": 0.00044399999999999995,
+        "material": "aluminum_6061_t6",
+        "outer_m": 0.04,
+        "second_moment_m4": 1.0197199999999997e-7,
+        "section_modulus_m3": 5.098599999999998e-6,
+        "span_m": 1.4,
+        "wall_m": 0.003,
+        "yield_pa": 240000000.0,
+        "young_pa": 69000000000.0
+      },
+      "density_kg_m3": 2700.0,
+      "midspan": [
+        {
+          "after_unload_m": 0.0,
+          "force_n": 2000.0,
+          "response": {
+            "deflection_m": 0.016249606077333726,
+            "dissipated_j": 0.0,
+            "elastic_j": 16.249606077333727,
+            "elastic_m": 0.016249606077333726,
+            "first_reaction_n": 1000.0,
+            "hardening_change_j": 0.0,
+            "hardening_j": 0.0,
+            "moment_nm": 700.0,
+            "residual_angle_rad": 0.0,
+            "residual_m": 0.0,
+            "second_reaction_n": 1000.0,
+            "stress_pa": 137292590.12277886,
+            "yield_ratio": 0.572052458844912,
+            "yielded": false
+          }
+        },
+        {
+          "after_unload_m": 0.005269251931982994,
+          "force_n": 4400.0,
+          "response": {
+            "deflection_m": 0.04101838530211719,
+            "dissipated_j": 19.77637646166013,
+            "elastic_j": 78.64809341429523,
+            "elastic_m": 0.035749133370134197,
+            "first_reaction_n": 2200.0,
+            "hardening_change_j": 1.704166019532522,
+            "hardening_j": 1.704166019532522,
+            "moment_nm": 1540.0,
+            "residual_angle_rad": 0.01616160683133616,
+            "residual_m": 0.005269251931982994,
+            "second_reaction_n": 2200.0,
+            "stress_pa": 302043698.27011347,
+            "yield_ratio": 1.258515409458806,
+            "yielded": true
+          }
+        }
+      ],
+      "refinement_at_2000_n": [
+        {
+          "cells": 8,
+          "deflection_m": 0.015995705982375385,
+          "relative_error": 0.01562500000000011
+        },
+        {
+          "cells": 16,
+          "deflection_m": 0.01618613105359414,
+          "relative_error": 0.003906250000000111
+        },
+        {
+          "cells": 32,
+          "deflection_m": 0.01623373732139883,
+          "relative_error": 0.0009765625
+        },
+        {
+          "cells": 64,
+          "deflection_m": 0.01624563888835,
+          "relative_error": 0.000244140625000111
+        },
+        {
+          "cells": 128,
+          "deflection_m": 0.016248614280087795,
+          "relative_error": 0.00006103515625
+        }
+      ],
+      "single_rail_kg": 1.6783199999999998
+    },
+    {
+      "beam": {
+        "area_m2": 0.0007000000000000001,
+        "material": "aluminum_6061_t6",
+        "outer_m": 0.04,
+        "second_moment_m4": 1.4583333333333335e-7,
+        "section_modulus_m3": 7.2916666666666674e-6,
+        "span_m": 1.4,
+        "wall_m": 0.005,
+        "yield_pa": 240000000.0,
+        "young_pa": 69000000000.0
+      },
+      "density_kg_m3": 2700.0,
+      "midspan": [
+        {
+          "after_unload_m": 0.0,
+          "force_n": 2000.0,
+          "response": {
+            "deflection_m": 0.011362318840579706,
+            "dissipated_j": 0.0,
+            "elastic_j": 11.362318840579706,
+            "elastic_m": 0.011362318840579706,
+            "first_reaction_n": 1000.0,
+            "hardening_change_j": 0.0,
+            "hardening_j": 0.0,
+            "moment_nm": 700.0,
+            "residual_angle_rad": 0.0,
+            "residual_m": 0.0,
+            "second_reaction_n": 1000.0,
+            "stress_pa": 95999999.99999999,
+            "yield_ratio": 0.3999999999999999,
+            "yielded": false
+          }
+        },
+        {
+          "after_unload_m": 0.0,
+          "force_n": 4400.0,
+          "response": {
+            "deflection_m": 0.02499710144927535,
+            "dissipated_j": 0.0,
+            "elastic_j": 54.99362318840577,
+            "elastic_m": 0.02499710144927535,
+            "first_reaction_n": 2200.0,
+            "hardening_change_j": 0.0,
+            "hardening_j": 0.0,
+            "moment_nm": 1540.0,
+            "residual_angle_rad": 0.0,
+            "residual_m": 0.0,
+            "second_reaction_n": 2200.0,
+            "stress_pa": 211199999.99999997,
+            "yield_ratio": 0.8799999999999999,
+            "yielded": false
+          }
+        }
+      ],
+      "refinement_at_2000_n": [
+        {
+          "cells": 8,
+          "deflection_m": 0.011184782608695647,
+          "relative_error": 0.01562500000000011
+        },
+        {
+          "cells": 16,
+          "deflection_m": 0.011317934782608691,
+          "relative_error": 0.00390625
+        },
+        {
+          "cells": 32,
+          "deflection_m": 0.011351222826086953,
+          "relative_error": 0.000976562499999889
+        },
+        {
+          "cells": 64,
+          "deflection_m": 0.011359544836956517,
+          "relative_error": 0.000244140625000111
+        },
+        {
+          "cells": 128,
+          "deflection_m": 0.011361625339673909,
+          "relative_error": 0.00006103515625
+        }
+      ],
+      "single_rail_kg": 2.6460000000000004
+    },
+    {
+      "beam": {
+        "area_m2": 0.00044399999999999995,
+        "material": "steel_a36",
+        "outer_m": 0.04,
+        "second_moment_m4": 1.0197199999999997e-7,
+        "section_modulus_m3": 5.098599999999998e-6,
+        "span_m": 1.4,
+        "wall_m": 0.003,
+        "yield_pa": 250000000.0,
+        "young_pa": 200000000000.0
+      },
+      "density_kg_m3": 7850.0,
+      "midspan": [
+        {
+          "after_unload_m": 0.0,
+          "force_n": 2000.0,
+          "response": {
+            "deflection_m": 0.005606114096680135,
+            "dissipated_j": 0.0,
+            "elastic_j": 5.606114096680135,
+            "elastic_m": 0.005606114096680135,
+            "first_reaction_n": 1000.0,
+            "hardening_change_j": 0.0,
+            "hardening_j": 0.0,
+            "moment_nm": 700.0,
+            "residual_angle_rad": 0.0,
+            "residual_m": 0.0,
+            "second_reaction_n": 1000.0,
+            "stress_pa": 137292590.12277886,
+            "yield_ratio": 0.5491703604911155,
+            "yielded": false
+          }
+        },
+        {
+          "after_unload_m": 0.0012942670725680522,
+          "force_n": 4400.0,
+          "response": {
+            "deflection_m": 0.013627718085264348,
+            "dissipated_j": 5.000754438920476,
+            "elastic_j": 27.13359222793185,
+            "elastic_m": 0.012333451012696296,
+            "first_reaction_n": 2200.0,
+            "hardening_change_j": 0.3470103401894773,
+            "hardening_j": 0.3470103401894773,
+            "moment_nm": 1540.0,
+            "residual_angle_rad": 0.003923237311356433,
+            "residual_m": 0.0012942670725680522,
+            "second_reaction_n": 2200.0,
+            "stress_pa": 302043698.27011347,
+            "yield_ratio": 1.2081747930804538,
+            "yielded": true
+          }
+        }
+      ],
+      "refinement_at_2000_n": [
+        {
+          "cells": 8,
+          "deflection_m": 0.0055185185639195075,
+          "relative_error": 0.01562500000000011
+        },
+        {
+          "cells": 16,
+          "deflection_m": 0.0055842152134899774,
+          "relative_error": 0.003906250000000111
+        },
+        {
+          "cells": 32,
+          "deflection_m": 0.005600639375882596,
+          "relative_error": 0.0009765625
+        },
+        {
+          "cells": 64,
+          "deflection_m": 0.00560474541648075,
+          "relative_error": 0.000244140625000111
+        },
+        {
+          "cells": 128,
+          "deflection_m": 0.005605771926630289,
+          "relative_error": 0.00006103515625
+        }
+      ],
+      "single_rail_kg": 4.879559999999999
+    },
+    {
+      "beam": {
+        "area_m2": 0.0007000000000000001,
+        "material": "steel_a36",
+        "outer_m": 0.04,
+        "second_moment_m4": 1.4583333333333335e-7,
+        "section_modulus_m3": 7.2916666666666674e-6,
+        "span_m": 1.4,
+        "wall_m": 0.005,
+        "yield_pa": 250000000.0,
+        "young_pa": 200000000000.0
+      },
+      "density_kg_m3": 7850.0,
+      "midspan": [
+        {
+          "after_unload_m": 0.0,
+          "force_n": 2000.0,
+          "response": {
+            "deflection_m": 0.003919999999999999,
+            "dissipated_j": 0.0,
+            "elastic_j": 3.919999999999999,
+            "elastic_m": 0.003919999999999999,
+            "first_reaction_n": 1000.0,
+            "hardening_change_j": 0.0,
+            "hardening_j": 0.0,
+            "moment_nm": 700.0,
+            "residual_angle_rad": 0.0,
+            "residual_m": 0.0,
+            "second_reaction_n": 1000.0,
+            "stress_pa": 95999999.99999999,
+            "yield_ratio": 0.38399999999999995,
+            "yielded": false
+          }
+        },
+        {
+          "after_unload_m": 0.0,
+          "force_n": 4400.0,
+          "response": {
+            "deflection_m": 0.008623999999999996,
+            "dissipated_j": 0.0,
+            "elastic_j": 18.972799999999992,
+            "elastic_m": 0.008623999999999996,
+            "first_reaction_n": 2200.0,
+            "hardening_change_j": 0.0,
+            "hardening_j": 0.0,
+            "moment_nm": 1540.0,
+            "residual_angle_rad": 0.0,
+            "residual_m": 0.0,
+            "second_reaction_n": 2200.0,
+            "stress_pa": 211199999.99999997,
+            "yield_ratio": 0.8447999999999999,
+            "yielded": false
+          }
+        }
+      ],
+      "refinement_at_2000_n": [
+        {
+          "cells": 8,
+          "deflection_m": 0.0038587499999999985,
+          "relative_error": 0.01562500000000011
+        },
+        {
+          "cells": 16,
+          "deflection_m": 0.0039046874999999984,
+          "relative_error": 0.003906250000000111
+        },
+        {
+          "cells": 32,
+          "deflection_m": 0.003916171874999999,
+          "relative_error": 0.0009765625
+        },
+        {
+          "cells": 64,
+          "deflection_m": 0.003919042968749998,
+          "relative_error": 0.00024414062500022204
+        },
+        {
+          "cells": 128,
+          "deflection_m": 0.0039197607421874985,
+          "relative_error": 0.00006103515625011102
+        }
+      ],
+      "single_rail_kg": 7.6930000000000005
+    }
+  ],
+  "definition_sha256": "4fbe31c6b9ada229b5365784227c17b816c32cfe54424d1e9c11bbce61734187",
+  "drive_protocol": {
+    "min_end_speed_mps": 0.5,
+    "min_progress_m": 4.0,
+    "min_up_y": 0.800000011920929,
+    "neutral_ticks": 360,
+    "positive": "right of heading at throttle onset",
+    "powered_ticks": 480,
+    "throttle": 0.6499999761581421,
+    "tick_hz": 120,
+    "turn": 0
+  },
+  "experiment": "B05 synthetic limits, uncalibrated",
+  "glb_sha256": "5473466c4bfaee50d22aea7009cea73b958c70d3739a7756a887c799ce2bcbec",
+  "materials_sha256": "8f8a99109be870c54ab832660e3a12518ad1008dc66b4e232e1cfe446e19b34d",
+  "rail_order": [
+    "Frame_Left",
+    "Frame_Right"
+  ],
+  "rig_sha256": "cc296027850d21fd476f1ca8ed164b2fdf0fc0be5858d490d9678df78f35b999",
+  "robot": "rover_mk1",
+  "runs": [
+    {
+      "assembly_kg": 112.0,
+      "axle_offsets_m": [
+        [
+          0.002764813369140029,
+          0.0
+        ],
+        [
+          0.0005875001661479473,
+          0.0
+        ]
+      ],
+      "drive": {
+        "drivable": true,
+        "end_position_m": [
+          -4.742356300354004,
+          0.9282519817352295,
+          -34.074466705322266
+        ],
+        "end_speed_mps": 3.238504409790039,
+        "first_obstacle": null,
+        "halfway": {
+          "heading_change_deg": -0.0701221451163292,
+          "progress_m": 4.550395965576172,
+          "right_drift_m": 0.00859975814819336,
+          "tick": 600
+        },
+        "heading_change_deg": -0.27911508083343506,
+        "min_up_y": 0.9941796660423279,
+        "progress_m": 11.220945358276367,
+        "right_drift_m": -0.011936187744140625,
+        "start_heading_deg": -23.746387481689453,
+        "start_position_m": [
+          -0.21288028359413147,
+          1.9068647623062134,
+          -23.80832862854004
+        ]
+      },
+      "first_yield": {
+        "at_m": 0.16,
+        "deflection_m": 0.017722970950378857,
+        "effective_tick": 77,
+        "event_id": 1,
+        "force_n": 11229.853192538898,
+        "impulse_ns": 368.3338928222656,
+        "lug_x_m": -0.36,
+        "part": "wheel_fl",
+        "point_local_m": [
+          -0.7617624998092651,
+          -0.4797138571739197,
+          -0.7169751524925232
+        ],
+        "residual_angle_rad": 0.021138050714832126,
+        "residual_m": 0.0027648136493968857,
+        "side": 0,
+        "stress_pa": 312130903.3571846,
+        "tick": 76,
+        "yield_pa": 240000000.0
+      },
+      "history_complete": true,
+      "hull_com_m": [
+        0.0,
+        0.09618563205003738,
+        0.0
+      ],
+      "hull_inertia_rotation_xyzw": [
+        0.5,
+        0.5,
+        0.5,
+        -0.5
+      ],
+      "hull_principal_inertia_kg_m2": [
+        4.412635803222656,
+        7.736494064331055,
+        11.879871368408203
+      ],
+      "landing_min_up_y": -0.8407531976699829,
+      "material": "aluminum_6061_t6",
+      "peak_contact_ns": 468.5791015625,
+      "peak_rail_demand": {
+        "contact_ns": 468.5791015625,
+        "deflection_m": 0.017722970950378857,
+        "force_n": 11229.853192538898,
+        "part": "wheel_fl",
+        "side": 0,
+        "stress_pa": 312130903.3571846,
+        "tick": 76,
+        "transferred_ns": 368.3338928222656
+      },
+      "plastic_work_j": 25.865871689914336,
+      "rejected": [],
+      "residual_angle_rad": [
+        0.021138050714832126,
+        0.0
+      ],
+      "rigid_control": false,
+      "valid": true,
+      "wall_mm": 3
+    },
+    {
+      "assembly_kg": 112.0,
+      "axle_offsets_m": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "drive": {
+        "drivable": true,
+        "end_position_m": [
+          -4.516256332397461,
+          0.9150604605674744,
+          -34.23021697998047
+        ],
+        "end_speed_mps": 3.223205089569092,
+        "first_obstacle": null,
+        "halfway": {
+          "heading_change_deg": 0.03914210572838783,
+          "progress_m": 4.54480504989624,
+          "right_drift_m": 0.007247447967529297,
+          "tick": 600
+        },
+        "heading_change_deg": -0.09782202541828156,
+        "min_up_y": 0.9942417144775391,
+        "progress_m": 11.153424263000488,
+        "right_drift_m": 0.007327079772949219,
+        "start_heading_deg": -22.535930633544922,
+        "start_position_m": [
+          -0.2483319491147995,
+          1.9005695581436157,
+          -23.92566680908203
+        ]
+      },
+      "first_yield": null,
+      "history_complete": true,
+      "hull_com_m": [
+        0.0,
+        0.09618563205003738,
+        0.0
+      ],
+      "hull_inertia_rotation_xyzw": [
+        0.5,
+        0.5,
+        0.5,
+        -0.5
+      ],
+      "hull_principal_inertia_kg_m2": [
+        4.412635803222656,
+        7.736494064331055,
+        11.879871368408203
+      ],
+      "landing_min_up_y": -0.8407531976699829,
+      "material": "aluminum_6061_t6",
+      "peak_contact_ns": 468.5791015625,
+      "peak_rail_demand": {
+        "contact_ns": 468.5791015625,
+        "deflection_m": 0.017722970950378857,
+        "force_n": 11229.853192538898,
+        "part": "wheel_fl",
+        "side": 0,
+        "stress_pa": 312130903.3571846,
+        "tick": 76,
+        "transferred_ns": 368.3338928222656
+      },
+      "plastic_work_j": 0.0,
+      "rejected": [],
+      "residual_angle_rad": [
+        0.0,
+        0.0
+      ],
+      "rigid_control": true,
+      "valid": true,
+      "wall_mm": 3
+    },
+    {
+      "assembly_kg": 113.93535614013672,
+      "axle_offsets_m": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "drive": {
+        "drivable": true,
+        "end_position_m": [
+          -3.3945257663726807,
+          0.8639213442802429,
+          -34.90058517456055
+        ],
+        "end_speed_mps": 3.32492733001709,
+        "first_obstacle": null,
+        "halfway": {
+          "heading_change_deg": 0.11692436784505844,
+          "progress_m": 4.550447463989258,
+          "right_drift_m": 0.011913537979125977,
+          "tick": 600
+        },
+        "heading_change_deg": -0.10846858471632004,
+        "min_up_y": 0.9942452907562256,
+        "progress_m": 11.334433555603027,
+        "right_drift_m": 0.013755321502685547,
+        "start_heading_deg": -16.135887145996094,
+        "start_position_m": [
+          -0.25771474838256836,
+          1.8938877582550049,
+          -24.008846282958984
+        ]
+      },
+      "first_yield": null,
+      "history_complete": true,
+      "hull_com_m": [
+        0.0,
+        0.09411577135324478,
+        0.0
+      ],
+      "hull_inertia_rotation_xyzw": [
+        0.5,
+        0.5,
+        0.5,
+        -0.5
+      ],
+      "hull_principal_inertia_kg_m2": [
+        4.788666725158691,
+        8.070454597473145,
+        12.554158210754395
+      ],
+      "landing_min_up_y": -0.839398205280304,
+      "material": "aluminum_6061_t6",
+      "peak_contact_ns": 494.742431640625,
+      "peak_rail_demand": {
+        "contact_ns": 494.742431640625,
+        "deflection_m": 0.011109675102262906,
+        "force_n": 11928.15314881417,
+        "part": "wheel_fl",
+        "side": 0,
+        "stress_pa": 231824873.60568795,
+        "tick": 76,
+        "transferred_ns": 393.6490783691406
+      },
+      "plastic_work_j": 0.0,
+      "rejected": [],
+      "residual_angle_rad": [
+        0.0,
+        0.0
+      ],
+      "rigid_control": false,
+      "valid": true,
+      "wall_mm": 5
+    },
+    {
+      "assembly_kg": 113.93535614013672,
+      "axle_offsets_m": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "drive": {
+        "drivable": true,
+        "end_position_m": [
+          -3.3945257663726807,
+          0.8639213442802429,
+          -34.90058517456055
+        ],
+        "end_speed_mps": 3.32492733001709,
+        "first_obstacle": null,
+        "halfway": {
+          "heading_change_deg": 0.11692436784505844,
+          "progress_m": 4.550447463989258,
+          "right_drift_m": 0.011913537979125977,
+          "tick": 600
+        },
+        "heading_change_deg": -0.10846858471632004,
+        "min_up_y": 0.9942452907562256,
+        "progress_m": 11.334433555603027,
+        "right_drift_m": 0.013755321502685547,
+        "start_heading_deg": -16.135887145996094,
+        "start_position_m": [
+          -0.25771474838256836,
+          1.8938877582550049,
+          -24.008846282958984
+        ]
+      },
+      "first_yield": null,
+      "history_complete": true,
+      "hull_com_m": [
+        0.0,
+        0.09411577135324478,
+        0.0
+      ],
+      "hull_inertia_rotation_xyzw": [
+        0.5,
+        0.5,
+        0.5,
+        -0.5
+      ],
+      "hull_principal_inertia_kg_m2": [
+        4.788666725158691,
+        8.070454597473145,
+        12.554158210754395
+      ],
+      "landing_min_up_y": -0.839398205280304,
+      "material": "aluminum_6061_t6",
+      "peak_contact_ns": 494.742431640625,
+      "peak_rail_demand": {
+        "contact_ns": 494.742431640625,
+        "deflection_m": 0.011109675102262906,
+        "force_n": 11928.15314881417,
+        "part": "wheel_fl",
+        "side": 0,
+        "stress_pa": 231824873.60568795,
+        "tick": 76,
+        "transferred_ns": 393.6490783691406
+      },
+      "plastic_work_j": 0.0,
+      "rejected": [],
+      "residual_angle_rad": [
+        0.0,
+        0.0
+      ],
+      "rigid_control": true,
+      "valid": true,
+      "wall_mm": 5
+    },
+    {
+      "assembly_kg": 118.40247344970703,
+      "axle_offsets_m": [
+        [
+          0.0005975529202260077,
+          0.0
+        ],
+        [
+          0.00011595310206757858,
+          0.0
+        ]
+      ],
+      "drive": {
+        "drivable": false,
+        "end_position_m": [
+          -4.7956037521362305,
+          1.2652215957641602,
+          -30.386367797851562
+        ],
+        "end_speed_mps": 0.0647846981883049,
+        "first_obstacle": {
+          "contact_ns": 186.59368896484375,
+          "material": "pine",
+          "other": {
+            "obstacle": {
+              "id": 9198815312416953918,
+              "tile_x": -1,
+              "tile_z": -1
+            }
+          },
+          "part": "wheel_fl",
+          "tick": 720
+        },
+        "halfway": {
+          "heading_change_deg": -0.0352301187813282,
+          "progress_m": 4.330878257751465,
+          "right_drift_m": 0.014845132827758789,
+          "tick": 600
+        },
+        "heading_change_deg": -71.5811996459961,
+        "min_up_y": 0.9923520088195801,
+        "progress_m": 8.448073387145996,
+        "right_drift_m": 0.32965946197509766,
+        "start_heading_deg": -35.15079879760742,
+        "start_position_m": [
+          -0.201333686709404,
+          1.938130497932434,
+          -23.289093017578125
+        ]
+      },
+      "first_yield": {
+        "at_m": 0.16,
+        "deflection_m": 0.005657557770535403,
+        "effective_tick": 77,
+        "event_id": 1,
+        "force_n": 11011.026634362453,
+        "impulse_ns": 369.5476379394531,
+        "lug_x_m": -0.36,
+        "part": "wheel_fl",
+        "point_local_m": [
+          -0.7694036960601807,
+          -0.46299120783805847,
+          -0.7250316143035889
+        ],
+        "residual_angle_rad": 0.004490743547741758,
+        "residual_m": 0.000597553010163628,
+        "side": 0,
+        "stress_pa": 306048675.0224868,
+        "tick": 76,
+        "yield_pa": 250000000.0
+      },
+      "history_complete": true,
+      "hull_com_m": [
+        0.0,
+        0.08966222405433655,
+        0.0
+      ],
+      "hull_inertia_rotation_xyzw": [
+        0.5,
+        0.5,
+        0.5,
+        -0.5
+      ],
+      "hull_principal_inertia_kg_m2": [
+        5.654611587524414,
+        8.838918685913086,
+        14.1108980178833
+      ],
+      "landing_min_up_y": -0.8364561200141907,
+      "material": "steel_a36",
+      "peak_contact_ns": 461.8468933105469,
+      "peak_rail_demand": {
+        "contact_ns": 461.8468933105469,
+        "deflection_m": 0.005657557770535403,
+        "force_n": 11011.026634362453,
+        "part": "wheel_fl",
+        "side": 0,
+        "stress_pa": 306048675.0224868,
+        "tick": 76,
+        "transferred_ns": 369.5476379394531
+      },
+      "plastic_work_j": 5.72412626312903,
+      "rejected": [],
+      "residual_angle_rad": [
+        0.004490743547741758,
+        0.0
+      ],
+      "rigid_control": false,
+      "valid": true,
+      "wall_mm": 3
+    },
+    {
+      "assembly_kg": 118.40247344970703,
+      "axle_offsets_m": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "drive": {
+        "drivable": false,
+        "end_position_m": [
+          -4.694203853607178,
+          1.3150062561035156,
+          -29.89669418334961
+        ],
+        "end_speed_mps": 7.990382982825395e-6,
+        "first_obstacle": {
+          "contact_ns": 155.77645874023438,
+          "material": "pine",
+          "other": {
+            "obstacle": {
+              "id": 9198815312416953918,
+              "tile_x": -1,
+              "tile_z": -1
+            }
+          },
+          "part": "wheel_fl",
+          "tick": 722
+        },
+        "halfway": {
+          "heading_change_deg": -0.06761377304792404,
+          "progress_m": 4.3179931640625,
+          "right_drift_m": 0.011280298233032227,
+          "tick": 600
+        },
+        "heading_change_deg": -46.1512451171875,
+        "min_up_y": 0.9932812452316284,
+        "progress_m": 7.964032173156738,
+        "right_drift_m": 0.3477897644042969,
+        "start_heading_deg": -36.983787536621094,
+        "start_position_m": [
+          -0.18094584345817566,
+          1.9363820552825928,
+          -23.32575225830078
+        ]
+      },
+      "first_yield": null,
+      "history_complete": true,
+      "hull_com_m": [
+        0.0,
+        0.08966222405433655,
+        0.0
+      ],
+      "hull_inertia_rotation_xyzw": [
+        0.5,
+        0.5,
+        0.5,
+        -0.5
+      ],
+      "hull_principal_inertia_kg_m2": [
+        5.654611587524414,
+        8.838918685913086,
+        14.1108980178833
+      ],
+      "landing_min_up_y": -0.8364561200141907,
+      "material": "steel_a36",
+      "peak_contact_ns": 461.8468933105469,
+      "peak_rail_demand": {
+        "contact_ns": 461.8468933105469,
+        "deflection_m": 0.005657557770535403,
+        "force_n": 11011.026634362453,
+        "part": "wheel_fl",
+        "side": 0,
+        "stress_pa": 306048675.0224868,
+        "tick": 76,
+        "transferred_ns": 369.5476379394531
+      },
+      "plastic_work_j": 0.0,
+      "rejected": [],
+      "residual_angle_rad": [
+        0.0,
+        0.0
+      ],
+      "rigid_control": true,
+      "valid": true,
+      "wall_mm": 3
+    },
+    {
+      "assembly_kg": 124.02935791015625,
+      "axle_offsets_m": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "drive": {
+        "drivable": false,
+        "end_position_m": [
+          -4.697472095489502,
+          1.314414381980896,
+          -29.9019832611084
+        ],
+        "end_speed_mps": 0.000019787221390288323,
+        "first_obstacle": {
+          "contact_ns": 179.5335693359375,
+          "material": "pine",
+          "other": {
+            "obstacle": {
+              "id": 9198815312416953918,
+              "tile_x": -1,
+              "tile_z": -1
+            }
+          },
+          "part": "wheel_fl",
+          "tick": 722
+        },
+        "halfway": {
+          "heading_change_deg": -0.002670604269951582,
+          "progress_m": 4.271637916564941,
+          "right_drift_m": 0.017517805099487305,
+          "tick": 600
+        },
+        "heading_change_deg": -47.54537582397461,
+        "min_up_y": 0.9927189350128174,
+        "progress_m": 7.938521385192871,
+        "right_drift_m": 0.3335237503051758,
+        "start_heading_deg": -37.445011138916016,
+        "start_position_m": [
+          -0.1356503963470459,
+          1.9322903156280518,
+          -23.396512985229492
+        ]
+      },
+      "first_yield": null,
+      "history_complete": true,
+      "hull_com_m": [
+        0.0,
+        0.08461850881576538,
+        0.0
+      ],
+      "hull_inertia_rotation_xyzw": [
+        0.5,
+        0.5,
+        0.5,
+        -0.5
+      ],
+      "hull_principal_inertia_kg_m2": [
+        6.739641189575195,
+        9.801631927490234,
+        16.07132911682129
+      ],
+      "landing_min_up_y": -0.8330090045928955,
+      "material": "steel_a36",
+      "peak_contact_ns": 412.4302978515625,
+      "peak_rail_demand": {
+        "contact_ns": 412.4302978515625,
+        "deflection_m": 0.0031698347315267206,
+        "force_n": 9864.824711909585,
+        "part": "wheel_fl",
+        "side": 0,
+        "stress_pa": 191723874.89072928,
+        "tick": 76,
+        "transferred_ns": 338.201171875
+      },
+      "plastic_work_j": 0.0,
+      "rejected": [],
+      "residual_angle_rad": [
+        0.0,
+        0.0
+      ],
+      "rigid_control": false,
+      "valid": true,
+      "wall_mm": 5
+    },
+    {
+      "assembly_kg": 124.02935791015625,
+      "axle_offsets_m": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "drive": {
+        "drivable": false,
+        "end_position_m": [
+          -4.697472095489502,
+          1.314414381980896,
+          -29.9019832611084
+        ],
+        "end_speed_mps": 0.000019787221390288323,
+        "first_obstacle": {
+          "contact_ns": 179.5335693359375,
+          "material": "pine",
+          "other": {
+            "obstacle": {
+              "id": 9198815312416953918,
+              "tile_x": -1,
+              "tile_z": -1
+            }
+          },
+          "part": "wheel_fl",
+          "tick": 722
+        },
+        "halfway": {
+          "heading_change_deg": -0.002670604269951582,
+          "progress_m": 4.271637916564941,
+          "right_drift_m": 0.017517805099487305,
+          "tick": 600
+        },
+        "heading_change_deg": -47.54537582397461,
+        "min_up_y": 0.9927189350128174,
+        "progress_m": 7.938521385192871,
+        "right_drift_m": 0.3335237503051758,
+        "start_heading_deg": -37.445011138916016,
+        "start_position_m": [
+          -0.1356503963470459,
+          1.9322903156280518,
+          -23.396512985229492
+        ]
+      },
+      "first_yield": null,
+      "history_complete": true,
+      "hull_com_m": [
+        0.0,
+        0.08461850881576538,
+        0.0
+      ],
+      "hull_inertia_rotation_xyzw": [
+        0.5,
+        0.5,
+        0.5,
+        -0.5
+      ],
+      "hull_principal_inertia_kg_m2": [
+        6.739641189575195,
+        9.801631927490234,
+        16.07132911682129
+      ],
+      "landing_min_up_y": -0.8330090045928955,
+      "material": "steel_a36",
+      "peak_contact_ns": 412.4302978515625,
+      "peak_rail_demand": {
+        "contact_ns": 412.4302978515625,
+        "deflection_m": 0.0031698347315267206,
+        "force_n": 9864.824711909585,
+        "part": "wheel_fl",
+        "side": 0,
+        "stress_pa": 191723874.89072928,
+        "tick": 76,
+        "transferred_ns": 338.201171875
+      },
+      "plastic_work_j": 0.0,
+      "rejected": [],
+      "residual_angle_rad": [
+        0.0,
+        0.0
+      ],
+      "rigid_control": true,
+      "valid": true,
+      "wall_mm": 5
+    }
+  ],
+  "seed": 12345,
+  "version": 1,
+  "world": "forest",
+  "world_version": 1
+}

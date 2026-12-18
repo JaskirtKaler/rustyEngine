@@ -1,11 +1,19 @@
 //! Fixed-step simulation shared by both runners. One world unit is one metre.
+pub mod adaptive;
 pub mod agent;
 pub mod damage;
+pub mod degradation;
+pub mod electrical;
+pub mod endurance;
 pub mod files;
+pub mod frame;
 pub mod materials;
+pub mod mission;
+pub mod obstacles;
 pub mod plugins;
 pub mod robotics;
 pub mod sim_state;
+pub mod training_camera;
 pub mod world;
 
 pub use world::WorldConfig;
@@ -46,6 +54,7 @@ impl Plugin for CoreSimPlugin {
                 RoboticsPhysicsPlugin,
                 SensorsPlugin,
             ))
+            .add_systems(PreStartup, frame::assemble)
             // Register the static course before adding the rover. Otherwise
             // viewer-only archetypes can reorder floor and tire contacts.
             .add_systems(
@@ -64,6 +73,8 @@ impl Plugin for CoreSimPlugin {
                         RapierPhysicsPlugin::<MaterialHooks>::get_systems(PhysicsSet::SyncBackend),
                         spawn_robot,
                         damage::fixture::prepare,
+                        degradation::prepare
+                            .run_if(|preset: Res<damage::DamageConfig>| preset.water().is_some()),
                     )
                         .chain()
                         .run_if(|control: Res<SimControl>| control.reset_requested),
@@ -159,7 +170,12 @@ fn update_clock(
     }
 }
 
-type EpisodeBody = Or<(With<Rover>, With<Wheel>, With<damage::fixture::Target>)>;
+type EpisodeBody = Or<(
+    With<Rover>,
+    With<Wheel>,
+    With<damage::fixture::Target>,
+    With<obstacles::ChangedProp>,
+)>;
 
 /// Despawning the rover alone leaves Rapier's contact history and handle
 /// allocation order in the next episode. Rebuild the default backend in
@@ -196,11 +212,15 @@ fn reset_physics_backend(
 fn reset_episode(
     mut commands: Commands,
     bodies: Query<Entity, EpisodeBody>,
+    damage: Res<damage::DamageState>,
     mut control: ResMut<SimControl>,
     mut fixed: ResMut<Time<Fixed>>,
 ) {
     for entity in &bodies {
         commands.entity(entity).despawn();
+    }
+    if let Some(w) = damage.water.as_ref() {
+        commands.insert_resource(w.dry.clone());
     }
     commands.insert_resource(damage::DamageState::default());
     commands.insert_resource(damage::substeps::Samples::default());

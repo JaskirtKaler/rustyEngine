@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "endurance": {
+    "version": 1,
+    "ambient_c": 20.0,
+    "heater_w": 0.0,
+    "capacity_j_per_k": 60.0,
+    "cooling_w_per_k": 8.0,
+    "fatigue_limit": 1.0
+  },
+  "electrical": {
+    "version": 1,
+    "capacity_wh": 240.0,
+    "initial_soc": 0.0005,
+    "empty_v": 40.0,
+    "full_v": 50.0,
+    "max_w": 1800.0,
+    "max_a": 42.0,
+    "controller_fraction": 1.0,
+    "efficiency": 0.86,
+    "stall_loss_w": 240.0,
+    "idle_w": 32.0,
+    "lidar_w": 15.0,
+    "imu_w": 3.0,
+    "camera_w": 10.0,
+    "drive_enabled": [
+      true,
+      true
+    ]
+  }
+}

@@ -32,6 +32,8 @@ pub enum MaterialId {
     Pine,
     Fir,
     Granite,
+    Sandstone,
+    Gravel,
     Freshwater,
     Saltwater,
 }
@@ -51,6 +53,8 @@ impl MaterialId {
             Self::Pine => "pine",
             Self::Fir => "fir",
             Self::Granite => "granite",
+            Self::Sandstone => "sandstone",
+            Self::Gravel => "gravel",
             Self::Freshwater => "freshwater",
             Self::Saltwater => "saltwater",
         }
@@ -92,7 +96,7 @@ pub enum Confidence {
     High,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Source {
     pub id: String,
@@ -103,7 +107,7 @@ pub struct Source {
 }
 
 /// Each value names its own evidence record. No implicit units, zeroes
-/// or default source. Version 1 enables contact and fluid models only.
+/// or default source. Version 1 enables contacts, fluids and solid density.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Property {
@@ -181,22 +185,29 @@ impl MaterialRegistry {
     pub fn reference() -> &'static Self {
         static REFERENCE: OnceLock<MaterialRegistry> = OnceLock::new();
         REFERENCE.get_or_init(|| {
-            Self::from_json(REFERENCE_FILE, REFERENCE_JSON)
+            // A missing reference pair is an error. Only external catalogs
+            // can inherit pairs from this registry.
+            Self::parse(REFERENCE_FILE, REFERENCE_JSON, false)
                 .unwrap_or_else(|error| panic!("{error}"))
         })
     }
 
     /// Parse and check all entries before inserting the resource into an app.
+    /// Pre-W04 inputs inherit the reference gravel and sandstone pairs.
     pub fn from_json(file: &str, json: &str) -> Result<Self, String> {
+        Self::parse(file, json, true)
+    }
+
+    fn parse(file: &str, json: &str, allow_legacy: bool) -> Result<Self, String> {
         let mut de = serde_json::Deserializer::from_str(json);
         let doc: Document = serde_path_to_error::deserialize(&mut de)
             .map_err(|error| format!("{file}: {error}"))?;
         de.end().map_err(|error| format!("{file}: {error}"))?;
-        doc.validate(crate::files::sha256(json.as_bytes()))
+        doc.validate(crate::files::sha256(json.as_bytes()), allow_legacy)
             .map_err(|error| format!("{file}: {error}"))
     }
 
-    /// Fingerprint the exact catalog used for this run, including custom inputs.
+    /// Fingerprint the exact catalog file supplied for this run.
     pub fn sha256(&self) -> &str {
         &self.0.sha256
     }

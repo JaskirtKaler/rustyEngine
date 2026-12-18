@@ -19,15 +19,45 @@ impl Plugin for RobotModelPlugin {
                 Update,
                 (sync_model, draw_frames.run_if(|c: Res<SimControl>| c.debug)),
             )
-            .add_systems(PostUpdate, sync_heads.before(TransformSystems::Propagate));
+            .add_systems(
+                PostUpdate,
+                (sync_heads, sync_rails).before(TransformSystems::Propagate),
+            );
     }
 }
 
 struct Instance {
     local: Transform,
     head: Option<SensorVisual>,
+    rail: Option<usize>,
     mesh: Handle<Mesh>,
     material: Handle<StandardMaterial>,
+}
+
+/// The MK1 rail mesh has vertices at the two ends only. Reuse that same
+/// primitive between sample stations, including both crossmember joints.
+pub(crate) const RAIL_STATIONS: [f32; 9] = [-0.70, -0.54, -0.36, -0.18, 0., 0.18, 0.36, 0.54, 0.70];
+
+#[derive(Component)]
+struct RailSegment {
+    side: usize,
+    center: Vec3,
+    start: f32,
+    end: f32,
+}
+
+fn sync_rails(damage: Res<DamageState>, mut sections: Query<(&RailSegment, &mut Transform)>) {
+    let Some(frame) = &damage.frame else { return };
+    for (section, mut pose) in &mut sections {
+        let at = |z| section.center + Vec3::new(0., frame.offset_m(section.side, z), z);
+        let (a, b) = (at(section.start), at(section.end));
+        let span = b - a;
+        pose.set_if_neq(Transform {
+            translation: (a + b) * 0.5,
+            rotation: Quat::from_rotation_x(-span.y.atan2(span.z)),
+            scale: Vec3::new(1., 1., span.length() / 1.40),
+        });
+    }
 }
 
 /// Both the procedural and imported meshes remain children of the visual
@@ -139,6 +169,11 @@ fn load_meshes(
                 head: frame
                     .sensor
                     .map(|head| SensorVisual::from_rig(head, &robot, local)),
+                rail: match name.as_str() {
+                    "Frame_Left" => Some(0),
+                    "Frame_Right" => Some(1),
+                    _ => None,
+                },
                 mesh: mesh.clone(),
                 material: material.clone(),
             });
@@ -157,6 +192,7 @@ type PhysicsBodies<'w, 's> = Query<
 
 fn sync_model(
     mut commands: Commands,
+    damage: Res<DamageState>,
     cache: Option<Res<RobotMeshes>>,
     bodies: PhysicsBodies,
     mut visuals: Query<(Entity, &ModelVisual, &mut Transform)>,
@@ -181,6 +217,25 @@ fn sync_model(
             .spawn((ModelVisual(entity), *pose, Visibility::default()))
             .id();
         for item in &cache.0[i] {
+            if let Some(side) = item.rail
+                && damage.frame.is_some()
+            {
+                for pair in RAIL_STATIONS.windows(2) {
+                    commands.spawn((
+                        ChildOf(root),
+                        Mesh3d(item.mesh.clone()),
+                        MeshMaterial3d(item.material.clone()),
+                        Transform::IDENTITY,
+                        RailSegment {
+                            side,
+                            center: item.local.translation,
+                            start: pair[0],
+                            end: pair[1],
+                        },
+                    ));
+                }
+                continue;
+            }
             let mut child = commands.spawn((
                 ChildOf(root),
                 Mesh3d(item.mesh.clone()),
@@ -208,11 +263,19 @@ fn draw_frames(
         if damage.is_detached(slot) {
             continue;
         }
-        let center = hull.transform_point(anchor);
-        let arm = *hull.right() * (robot.width * 0.5 + 0.22);
+        let hinge = damage.frame.as_ref().map_or_else(
+            || Transform::from_translation(anchor),
+            |frame| frame.anchor(&robot, slot),
+        );
+        let center = hull.transform_point(hinge.translation);
+        let arm = hull.rotation * hinge.rotation * Vec3::X * (robot.width * 0.5 + 0.22);
         gizmos.arrow(center - arm, center + arm, x);
     }
-    for mount in [damage.lidar(&robot), damage.camera(&robot), robot.imu] {
+    for mount in [
+        damage.lidar(&robot),
+        damage.camera(&robot),
+        damage.imu(&robot),
+    ] {
         let frame = **hull * mount;
         let start = frame.translation;
         for (axis, color) in [

@@ -1,0 +1,1042 @@
+{
+  "case_sha256": "5ea1816e620ce1d9112703ff88f4c84b9871330240b5fab892c62df0cc2e8459",
+  "classification": "model comparison only",
+  "forest": {
+    "first_yield_b05": {
+      "at_m": 0.16,
+      "deflection_m": 0.017722970950378857,
+      "effective_tick": 77,
+      "event_id": 1,
+      "force_n": 11229.853192538898,
+      "impulse_ns": 368.3338928222656,
+      "lug_x_m": -0.36,
+      "part": "wheel_fl",
+      "point_local_m": [
+        -0.7617624998092651,
+        -0.4797138571739197,
+        -0.7169751524925232
+      ],
+      "residual_angle_rad": 0.021138050714832126,
+      "residual_m": 0.0027648136493968857,
+      "side": 0,
+      "stress_pa": 312130903.3571846,
+      "tick": 76,
+      "yield_pa": 240000000.0
+    },
+    "forward_progress_m": 11.220945358276367,
+    "onsets": [
+      {
+        "b05_left_equivalent_n": 11229.853192538898,
+        "contact_impulse_ns": 468.5791015625,
+        "event_id": 1,
+        "mount_impulse_ns": 368.3338928222656,
+        "part": "wheel_fl",
+        "sample_count": 1,
+        "substep": 2,
+        "tick": 76
+      },
+      {
+        "b05_left_equivalent_n": 653.2370655570984,
+        "contact_impulse_ns": 304.6422119140625,
+        "event_id": 2,
+        "mount_impulse_ns": 234.70068359375,
+        "part": "wheel_fr",
+        "sample_count": 1,
+        "substep": 1,
+        "tick": 78
+      },
+      {
+        "b05_left_equivalent_n": 2244.325999299624,
+        "contact_impulse_ns": 88.7957763671875,
+        "event_id": 3,
+        "mount_impulse_ns": 66.20125579833984,
+        "part": "wheel_rl",
+        "sample_count": 2,
+        "substep": 1,
+        "tick": 101
+      },
+      {
+        "b05_left_equivalent_n": 182.4904149705779,
+        "contact_impulse_ns": 84.11521911621094,
+        "event_id": 4,
+        "mount_impulse_ns": 61.2628173828125,
+        "part": "wheel_rr",
+        "sample_count": 2,
+        "substep": 1,
+        "tick": 102
+      },
+      {
+        "b05_left_equivalent_n": 3652.754387125678,
+        "contact_impulse_ns": 119.86830139160156,
+        "event_id": 5,
+        "mount_impulse_ns": 99.41121673583984,
+        "part": "wheel_fl",
+        "sample_count": 2,
+        "substep": 1,
+        "tick": 140
+      },
+      {
+        "b05_left_equivalent_n": 9.688300885745903,
+        "contact_impulse_ns": 18.813838958740234,
+        "event_id": 6,
+        "mount_impulse_ns": 2.9760937690734863,
+        "part": "wheel_fr",
+        "sample_count": 1,
+        "substep": 2,
+        "tick": 140
+      },
+      {
+        "b05_left_equivalent_n": 0.16523159872244103,
+        "contact_impulse_ns": 2.2632946968078613,
+        "event_id": 7,
+        "mount_impulse_ns": 0.05075213313102722,
+        "part": "wheel_rr",
+        "sample_count": 1,
+        "substep": 2,
+        "tick": 160
+      }
+    ],
+    "reason": "The first onset occupies one 240 Hz interval. The contact waveform, material rate law and joint dynamics are unresolved. B05 uses an assumed pulse and exceeds yield.",
+    "status": "transient_rejected",
+    "transient_peak_force_n": null
+  },
+  "format": "V09-result-v1",
+  "physical_measurements": null,
+  "physical_uncertainty": null,
+  "reduced_curve": null,
+  "rejected_static": {
+    "at_m": 0.7,
+    "force_n": 4400.0,
+    "reason": "elastic demand exceeds yield. Permanent bending is outside this solver.",
+    "yield_ratio": 1.258515409458806
+  },
+  "solver": {
+    "element": "C1 quadratic Euler-Bernoulli displacement, linear rotation",
+    "elements": [
+      8,
+      16,
+      32,
+      64,
+      128,
+      256
+    ],
+    "exclusions": [
+      "impact peaks",
+      "plasticity",
+      "torsion",
+      "local buckling",
+      "shear deformation",
+      "joint compliance",
+      "curve import"
+    ],
+    "id": "V09-static-quadratic-v1",
+    "loads": {
+      "center_m": 0.7,
+      "elastic_n": 2000.0,
+      "forest_lug": "repeat elastic_n on a fresh tube at the first yielded station",
+      "held_out_m": 0.173,
+      "held_out_n": 5500.0,
+      "overload_n": 4400.0,
+      "unloaded_n": 0.0
+    },
+    "mesh": "uniform, no load snapping",
+    "point_load": "integrated slope basis, exact virtual work",
+    "precision": "f64",
+    "probe_m": 0.58,
+    "reference": "B05 fresh 3 mm tube, force controlled, no self-weight or prior bend",
+    "relative_limits": {
+      "equilibrium_and_work": 1e-10,
+      "finest_displacement": 0.0001,
+      "finest_strain": 0.01
+    },
+    "solve": "direct tridiagonal elimination, constrain roller displacement",
+    "stations": [
+      "load_point",
+      "probe_580mm",
+      "midspan"
+    ],
+    "strain": "longitudinal at +Y outer face. Mean adjacent curvature at interior nodes"
+  },
+  "static_cases": [
+    {
+      "at_m": 0.7,
+      "b05": {
+        "deflection_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "response": {
+          "deflection_m": 0.0,
+          "dissipated_j": 0.0,
+          "elastic_j": 0.0,
+          "elastic_m": 0.0,
+          "first_reaction_n": 0.0,
+          "hardening_change_j": 0.0,
+          "hardening_j": 0.0,
+          "moment_nm": 0.0,
+          "residual_angle_rad": 0.0,
+          "residual_m": 0.0,
+          "second_reaction_n": 0.0,
+          "stress_pa": 0.0,
+          "yield_ratio": 0.0,
+          "yielded": false
+        },
+        "strain": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "force_n": 0.0,
+      "id": "unloaded",
+      "refinement": [
+        {
+          "deflection_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "deflection_relative_error": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "elements": 8,
+          "energy_j": 0.0,
+          "first_reaction_n": 0.0,
+          "force_residual_n": 0.0,
+          "max_support_m": 0.0,
+          "moment_residual_nm": 0.0,
+          "second_reaction_n": 0.0,
+          "strain": [
+            -0.0,
+            -0.0,
+            -0.0
+          ],
+          "strain_relative_error": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "work_residual_j": 0.0
+        },
+        {
+          "deflection_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "deflection_relative_error": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "elements": 16,
+          "energy_j": 0.0,
+          "first_reaction_n": 0.0,
+          "force_residual_n": 0.0,
+          "max_support_m": 0.0,
+          "moment_residual_nm": 0.0,
+          "second_reaction_n": 0.0,
+          "strain": [
+            -0.0,
+            -0.0,
+            -0.0
+          ],
+          "strain_relative_error": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "work_residual_j": 0.0
+        },
+        {
+          "deflection_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "deflection_relative_error": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "elements": 32,
+          "energy_j": 0.0,
+          "first_reaction_n": 0.0,
+          "force_residual_n": 0.0,
+          "max_support_m": 0.0,
+          "moment_residual_nm": 0.0,
+          "second_reaction_n": 0.0,
+          "strain": [
+            -0.0,
+            -0.0,
+            -0.0
+          ],
+          "strain_relative_error": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "work_residual_j": 0.0
+        },
+        {
+          "deflection_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "deflection_relative_error": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "elements": 64,
+          "energy_j": 0.0,
+          "first_reaction_n": 0.0,
+          "force_residual_n": 0.0,
+          "max_support_m": 0.0,
+          "moment_residual_nm": 0.0,
+          "second_reaction_n": 0.0,
+          "strain": [
+            -0.0,
+            -0.0,
+            -0.0
+          ],
+          "strain_relative_error": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "work_residual_j": 0.0
+        },
+        {
+          "deflection_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "deflection_relative_error": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "elements": 128,
+          "energy_j": 0.0,
+          "first_reaction_n": 0.0,
+          "force_residual_n": 0.0,
+          "max_support_m": 0.0,
+          "moment_residual_nm": 0.0,
+          "second_reaction_n": 0.0,
+          "strain": [
+            -0.0,
+            -0.0,
+            -0.0
+          ],
+          "strain_relative_error": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "work_residual_j": 0.0
+        },
+        {
+          "deflection_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "deflection_relative_error": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "elements": 256,
+          "energy_j": 0.0,
+          "first_reaction_n": 0.0,
+          "force_residual_n": 0.0,
+          "max_support_m": 0.0,
+          "moment_residual_nm": 0.0,
+          "second_reaction_n": 0.0,
+          "strain": [
+            -0.0,
+            -0.0,
+            -0.0
+          ],
+          "strain_relative_error": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "work_residual_j": 0.0
+        }
+      ],
+      "stations_m": [
+        0.7,
+        0.58,
+        0.7
+      ]
+    },
+    {
+      "at_m": 0.7,
+      "b05": {
+        "deflection_m": [
+          0.016249606077333726,
+          0.015574228863810491,
+          0.016249606077333726
+        ],
+        "response": {
+          "deflection_m": 0.016249606077333726,
+          "dissipated_j": 0.0,
+          "elastic_j": 16.249606077333727,
+          "elastic_m": 0.016249606077333726,
+          "first_reaction_n": 1000.0,
+          "hardening_change_j": 0.0,
+          "hardening_j": 0.0,
+          "moment_nm": 700.0,
+          "residual_angle_rad": 0.0,
+          "residual_m": 0.0,
+          "second_reaction_n": 1000.0,
+          "stress_pa": 137292590.12277886,
+          "yield_ratio": 0.572052458844912,
+          "yielded": false
+        },
+        "strain": [
+          0.001989747682938824,
+          0.0016486480801493114,
+          0.001989747682938824
+        ]
+      },
+      "force_n": 2000.0,
+      "id": "center",
+      "refinement": [
+        {
+          "deflection_m": [
+            0.015995705982375385,
+            0.015368935462249655,
+            0.015995705982375385
+          ],
+          "deflection_relative_error": [
+            0.015625000000000104,
+            0.013181609398194436,
+            0.015625000000000104
+          ],
+          "elements": 8,
+          "energy_j": 15.995705982375384,
+          "first_reaction_n": 1000.0,
+          "force_residual_n": 0.0,
+          "max_support_m": 2.6020852139652106e-18,
+          "moment_residual_nm": 0.0,
+          "second_reaction_n": 1000.0,
+          "strain": [
+            0.0017410292225714709,
+            0.0017410292225714704,
+            0.0017410292225714709
+          ],
+          "strain_relative_error": [
+            0.12500000000000008,
+            0.05603448275862028,
+            0.12500000000000008
+          ],
+          "work_residual_j": -1.7763568394002505e-15
+        },
+        {
+          "deflection_m": [
+            0.016186131053594142,
+            0.015521158932446363,
+            0.016186131053594142
+          ],
+          "deflection_relative_error": [
+            0.003906249999999919,
+            0.0034075479324337534,
+            0.003906249999999919
+          ],
+          "elements": 16,
+          "energy_j": 16.18613105359413,
+          "first_reaction_n": 1000.0000000000002,
+          "force_residual_n": 4.547473508864641e-13,
+          "max_support_m": 1.1275702593849246e-17,
+          "moment_residual_nm": 2.2737367544323206e-13,
+          "second_reaction_n": 1000.0000000000002,
+          "strain": [
+            0.001865388452755147,
+            0.0016166699923877942,
+            0.001865388452755147
+          ],
+          "strain_relative_error": [
+            0.06250000000000032,
+            0.019396551724138185,
+            0.06250000000000032
+          ],
+          "work_residual_j": -1.0658141036401503e-14
+        },
+        {
+          "deflection_m": [
+            0.01623373732139883,
+            0.015561172486314449,
+            0.01623373732139883
+          ],
+          "deflection_relative_error": [
+            0.0009765625000000332,
+            0.0008383321967472221,
+            0.0009765625000000332
+          ],
+          "elements": 32,
+          "energy_j": 16.233737321398827,
+          "first_reaction_n": 1000.0000000000002,
+          "force_residual_n": 4.547473508864641e-13,
+          "max_support_m": 6.5052130349130266e-18,
+          "moment_residual_nm": 2.2737367544323206e-13,
+          "second_reaction_n": 1000.0000000000002,
+          "strain": [
+            0.0019275680678469847,
+            0.001678849607479633,
+            0.0019275680678469847
+          ],
+          "strain_relative_error": [
+            0.03125000000000054,
+            0.01831896551724151,
+            0.03125000000000054
+          ],
+          "work_residual_j": -3.552713678800501e-15
+        },
+        {
+          "deflection_m": [
+            0.016245638888349984,
+            0.015570940879556454,
+            0.016245638888349984
+          ],
+          "deflection_relative_error": [
+            0.0002441406250011292,
+            0.00021111698580963167,
+            0.0002441406250011292
+          ],
+          "elements": 64,
+          "energy_j": 16.245638888350015,
+          "first_reaction_n": 999.9999999999989,
+          "force_residual_n": -2.2737367544323206e-12,
+          "max_support_m": 5.648693318649478e-17,
+          "moment_residual_nm": -1.5916157281026244e-12,
+          "second_reaction_n": 999.9999999999989,
+          "strain": [
+            0.001958657875392905,
+            0.001647759799933714,
+            0.001958657875392905
+          ],
+          "strain_relative_error": [
+            0.015625000000000052,
+            0.0005387931034480746,
+            0.015625000000000052
+          ],
+          "work_residual_j": 3.197442310920451e-14
+        },
+        {
+          "deflection_m": [
+            0.016248614280087774,
+            0.015573407494487646,
+            0.016248614280087774
+          ],
+          "deflection_relative_error": [
+            0.00006103515625129648,
+            0.0000527390042888918,
+            0.00006103515625129648
+          ],
+          "elements": 128,
+          "energy_j": 16.248614280087832,
+          "first_reaction_n": 999.9999999999984,
+          "force_residual_n": -3.183231456205249e-12,
+          "max_support_m": 7.43762690325056e-17,
+          "moment_residual_nm": -2.2737367544323206e-12,
+          "second_reaction_n": 999.9999999999984,
+          "strain": [
+            0.0019742027791658677,
+            0.0016633047037066745,
+            0.0019742027791658677
+          ],
+          "strain_relative_error": [
+            0.007812499999998391,
+            0.00889008620689731,
+            0.007812499999998391
+          ],
+          "work_residual_j": 5.684341886080802e-14
+        },
+        {
+          "deflection_m": [
+            0.01624935812802225,
+            0.015574023512534094,
+            0.01624935812802225
+          ],
+          "deflection_relative_error": [
+            0.000015258789062023458,
+            0.000013185325462481147,
+            0.000015258789062023458
+          ],
+          "elements": 256,
+          "energy_j": 16.249358128022145,
+          "first_reaction_n": 1000.0000000000047,
+          "force_residual_n": 9.322320693172514e-12,
+          "max_support_m": 1.1779856604055006e-16,
+          "moment_residual_nm": 6.366462912410498e-12,
+          "second_reaction_n": 1000.0000000000047,
+          "strain": [
+            0.00198197523105235,
+            0.0016555322518201927,
+            0.00198197523105235
+          ],
+          "strain_relative_error": [
+            0.0039062499999971247,
+            0.004175646551723631,
+            0.0039062499999971247
+          ],
+          "work_residual_j": -1.0658141036401503e-13
+        }
+      ],
+      "stations_m": [
+        0.7,
+        0.58,
+        0.7
+      ]
+    },
+    {
+      "at_m": 0.173,
+      "b05": {
+        "deflection_m": [
+          0.008386190098189177,
+          0.016602763353629844,
+          0.016228613724076194
+        ],
+        "response": {
+          "deflection_m": 0.008386190098189177,
+          "dissipated_j": 0.0,
+          "elastic_j": 23.06202277002024,
+          "elastic_m": 0.008386190098189177,
+          "first_reaction_n": 4820.357142857143,
+          "hardening_change_j": 0.0,
+          "hardening_j": 0.0,
+          "moment_nm": 833.9217857142856,
+          "residual_angle_rad": 0.0,
+          "residual_m": 0.0,
+          "second_reaction_n": 679.6428571428571,
+          "stress_pa": 163558974.17218176,
+          "yield_ratio": 0.681495725717424,
+          "yielded": false
+        },
+        "strain": [
+          0.0023704199155388664,
+          0.0015841437088360802,
+          0.001352317800225922
+        ]
+      },
+      "force_n": 5500.0,
+      "id": "held_out",
+      "refinement": [
+        {
+          "deflection_m": [
+            0.008080946735462093,
+            0.01639490937090148,
+            0.01605412528524455
+          ],
+          "deflection_relative_error": [
+            0.03639833573448276,
+            0.012519240219304938,
+            0.010751900427131382
+          ],
+          "elements": 8,
+          "energy_j": 22.222603522520757,
+          "first_reaction_n": 4820.357142857143,
+          "force_residual_n": 0.0,
+          "max_support_m": 5.204170427930421e-18,
+          "moment_residual_nm": 0.0,
+          "second_reaction_n": 679.6428571428571,
+          "strain": [
+            0.0011987331357716927,
+            0.0015213575252541625,
+            0.0013523178002259222
+          ],
+          "strain_relative_error": [
+            0.49429502852485724,
+            0.03963414634146333,
+            1.6034724564068809e-16
+          ],
+          "work_residual_j": 3.552713678800501e-15
+        },
+        {
+          "deflection_m": [
+            0.00830993630080712,
+            0.016552006482104968,
+            0.016185008322919147
+          ],
+          "deflection_relative_error": [
+            0.009092781881789616,
+            0.0030571339507636046,
+            0.0026869455332685487
+          ],
+          "elements": 16,
+          "energy_j": 22.85232482721957,
+          "first_reaction_n": 4820.357142857143,
+          "force_residual_n": 0.0,
+          "max_support_m": 1.8648277366750676e-17,
+          "moment_residual_nm": 1.1368683772161603e-13,
+          "second_reaction_n": 679.6428571428572,
+          "strain": [
+            0.0017980103680472856,
+            0.0016058773877682829,
+            0.0013523178002259227
+          ],
+          "strain_relative_error": [
+            0.2414802304601188,
+            0.013719512195122182,
+            4.810417369220643e-16
+          ],
+          "work_residual_j": -1.0658141036401503e-14
+        },
+        {
+          "deflection_m": [
+            0.008367153750615662,
+            0.01658994021702322,
+            0.016217720532640707
+          ],
+          "deflection_relative_error": [
+            0.0022699637559641848,
+            0.000772349538055689,
+            0.0006712336383560704
+          ],
+          "elements": 32,
+          "energy_j": 23.009672814193053,
+          "first_reaction_n": 4820.357142857143,
+          "force_residual_n": 9.094947017729282e-13,
+          "max_support_m": 1.1709383462843448e-17,
+          "moment_residual_nm": 4.547473508864641e-13,
+          "second_reaction_n": 679.6428571428575,
+          "strain": [
+            0.002097380977354318,
+            0.0015636174565112225,
+            0.001352317800225922
+          ],
+          "strain_relative_error": [
+            0.1151858944462499,
+            0.012957317073170714,
+            0.0
+          ],
+          "work_residual_j": -1.7763568394002505e-14
+        },
+        {
+          "deflection_m": [
+            0.008381443189205131,
+            0.01659957835589919,
+            0.016225894310222533
+          ],
+          "deflection_relative_error": [
+            0.0005660388005121577,
+            0.00019183539889210867,
+            0.00016756907890579524
+          ],
+          "elements": 64,
+          "energy_j": 23.048968770314143,
+          "first_reaction_n": 4820.35714285714,
+          "force_residual_n": -2.7284841053187847e-12,
+          "max_support_m": 7.090682208055199e-17,
+          "moment_residual_nm": -6.821210263296962e-13,
+          "second_reaction_n": 679.6428571428567,
+          "strain": [
+            0.002246530268346308,
+            0.0015847474221397527,
+            0.0013523178002259205
+          ],
+          "strain_relative_error": [
+            0.05226485247631525,
+            0.000381097560975734,
+            1.1224307194848167e-15
+          ],
+          "work_residual_j": 3.197442310920451e-14
+        },
+        {
+          "deflection_m": [
+            0.00838500818072355,
+            0.016601968724232155,
+            0.016227935617193684
+          ],
+          "deflection_relative_error": [
+            0.00014093616431165693,
+            0.000047861273497877945,
+            0.000041784646183565
+          ],
+          "elements": 128,
+          "energy_j": 23.058772496989835,
+          "first_reaction_n": 4820.357142857141,
+          "force_residual_n": -2.7284841053187847e-12,
+          "max_support_m": 1.7233393531657093e-16,
+          "moment_residual_nm": -2.0463630789890885e-12,
+          "second_reaction_n": 679.6428571428556,
+          "strain": [
+            0.002320032886519246,
+            0.0015741824393254841,
+            0.0013523178002259203
+          ],
+          "strain_relative_error": [
+            0.021256583565349367,
+            0.0062881097560996795,
+            1.2827779651255047e-15
+          ],
+          "work_residual_j": 7.105427357601002e-14
+        },
+        {
+          "deflection_m": [
+            0.008385895932143509,
+            0.016602565496435316,
+            0.016228444875224523
+          ],
+          "deflection_relative_error": [
+            0.00003507743590640702,
+            0.000011917124295113149,
+            0.000010404391560616796
+          ],
+          "elements": 256,
+          "energy_j": 23.061213813394584,
+          "first_reaction_n": 4820.357142857152,
+          "force_residual_n": 1.0913936421275139e-11,
+          "max_support_m": 2.217464493275978e-16,
+          "moment_residual_nm": 1.9326762412674725e-12,
+          "second_reaction_n": 679.6428571428585,
+          "strain": [
+            0.0023546401409596236,
+            0.0015794649307326277,
+            0.0013523178002259203
+          ],
+          "strain_relative_error": [
+            0.006656953257860055,
+            0.0029535060975560867,
+            1.2827779651255047e-15
+          ],
+          "work_residual_j": -6.750155989720952e-14
+        }
+      ],
+      "stations_m": [
+        0.173,
+        0.58,
+        0.7
+      ]
+    },
+    {
+      "at_m": 0.16,
+      "b05": {
+        "deflection_m": [
+          0.0026639987263449103,
+          0.005602912903979353,
+          0.005474269625213023
+        ],
+        "response": {
+          "deflection_m": 0.0026639987263449103,
+          "dissipated_j": 0.0,
+          "elastic_j": 2.6639987263449103,
+          "elastic_m": 0.0026639987263449103,
+          "first_reaction_n": 1771.4285714285716,
+          "hardening_change_j": 0.0,
+          "hardening_j": 0.0,
+          "moment_nm": 283.42857142857144,
+          "residual_angle_rad": 0.0,
+          "residual_m": 0.0,
+          "second_reaction_n": 228.57142857142858,
+          "stress_pa": 55589489.55175373,
+          "yield_ratio": 0.2316228731323072,
+          "yielded": false
+        },
+        "strain": [
+          0.0008056447761123729,
+          0.0005327650938807627,
+          0.00045479947038601696
+        ]
+      },
+      "force_n": 2000.0,
+      "id": "front_lug_static",
+      "refinement": [
+        {
+          "deflection_m": [
+            0.002557174993598292,
+            0.0055289403115490075,
+            0.005412113697593599
+          ],
+          "deflection_relative_error": [
+            0.040099017950051316,
+            0.01320252406169084,
+            0.011354195513708488
+          ],
+          "elements": 8,
+          "energy_j": 2.5571749935982924,
+          "first_reaction_n": 1771.4285714285716,
+          "force_residual_n": 2.2737367544323206e-13,
+          "max_support_m": 3.903127820947816e-18,
+          "moment_residual_nm": 0.0,
+          "second_reaction_n": 228.57142857142858,
+          "strain": [
+            0.00043693234833513776,
+            0.0005116494041842691,
+            0.000454799470386017
+          ],
+          "strain_relative_error": [
+            0.4576612903225806,
+            0.039634146341463214,
+            1.1919562830243335e-16
+          ],
+          "work_residual_j": 4.440892098500626e-16
+        },
+        {
+          "deflection_m": [
+            0.0026381156578808348,
+            0.005585158456043915,
+            0.005459020444728504
+          ],
+          "deflection_relative_error": [
+            0.009715871185714837,
+            0.003168788849605029,
+            0.002785610050021164
+          ],
+          "elements": 16,
+          "energy_j": 2.638115657880834,
+          "first_reaction_n": 1771.4285714285716,
+          "force_residual_n": 2.2737367544323206e-13,
+          "max_support_m": 1.951563910473908e-18,
+          "moment_residual_nm": 5.684341886080802e-14,
+          "second_reaction_n": 228.5714285714286,
+          "strain": [
+            0.0006535712032020485,
+            0.0005400743710833949,
+            0.0004547994703860169
+          ],
+          "strain_relative_error": [
+            0.18876008064516125,
+            0.013719512195121561,
+            1.1919562830243335e-16
+          ],
+          "work_residual_j": -8.881784197001252e-16
+        },
+        {
+          "deflection_m": [
+            0.0026577672238498246,
+            0.0055985606613843195,
+            0.005470572251344793
+          ],
+          "deflection_relative_error": [
+            0.002339153706591855,
+            0.0007767821255872785,
+            0.0006754095288257421
+          ],
+          "elements": 32,
+          "energy_j": 2.6577672238498233,
+          "first_reaction_n": 1771.4285714285718,
+          "force_residual_n": 4.547473508864641e-13,
+          "max_support_m": 1.1926223897340549e-17,
+          "moment_residual_nm": 5.684341886080802e-14,
+          "second_reaction_n": 228.57142857142864,
+          "strain": [
+            0.000756408672733529,
+            0.0005258618876338321,
+            0.00045479947038601685
+          ],
+          "strain_relative_error": [
+            0.061113911290323286,
+            0.012957317073170726,
+            2.383912566048667e-16
+          ],
+          "work_residual_j": -1.3322676295501878e-15
+        },
+        {
+          "deflection_m": [
+            0.0026624422783143417,
+            0.005601862496101333,
+            0.005473372762915126
+          ],
+          "deflection_relative_error": [
+            0.0005842525430573622,
+            0.00018747531793225386,
+            0.00016383232089385415
+          ],
+          "elements": 64,
+          "energy_j": 2.662442278314344,
+          "first_reaction_n": 1771.4285714285706,
+          "force_residual_n": -9.094947017729282e-13,
+          "max_support_m": 1.7293024651143796e-17,
+          "moment_residual_nm": -2.2737367544323206e-13,
+          "second_reaction_n": 228.57142857142844,
+          "strain": [
+            0.0007968634916953227,
+            0.0005329681293586131,
+            0.00045479947038601685
+          ],
+          "strain_relative_error": [
+            0.010899697580643698,
+            0.00038109756097470576,
+            2.383912566048667e-16
+          ],
+          "work_residual_j": 2.220446049250313e-15
+        },
+        {
+          "deflection_m": [
+            0.0026636007824674705,
+            0.005602646162671114,
+            0.005474041998347561
+          ],
+          "deflection_relative_error": [
+            0.00014937840378993403,
+            0.0000476076128275717,
+            0.0000415812301999414
+          ],
+          "elements": 128,
+          "energy_j": 2.663600782467478,
+          "first_reaction_n": 1771.428571428571,
+          "force_residual_n": -9.094947017729282e-13,
+          "max_support_m": 5.742205756026353e-17,
+          "moment_residual_nm": -6.821210263296962e-13,
+          "second_reaction_n": 228.5714285714281,
+          "strain": [
+            0.0007942747893527225,
+            0.0005294150084962242,
+            0.0004547994703860184
+          ],
+          "strain_relative_error": [
+            0.014112903225806482,
+            0.0062881097560949575,
+            3.2182819641657007e-15
+          ],
+          "work_residual_j": 7.549516567451064e-15
+        },
+        {
+          "deflection_m": [
+            0.002663899033563528,
+            0.005602846703694776,
+            0.005474213130811824
+          ],
+          "deflection_relative_error": [
+            0.00003742223312504672,
+            0.000011815333508049934,
+            0.000010319988796060815
+          ],
+          "elements": 256,
+          "energy_j": 2.6638990335635206,
+          "first_reaction_n": 1771.4285714285745,
+          "force_residual_n": 3.637978807091713e-12,
+          "max_support_m": 6.63599492196909e-17,
+          "moment_residual_nm": 6.821210263296962e-13,
+          "second_reaction_n": 228.57142857142907,
+          "strain": [
+            0.0008037540082248869,
+            0.0005311915689274219,
+            0.0004547994703860184
+          ],
+          "strain_relative_error": [
+            0.0023469002016123573,
+            0.002953506097554122,
+            3.2182819641657007e-15
+          ],
+          "work_residual_j": -7.549516567451064e-15
+        }
+      ],
+      "stations_m": [
+        0.16,
+        0.58,
+        0.7
+      ]
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="636" viewBox="0 0 1040 636" role="img" aria-labelledby="title desc" lang="en">
+<title id="title">MK1 rail convergence under a 2,000 N midspan load</title>
+<desc id="desc">Model comparison between the V09 finite element solution and the B05 analytical formula at midspan. For 8, 16, 32, 64, 128 and 256 elements, deflection errors in percent are 1.5625, 0.39063, 0.09766, 0.02441, 0.00610 and 0.001526. Outer-face strain errors in percent are 12.5, 6.25, 3.125, 1.5625, 0.78125 and 0.3906. Both pass the respective 0.01 percent and 1 percent limits at 128 and 256 elements. The axes use logarithmic spacing. No physical measurements are shown.</desc>
+<rect width="1040" height="636" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="40" y="40" font-size="17" font-weight="700" fill="#006b72" text-anchor="start" letter-spacing="1.7">V09   /   MODEL COMPARISON</text>
+<text x="1000" y="40" font-size="18" font-weight="400" fill="#52677a" text-anchor="end" letter-spacing="0">MK1   ·   3 mm aluminum rail</text>
+<text x="40" y="88" font-size="36" font-weight="700" fill="#142b40" text-anchor="start" letter-spacing="0">Rail deflection converges faster than strain</text>
+<text x="40" y="124" font-size="22" font-weight="400" fill="#42576a" text-anchor="start" letter-spacing="0">Doubling the element count halves strain error and reduces deflection error by 75%.</text>
+<line x1="40" y1="148" x2="1000" y2="148" stroke="#d5e0e6" stroke-width="1.5" />
+<text x="40" y="182" font-size="19" font-weight="700" fill="#142b40" text-anchor="start" letter-spacing="0">Relative error against B05</text>
+<text x="1000" y="182" font-size="19" font-weight="400" fill="#42576a" text-anchor="end" letter-spacing="0">2,000 N at midspan</text>
+<line x1="122" y1="200" x2="122" y2="520" stroke="#e3ebef" stroke-width="1" />
+<line x1="122" y1="520" x2="122" y2="528" stroke="#42576a" stroke-width="1.5" />
+<text x="122" y="555" font-size="21" font-weight="400" fill="#142b40" text-anchor="middle" letter-spacing="0">8</text>
+<line x1="248" y1="200" x2="248" y2="520" stroke="#e3ebef" stroke-width="1" />
+<line x1="248" y1="520" x2="248" y2="528" stroke="#42576a" stroke-width="1.5" />
+<text x="248" y="555" font-size="21" font-weight="400" fill="#142b40" text-anchor="middle" letter-spacing="0">16</text>
+<line x1="374" y1="200" x2="374" y2="520" stroke="#e3ebef" stroke-width="1" />
+<line x1="374" y1="520" x2="374" y2="528" stroke="#42576a" stroke-width="1.5" />
+<text x="374" y="555" font-size="21" font-weight="400" fill="#142b40" text-anchor="middle" letter-spacing="0">32</text>
+<line x1="500" y1="200" x2="500" y2="520" stroke="#e3ebef" stroke-width="1" />
+<line x1="500" y1="520" x2="500" y2="528" stroke="#42576a" stroke-width="1.5" />
+<text x="500" y="555" font-size="21" font-weight="400" fill="#142b40" text-anchor="middle" letter-spacing="0">64</text>
+<line x1="626" y1="200" x2="626" y2="520" stroke="#e3ebef" stroke-width="1" />
+<line x1="626" y1="520" x2="626" y2="528" stroke="#42576a" stroke-width="1.5" />
+<text x="626" y="555" font-size="21" font-weight="400" fill="#142b40" text-anchor="middle" letter-spacing="0">128</text>
+<line x1="752" y1="200" x2="752" y2="520" stroke="#e3ebef" stroke-width="1" />
+<line x1="752" y1="520" x2="752" y2="528" stroke="#42576a" stroke-width="1.5" />
+<text x="752" y="555" font-size="21" font-weight="400" fill="#142b40" text-anchor="middle" letter-spacing="0">256</text>
+<line x1="122" y1="216.0" x2="752" y2="216.0" stroke="#c7d3db" stroke-width="1.5" />
+<text x="102" y="223.0" font-size="20" font-weight="400" fill="#42576a" text-anchor="end" letter-spacing="0">10%</text>
+<line x1="122" y1="292.0" x2="752" y2="292.0" stroke="#c7d3db" stroke-width="1.5" />
+<text x="102" y="299.0" font-size="20" font-weight="400" fill="#42576a" text-anchor="end" letter-spacing="0">1%</text>
+<line x1="122" y1="368.0" x2="752" y2="368.0" stroke="#c7d3db" stroke-width="1.5" />
+<text x="102" y="375.0" font-size="20" font-weight="400" fill="#42576a" text-anchor="end" letter-spacing="0">0.1%</text>
+<line x1="122" y1="444.0" x2="752" y2="444.0" stroke="#c7d3db" stroke-width="1.5" />
+<text x="102" y="451.0" font-size="20" font-weight="400" fill="#42576a" text-anchor="end" letter-spacing="0">0.01%</text>
+<line x1="122" y1="520.0" x2="752" y2="520.0" stroke="#c7d3db" stroke-width="1.5" />
+<text x="102" y="527.0" font-size="20" font-weight="400" fill="#42576a" text-anchor="end" letter-spacing="0">0.001%</text>
+<text x="437" y="598" font-size="20" font-weight="700" fill="#142b40" text-anchor="middle" letter-spacing="0">Number of elements</text>
+<polyline points="122,208.63 248,231.51 374,254.39 500,277.27 626,300.15 752,323.03" stroke="#a4400a" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="114" y="200.63" width="16" height="16" rx="1" fill="#a4400a" stroke="#ffffff" stroke-width="2"/>
+<rect x="240" y="223.51" width="16" height="16" rx="1" fill="#a4400a" stroke="#ffffff" stroke-width="2"/>
+<rect x="366" y="246.39" width="16" height="16" rx="1" fill="#a4400a" stroke="#ffffff" stroke-width="2"/>
+<rect x="492" y="269.27" width="16" height="16" rx="1" fill="#a4400a" stroke="#ffffff" stroke-width="2"/>
+<rect x="618" y="292.15" width="16" height="16" rx="1" fill="#a4400a" stroke="#ffffff" stroke-width="2"/>
+<rect x="744" y="315.03" width="16" height="16" rx="1" fill="#a4400a" stroke="#ffffff" stroke-width="2"/>
+<line x1="766" y1="323.03" x2="792" y2="323.03" stroke="#a4400a" stroke-width="2.5" />
+<text x="806" y="300.03" font-size="20" font-weight="700" fill="#a4400a" text-anchor="start" letter-spacing="0">Outer-face strain</text>
+<text x="806" y="333.03" font-size="30" font-weight="700" fill="#a4400a" text-anchor="start" letter-spacing="0">0.3906%</text>
+<text x="806" y="360.03" font-size="18" font-weight="400" fill="#42576a" text-anchor="start" letter-spacing="0">Limit 1%</text>
+<polyline points="122,277.27 248,323.03 374,368.78 500,414.54 626,460.3 752,506.05" stroke="#006b72" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="122" cy="277.27" r="7.5" fill="#ffffff" stroke="#006b72" stroke-width="4"/>
+<circle cx="248" cy="323.03" r="7.5" fill="#ffffff" stroke="#006b72" stroke-width="4"/>
+<circle cx="374" cy="368.78" r="7.5" fill="#ffffff" stroke="#006b72" stroke-width="4"/>
+<circle cx="500" cy="414.54" r="7.5" fill="#ffffff" stroke="#006b72" stroke-width="4"/>
+<circle cx="626" cy="460.3" r="7.5" fill="#ffffff" stroke="#006b72" stroke-width="4"/>
+<circle cx="752" cy="506.05" r="7.5" fill="#ffffff" stroke="#006b72" stroke-width="4"/>
+<line x1="766" y1="506.05" x2="792" y2="506.05" stroke="#006b72" stroke-width="2.5" />
+<text x="806" y="483.05" font-size="20" font-weight="700" fill="#006b72" text-anchor="start" letter-spacing="0">Deflection</text>
+<text x="806" y="516.05" font-size="30" font-weight="700" fill="#006b72" text-anchor="start" letter-spacing="0">0.001526%</text>
+<text x="806" y="543.05" font-size="18" font-weight="400" fill="#42576a" text-anchor="start" letter-spacing="0">Limit 0.01%</text>
+<text x="1000" y="598" font-size="17" font-weight="400" fill="#52677a" text-anchor="end" letter-spacing="0">Logarithmic scales</text>
+</g>
+</svg>

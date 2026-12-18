@@ -1,0 +1,1681 @@
+{
+  "base_preset": {
+    "version": 1,
+    "water": {
+      "coating": "scratched",
+      "connector_protected": false,
+      "fluid": "seawater",
+      "powered": true,
+      "seal_breached": true,
+      "version": 1
+    }
+  },
+  "base_preset_sha256": "a4ec27e3ad9941aabb26a6d73da894696559d5ec5efd8a3facbeccc14d2886c9",
+  "definition_sha256": "4fbe31c6b9ada229b5365784227c17b816c32cfe54424d1e9c11bbce61734187",
+  "drive_protocol": {
+    "exit": "First dry tick after the final seam immersion",
+    "support": "Sum over attached wheels on ticks with immersed seam, final substep",
+    "throttle": 1,
+    "tick_hz": 120,
+    "ticks": 1920,
+    "turn": 0
+  },
+  "dry_mass_kg": 112.0,
+  "experiment": "C06 synthetic water exposure, uncalibrated",
+  "fixture_protocol": "Declared upright history at tick zero, 1 s samples, fixed pose, null depth denotes dry",
+  "fixtures": [
+    {
+      "case": "fixed_depth",
+      "duration_s": 2,
+      "result": {
+        "drained_l": 0.0,
+        "evaporated_l": 0.0,
+        "exposure_index": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "fault_input": false,
+        "fault_input_s": 0.0,
+        "fluid": {
+          "chloride_g_kg": 0.0,
+          "conductivity_s_m": 0.05000000074505806,
+          "density_kg_m3": 1000.0,
+          "drag": 0.8999999761581421,
+          "kind": "freshwater",
+          "salinity_g_kg": 0.0,
+          "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+          "temperature_c": 20.0,
+          "version": 1
+        },
+        "ingress_l": 0.0,
+        "interior_exposure_index": 0.0,
+        "interior_residue_g": 0.0,
+        "interior_wet_s": 0.0,
+        "peak_water_l": 0.0,
+        "residue_g": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "valid": true,
+        "water_kg": 0.0,
+        "water_l": 0.0,
+        "wet_s": [
+          2.0,
+          0.0,
+          2.0
+        ],
+        "wettings": [
+          1,
+          0,
+          1
+        ]
+      },
+      "settings": {
+        "coating": "scratched",
+        "connector_protected": false,
+        "fluid": "freshwater",
+        "history": [
+          {
+            "seam_depth_m": 0.05000000074505806,
+            "seconds": 2
+          }
+        ],
+        "powered": true,
+        "seal_breached": false,
+        "version": 1
+      }
+    },
+    {
+      "case": "fixed_depth",
+      "duration_s": 2,
+      "result": {
+        "drained_l": 0.0,
+        "evaporated_l": 0.0,
+        "exposure_index": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "fault_input": false,
+        "fault_input_s": 0.0,
+        "fluid": {
+          "chloride_g_kg": 0.0,
+          "conductivity_s_m": 0.05000000074505806,
+          "density_kg_m3": 1000.0,
+          "drag": 0.8999999761581421,
+          "kind": "freshwater",
+          "salinity_g_kg": 0.0,
+          "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+          "temperature_c": 20.0,
+          "version": 1
+        },
+        "ingress_l": 0.8944271976639178,
+        "interior_exposure_index": 0.0,
+        "interior_residue_g": 0.0,
+        "interior_wet_s": 2.0,
+        "peak_water_l": 0.8944271976639178,
+        "residue_g": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "valid": true,
+        "water_kg": 0.8944271802902222,
+        "water_l": 0.8944271976639178,
+        "wet_s": [
+          2.0,
+          0.0,
+          2.0
+        ],
+        "wettings": [
+          1,
+          0,
+          1
+        ]
+      },
+      "settings": {
+        "coating": "scratched",
+        "connector_protected": false,
+        "fluid": "freshwater",
+        "history": [
+          {
+            "seam_depth_m": 0.05000000074505806,
+            "seconds": 2
+          }
+        ],
+        "powered": true,
+        "seal_breached": true,
+        "version": 1
+      }
+    },
+    {
+      "case": "fixed_depth",
+      "duration_s": 2,
+      "result": {
+        "drained_l": 0.0,
+        "evaporated_l": 0.0,
+        "exposure_index": [
+          0.0002777777777777778,
+          0.0,
+          0.0002777777777777778
+        ],
+        "fault_input": true,
+        "fault_input_s": 2.0,
+        "fluid": {
+          "chloride_g_kg": 19.0,
+          "conductivity_s_m": 5.0,
+          "density_kg_m3": 1025.0,
+          "drag": 0.8999999761581421,
+          "kind": "seawater",
+          "salinity_g_kg": 35.0,
+          "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+          "temperature_c": 20.0,
+          "version": 1
+        },
+        "ingress_l": 0.0,
+        "interior_exposure_index": 0.0,
+        "interior_residue_g": 0.0,
+        "interior_wet_s": 0.0,
+        "peak_water_l": 0.0,
+        "residue_g": [
+          0.00486875,
+          0.0,
+          0.00486875
+        ],
+        "valid": true,
+        "water_kg": 0.0,
+        "water_l": 0.0,
+        "wet_s": [
+          2.0,
+          0.0,
+          2.0
+        ],
+        "wettings": [
+          1,
+          0,
+          1
+        ]
+      },
+      "settings": {
+        "coating": "scratched",
+        "connector_protected": false,
+        "fluid": "seawater",
+        "history": [
+          {
+            "seam_depth_m": 0.05000000074505806,
+            "seconds": 2
+          }
+        ],
+        "powered": true,
+        "seal_breached": false,
+        "version": 1
+      }
+    },
+    {
+      "case": "fixed_depth",
+      "duration_s": 2,
+      "result": {
+        "drained_l": 0.0,
+        "evaporated_l": 0.0,
+        "exposure_index": [
+          0.0002777777777777778,
+          0.0,
+          0.0002777777777777778
+        ],
+        "fault_input": true,
+        "fault_input_s": 2.0,
+        "fluid": {
+          "chloride_g_kg": 19.0,
+          "conductivity_s_m": 5.0,
+          "density_kg_m3": 1025.0,
+          "drag": 0.8999999761581421,
+          "kind": "seawater",
+          "salinity_g_kg": 35.0,
+          "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+          "temperature_c": 20.0,
+          "version": 1
+        },
+        "ingress_l": 0.8944271976639178,
+        "interior_exposure_index": 0.0005555555555555556,
+        "interior_residue_g": 0.00486875,
+        "interior_wet_s": 2.0,
+        "peak_water_l": 0.8944271976639178,
+        "residue_g": [
+          0.00486875,
+          0.0,
+          0.00486875
+        ],
+        "valid": true,
+        "water_kg": 0.91678786277771,
+        "water_l": 0.8944271976639178,
+        "wet_s": [
+          2.0,
+          0.0,
+          2.0
+        ],
+        "wettings": [
+          1,
+          0,
+          1
+        ]
+      },
+      "settings": {
+        "coating": "scratched",
+        "connector_protected": false,
+        "fluid": "seawater",
+        "history": [
+          {
+            "seam_depth_m": 0.05000000074505806,
+            "seconds": 2
+          }
+        ],
+        "powered": true,
+        "seal_breached": true,
+        "version": 1
+      }
+    },
+    {
+      "case": "dry_control",
+      "duration_s": 2,
+      "result": {
+        "drained_l": 0.0,
+        "evaporated_l": 0.0,
+        "exposure_index": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "fault_input": false,
+        "fault_input_s": 0.0,
+        "fluid": {
+          "chloride_g_kg": 19.0,
+          "conductivity_s_m": 5.0,
+          "density_kg_m3": 1025.0,
+          "drag": 0.8999999761581421,
+          "kind": "seawater",
+          "salinity_g_kg": 35.0,
+          "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+          "temperature_c": 20.0,
+          "version": 1
+        },
+        "ingress_l": 0.0,
+        "interior_exposure_index": 0.0,
+        "interior_residue_g": 0.0,
+        "interior_wet_s": 0.0,
+        "peak_water_l": 0.0,
+        "residue_g": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "valid": true,
+        "water_kg": 0.0,
+        "water_l": 0.0,
+        "wet_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "wettings": [
+          0,
+          0,
+          0
+        ]
+      },
+      "settings": {
+        "coating": "scratched",
+        "connector_protected": false,
+        "fluid": "seawater",
+        "history": [
+          {
+            "seam_depth_m": null,
+            "seconds": 2
+          }
+        ],
+        "powered": true,
+        "seal_breached": true,
+        "version": 1
+      }
+    },
+    {
+      "case": "brief_dip",
+      "duration_s": 21,
+      "result": {
+        "drained_l": 0.3914352647906734,
+        "evaporated_l": 0.004000000000000001,
+        "exposure_index": [
+          0.001847222222222222,
+          0.0,
+          0.001847222222222222
+        ],
+        "fault_input": false,
+        "fault_input_s": 13.0,
+        "fluid": {
+          "chloride_g_kg": 19.0,
+          "conductivity_s_m": 5.0,
+          "density_kg_m3": 1025.0,
+          "drag": 0.8999999761581421,
+          "kind": "seawater",
+          "salinity_g_kg": 35.0,
+          "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+          "temperature_c": 20.0,
+          "version": 1
+        },
+        "ingress_l": 0.4472135988319589,
+        "interior_exposure_index": 0.005833333333333334,
+        "interior_residue_g": 0.00486875,
+        "interior_wet_s": 21.0,
+        "peak_water_l": 0.4472135988319589,
+        "residue_g": [
+          0.00486875,
+          0.0,
+          0.00486875
+        ],
+        "valid": true,
+        "water_kg": 0.053072791546583176,
+        "water_l": 0.05177833404128541,
+        "wet_s": [
+          1.0,
+          0.0,
+          1.0
+        ],
+        "wettings": [
+          1,
+          0,
+          1
+        ]
+      },
+      "settings": {
+        "coating": "scratched",
+        "connector_protected": false,
+        "fluid": "seawater",
+        "history": [
+          {
+            "seam_depth_m": 0.05000000074505806,
+            "seconds": 1
+          },
+          {
+            "seam_depth_m": null,
+            "seconds": 20
+          }
+        ],
+        "powered": true,
+        "seal_breached": true,
+        "version": 1
+      }
+    },
+    {
+      "case": "wet_dry_cycles",
+      "duration_s": 66,
+      "result": {
+        "drained_l": 2.616118286751415,
+        "evaporated_l": 0.012000000000000005,
+        "exposure_index": [
+          0.008093749999999997,
+          0.0,
+          0.008093749999999997
+        ],
+        "fault_input": false,
+        "fault_input_s": 42.0,
+        "fluid": {
+          "chloride_g_kg": 19.0,
+          "conductivity_s_m": 5.0,
+          "density_kg_m3": 1025.0,
+          "drag": 0.8999999761581421,
+          "kind": "seawater",
+          "salinity_g_kg": 35.0,
+          "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+          "temperature_c": 20.0,
+          "version": 1
+        },
+        "ingress_l": 2.683281592991753,
+        "interior_exposure_index": 0.01833333333333332,
+        "interior_residue_g": 0.00486875,
+        "interior_wet_s": 66.0,
+        "peak_water_l": 0.9495880163678501,
+        "residue_g": [
+          0.0085203125,
+          0.0,
+          0.0085203125
+        ],
+        "valid": true,
+        "water_kg": 0.05654238909482956,
+        "water_l": 0.055163306240338675,
+        "wet_s": [
+          6.0,
+          0.0,
+          6.0
+        ],
+        "wettings": [
+          3,
+          0,
+          3
+        ]
+      },
+      "settings": {
+        "coating": "scratched",
+        "connector_protected": false,
+        "fluid": "seawater",
+        "history": [
+          {
+            "seam_depth_m": 0.05000000074505806,
+            "seconds": 2
+          },
+          {
+            "seam_depth_m": null,
+            "seconds": 20
+          },
+          {
+            "seam_depth_m": 0.05000000074505806,
+            "seconds": 2
+          },
+          {
+            "seam_depth_m": null,
+            "seconds": 20
+          },
+          {
+            "seam_depth_m": 0.05000000074505806,
+            "seconds": 2
+          },
+          {
+            "seam_depth_m": null,
+            "seconds": 20
+          }
+        ],
+        "powered": true,
+        "seal_breached": true,
+        "version": 1
+      }
+    },
+    {
+      "case": "prolonged_soak",
+      "duration_s": 3600,
+      "result": {
+        "drained_l": 0.0,
+        "evaporated_l": 0.0,
+        "exposure_index": [
+          0.5000000000000311,
+          0.0,
+          0.5000000000000311
+        ],
+        "fault_input": true,
+        "fault_input_s": 3600.0,
+        "fluid": {
+          "chloride_g_kg": 19.0,
+          "conductivity_s_m": 5.0,
+          "density_kg_m3": 1025.0,
+          "drag": 0.8999999761581421,
+          "kind": "seawater",
+          "salinity_g_kg": 35.0,
+          "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+          "temperature_c": 20.0,
+          "version": 1
+        },
+        "ingress_l": 3.0000000447034836,
+        "interior_exposure_index": 1.0000000000000622,
+        "interior_residue_g": 0.00486875,
+        "interior_wet_s": 3600.0,
+        "peak_water_l": 3.0000000447034836,
+        "residue_g": [
+          0.00486875,
+          0.0,
+          0.00486875
+        ],
+        "valid": true,
+        "water_kg": 3.075000047683716,
+        "water_l": 3.0000000447034836,
+        "wet_s": [
+          3600.0,
+          0.0,
+          3600.0
+        ],
+        "wettings": [
+          1,
+          0,
+          1
+        ]
+      },
+      "settings": {
+        "coating": "scratched",
+        "connector_protected": false,
+        "fluid": "seawater",
+        "history": [
+          {
+            "seam_depth_m": 0.05000000074505806,
+            "seconds": 3600
+          }
+        ],
+        "powered": true,
+        "seal_breached": true,
+        "version": 1
+      }
+    },
+    {
+      "case": "protected",
+      "duration_s": 2,
+      "result": {
+        "drained_l": 0.0,
+        "evaporated_l": 0.0,
+        "exposure_index": [
+          0.0002777777777777778,
+          0.0,
+          0.0
+        ],
+        "fault_input": false,
+        "fault_input_s": 0.0,
+        "fluid": {
+          "chloride_g_kg": 19.0,
+          "conductivity_s_m": 5.0,
+          "density_kg_m3": 1025.0,
+          "drag": 0.8999999761581421,
+          "kind": "seawater",
+          "salinity_g_kg": 35.0,
+          "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+          "temperature_c": 20.0,
+          "version": 1
+        },
+        "ingress_l": 0.8944271976639178,
+        "interior_exposure_index": 0.0005555555555555556,
+        "interior_residue_g": 0.00486875,
+        "interior_wet_s": 2.0,
+        "peak_water_l": 0.8944271976639178,
+        "residue_g": [
+          0.00486875,
+          0.0,
+          0.0
+        ],
+        "valid": true,
+        "water_kg": 0.91678786277771,
+        "water_l": 0.8944271976639178,
+        "wet_s": [
+          2.0,
+          0.0,
+          0.0
+        ],
+        "wettings": [
+          1,
+          0,
+          0
+        ]
+      },
+      "settings": {
+        "coating": "scratched",
+        "connector_protected": true,
+        "fluid": "seawater",
+        "history": [
+          {
+            "seam_depth_m": 0.05000000074505806,
+            "seconds": 2
+          }
+        ],
+        "powered": true,
+        "seal_breached": true,
+        "version": 1
+      }
+    },
+    {
+      "case": "unpowered",
+      "duration_s": 2,
+      "result": {
+        "drained_l": 0.0,
+        "evaporated_l": 0.0,
+        "exposure_index": [
+          0.0002777777777777778,
+          0.0,
+          0.0002777777777777778
+        ],
+        "fault_input": false,
+        "fault_input_s": 0.0,
+        "fluid": {
+          "chloride_g_kg": 19.0,
+          "conductivity_s_m": 5.0,
+          "density_kg_m3": 1025.0,
+          "drag": 0.8999999761581421,
+          "kind": "seawater",
+          "salinity_g_kg": 35.0,
+          "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+          "temperature_c": 20.0,
+          "version": 1
+        },
+        "ingress_l": 0.8944271976639178,
+        "interior_exposure_index": 0.0005555555555555556,
+        "interior_residue_g": 0.00486875,
+        "interior_wet_s": 2.0,
+        "peak_water_l": 0.8944271976639178,
+        "residue_g": [
+          0.00486875,
+          0.0,
+          0.00486875
+        ],
+        "valid": true,
+        "water_kg": 0.91678786277771,
+        "water_l": 0.8944271976639178,
+        "wet_s": [
+          2.0,
+          0.0,
+          2.0
+        ],
+        "wettings": [
+          1,
+          0,
+          1
+        ]
+      },
+      "settings": {
+        "coating": "scratched",
+        "connector_protected": false,
+        "fluid": "seawater",
+        "history": [
+          {
+            "seam_depth_m": 0.05000000074505806,
+            "seconds": 2
+          }
+        ],
+        "powered": false,
+        "seal_breached": true,
+        "version": 1
+      }
+    },
+    {
+      "case": "fixed_depth",
+      "duration_s": 2,
+      "result": {
+        "drained_l": 0.0,
+        "evaporated_l": 0.0,
+        "exposure_index": [
+          0.0001388888888888889,
+          0.0,
+          0.0001388888888888889
+        ],
+        "fault_input": true,
+        "fault_input_s": 2.0,
+        "fluid": {
+          "chloride_g_kg": 9.5,
+          "conductivity_s_m": 2.5,
+          "density_kg_m3": 1012.5,
+          "drag": 0.8999999761581421,
+          "kind": "brackish",
+          "salinity_g_kg": 17.5,
+          "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+          "temperature_c": 20.0,
+          "version": 1
+        },
+        "ingress_l": 0.0,
+        "interior_exposure_index": 0.0,
+        "interior_residue_g": 0.0,
+        "interior_wet_s": 0.0,
+        "peak_water_l": 0.0,
+        "residue_g": [
+          0.0024046874999999997,
+          0.0,
+          0.0024046874999999997
+        ],
+        "valid": true,
+        "water_kg": 0.0,
+        "water_l": 0.0,
+        "wet_s": [
+          2.0,
+          0.0,
+          2.0
+        ],
+        "wettings": [
+          1,
+          0,
+          1
+        ]
+      },
+      "settings": {
+        "coating": "scratched",
+        "connector_protected": false,
+        "fluid": "brackish",
+        "history": [
+          {
+            "seam_depth_m": 0.05000000074505806,
+            "seconds": 2
+          }
+        ],
+        "powered": true,
+        "seal_breached": false,
+        "version": 1
+      }
+    },
+    {
+      "case": "fixed_depth",
+      "duration_s": 2,
+      "result": {
+        "drained_l": 0.0,
+        "evaporated_l": 0.0,
+        "exposure_index": [
+          0.0001388888888888889,
+          0.0,
+          0.0001388888888888889
+        ],
+        "fault_input": true,
+        "fault_input_s": 2.0,
+        "fluid": {
+          "chloride_g_kg": 9.5,
+          "conductivity_s_m": 2.5,
+          "density_kg_m3": 1012.5,
+          "drag": 0.8999999761581421,
+          "kind": "brackish",
+          "salinity_g_kg": 17.5,
+          "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+          "temperature_c": 20.0,
+          "version": 1
+        },
+        "ingress_l": 0.8944271976639178,
+        "interior_exposure_index": 0.0002777777777777778,
+        "interior_residue_g": 0.0024046874999999997,
+        "interior_wet_s": 2.0,
+        "peak_water_l": 0.8944271976639178,
+        "residue_g": [
+          0.0024046874999999997,
+          0.0,
+          0.0024046874999999997
+        ],
+        "valid": true,
+        "water_kg": 0.9056075215339661,
+        "water_l": 0.8944271976639178,
+        "wet_s": [
+          2.0,
+          0.0,
+          2.0
+        ],
+        "wettings": [
+          1,
+          0,
+          1
+        ]
+      },
+      "settings": {
+        "coating": "scratched",
+        "connector_protected": false,
+        "fluid": "brackish",
+        "history": [
+          {
+            "seam_depth_m": 0.05000000074505806,
+            "seconds": 2
+          }
+        ],
+        "powered": true,
+        "seal_breached": true,
+        "version": 1
+      }
+    },
+    {
+      "case": "fixed_depth",
+      "duration_s": 2,
+      "result": {
+        "drained_l": 0.0,
+        "evaporated_l": 0.0,
+        "exposure_index": [
+          0.0002777777777777778,
+          0.0,
+          0.0002777777777777778
+        ],
+        "fault_input": true,
+        "fault_input_s": 2.0,
+        "fluid": {
+          "chloride_g_kg": 19.0,
+          "conductivity_s_m": 5.0,
+          "density_kg_m3": 1000.0,
+          "drag": 0.8999999761581421,
+          "kind": "seawater",
+          "salinity_g_kg": 35.0,
+          "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+          "temperature_c": 20.0,
+          "version": 1
+        },
+        "ingress_l": 0.8944271976639178,
+        "interior_exposure_index": 0.0005555555555555556,
+        "interior_residue_g": 0.00475,
+        "interior_wet_s": 2.0,
+        "peak_water_l": 0.8944271976639178,
+        "residue_g": [
+          0.00475,
+          0.0,
+          0.00475
+        ],
+        "valid": true,
+        "water_kg": 0.8944271802902222,
+        "water_l": 0.8944271976639178,
+        "wet_s": [
+          2.0,
+          0.0,
+          2.0
+        ],
+        "wettings": [
+          1,
+          0,
+          1
+        ]
+      },
+      "settings": {
+        "coating": "scratched",
+        "connector_protected": false,
+        "density_kg_m3": 1000.0,
+        "fluid": "seawater",
+        "history": [
+          {
+            "seam_depth_m": 0.05000000074505806,
+            "seconds": 2
+          }
+        ],
+        "powered": true,
+        "seal_breached": true,
+        "version": 1
+      }
+    },
+    {
+      "case": "fixed_depth",
+      "duration_s": 2,
+      "result": {
+        "drained_l": 0.0,
+        "evaporated_l": 0.0,
+        "exposure_index": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "fault_input": false,
+        "fault_input_s": 0.0,
+        "fluid": {
+          "chloride_g_kg": 0.0,
+          "conductivity_s_m": 0.05000000074505806,
+          "density_kg_m3": 1025.0,
+          "drag": 0.8999999761581421,
+          "kind": "freshwater",
+          "salinity_g_kg": 0.0,
+          "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+          "temperature_c": 20.0,
+          "version": 1
+        },
+        "ingress_l": 0.8944271976639178,
+        "interior_exposure_index": 0.0,
+        "interior_residue_g": 0.0,
+        "interior_wet_s": 2.0,
+        "peak_water_l": 0.8944271976639178,
+        "residue_g": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "valid": true,
+        "water_kg": 0.91678786277771,
+        "water_l": 0.8944271976639178,
+        "wet_s": [
+          2.0,
+          0.0,
+          2.0
+        ],
+        "wettings": [
+          1,
+          0,
+          1
+        ]
+      },
+      "settings": {
+        "coating": "scratched",
+        "connector_protected": false,
+        "density_kg_m3": 1025.0,
+        "fluid": "freshwater",
+        "history": [
+          {
+            "seam_depth_m": 0.05000000074505806,
+            "seconds": 2
+          }
+        ],
+        "powered": true,
+        "seal_breached": true,
+        "version": 1
+      }
+    }
+  ],
+  "glb_sha256": "5473466c4bfaee50d22aea7009cea73b958c70d3739a7756a887c799ce2bcbec",
+  "materials_sha256": "8f8a99109be870c54ab832660e3a12518ad1008dc66b4e232e1cfe446e19b34d",
+  "port_order": [
+    "seam",
+    "membrane_vent",
+    "connector"
+  ],
+  "rig_sha256": "cc296027850d21fd476f1ca8ed164b2fdf0fc0be5858d490d9678df78f35b999",
+  "robot": "rover_mk1",
+  "runs": [
+    {
+      "displacement_m": [
+        0.014804806560277939,
+        -0.7707927227020264,
+        -62.17641067504883
+      ],
+      "end_position_m": [
+        0.014804806560277939,
+        2.149207353591919,
+        -56.17641067504883
+      ],
+      "end_speed_mps": 3.8132059574127197,
+      "entry_tick": 1239,
+      "exit": {
+        "position_m": [
+          0.09313376247882843,
+          0.6141095161437988,
+          -43.171630859375
+        ],
+        "speed_mps": 1.5765653848648071,
+        "tick": 1380,
+        "water_l": 0.0
+      },
+      "first_fault_tick": null,
+      "immersion_ticks": 141,
+      "mean_wet_support_n": 1106.0535001281305,
+      "peak_displaced_l": 3.232874870300293,
+      "peak_drag_n": 49.985477447509766,
+      "peak_free_flood_l": 0.0,
+      "peak_lift_n": 31.71450424194336,
+      "peak_seam_depth_m": 0.04319113492965698,
+      "peak_wet_support_n": 3636.271484375,
+      "result": {
+        "drained_l": 0.0,
+        "evaporated_l": 0.0,
+        "exposure_index": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "fault_input": false,
+        "fault_input_s": 0.0,
+        "fluid": {
+          "chloride_g_kg": 0.0,
+          "conductivity_s_m": 0.05000000074505806,
+          "density_kg_m3": 1000.0,
+          "drag": 0.8999999761581421,
+          "kind": "freshwater",
+          "salinity_g_kg": 0.0,
+          "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+          "temperature_c": 20.0,
+          "version": 1
+        },
+        "ingress_l": 0.0,
+        "interior_exposure_index": 0.0,
+        "interior_residue_g": 0.0,
+        "interior_wet_s": 0.0,
+        "peak_water_l": 0.0,
+        "residue_g": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "valid": true,
+        "water_kg": 0.0,
+        "water_l": 0.0,
+        "wet_s": [
+          1.1749999999999983,
+          0.0,
+          1.0416666666666654
+        ],
+        "wettings": [
+          1,
+          0,
+          1
+        ]
+      },
+      "settings": {
+        "coating": "scratched",
+        "connector_protected": false,
+        "fluid": "freshwater",
+        "powered": true,
+        "seal_breached": false,
+        "version": 1
+      },
+      "start_position_m": [
+        0.0,
+        2.9200000762939453,
+        6.0
+      ]
+    },
+    {
+      "displacement_m": [
+        0.01901836320757866,
+        -0.6977407932281494,
+        -62.54834747314453
+      ],
+      "end_position_m": [
+        0.01901836320757866,
+        2.222259283065796,
+        -56.54834747314453
+      ],
+      "end_speed_mps": 3.8148810863494873,
+      "entry_tick": 1239,
+      "exit": {
+        "position_m": [
+          0.09601366519927979,
+          0.613886296749115,
+          -43.16743469238281
+        ],
+        "speed_mps": 1.6908425092697144,
+        "tick": 1376,
+        "water_l": 0.36025205650691516
+      },
+      "first_fault_tick": null,
+      "immersion_ticks": 137,
+      "mean_wet_support_n": 1077.4189617964473,
+      "peak_displaced_l": 2.427382707595825,
+      "peak_drag_n": 52.47690200805664,
+      "peak_free_flood_l": 0.8091275691986084,
+      "peak_lift_n": 23.812625885009766,
+      "peak_seam_depth_m": 0.04321861267089844,
+      "peak_wet_support_n": 1489.0135498046875,
+      "result": {
+        "drained_l": 0.2098158126875033,
+        "evaporated_l": 0.0009083333333333282,
+        "exposure_index": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "fault_input": false,
+        "fault_input_s": 0.0,
+        "fluid": {
+          "chloride_g_kg": 0.0,
+          "conductivity_s_m": 0.05000000074505806,
+          "density_kg_m3": 1000.0,
+          "drag": 0.8999999761581421,
+          "kind": "freshwater",
+          "salinity_g_kg": 0.0,
+          "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+          "temperature_c": 20.0,
+          "version": 1
+        },
+        "ingress_l": 0.3608996904247515,
+        "interior_exposure_index": 0.0,
+        "interior_residue_g": 0.0,
+        "interior_wet_s": 5.6833333333334055,
+        "peak_water_l": 0.3608996904247515,
+        "residue_g": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "valid": true,
+        "water_kg": 0.150175541639328,
+        "water_l": 0.15017554440390893,
+        "wet_s": [
+          1.141666666666665,
+          0.0,
+          1.0166666666666655
+        ],
+        "wettings": [
+          1,
+          0,
+          1
+        ]
+      },
+      "settings": {
+        "coating": "scratched",
+        "connector_protected": false,
+        "fluid": "freshwater",
+        "powered": true,
+        "seal_breached": true,
+        "version": 1
+      },
+      "start_position_m": [
+        0.0,
+        2.9200000762939453,
+        6.0
+      ]
+    },
+    {
+      "displacement_m": [
+        0.012274416163563728,
+        -0.7508542537689209,
+        -62.276214599609375
+      ],
+      "end_position_m": [
+        0.012274416163563728,
+        2.1691458225250244,
+        -56.276214599609375
+      ],
+      "end_speed_mps": 3.8142483234405518,
+      "entry_tick": 1239,
+      "exit": {
+        "position_m": [
+          0.0908723995089531,
+          0.6136693954467773,
+          -43.16260528564453
+        ],
+        "speed_mps": 1.592590570449829,
+        "tick": 1379,
+        "water_l": 0.0
+      },
+      "first_fault_tick": 1253,
+      "immersion_ticks": 140,
+      "mean_wet_support_n": 1098.4001556396483,
+      "peak_displaced_l": 3.234744071960449,
+      "peak_drag_n": 52.003665924072266,
+      "peak_free_flood_l": 0.0,
+      "peak_lift_n": 32.526161193847656,
+      "peak_seam_depth_m": 0.04319444298744202,
+      "peak_wet_support_n": 2938.95263671875,
+      "result": {
+        "drained_l": 0.0,
+        "evaporated_l": 0.0,
+        "exposure_index": [
+          0.0008050347222222168,
+          0.0,
+          0.0007888599537036987
+        ],
+        "fault_input": true,
+        "fault_input_s": 5.566666666666733,
+        "fluid": {
+          "chloride_g_kg": 19.0,
+          "conductivity_s_m": 5.0,
+          "density_kg_m3": 1025.0,
+          "drag": 0.8999999761581421,
+          "kind": "seawater",
+          "salinity_g_kg": 35.0,
+          "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+          "temperature_c": 20.0,
+          "version": 1
+        },
+        "ingress_l": 0.0,
+        "interior_exposure_index": 0.0,
+        "interior_residue_g": 0.0,
+        "interior_wet_s": 0.0,
+        "peak_water_l": 0.0,
+        "residue_g": [
+          0.00486875,
+          0.0,
+          0.00486875
+        ],
+        "valid": true,
+        "water_kg": 0.0,
+        "water_l": 0.0,
+        "wet_s": [
+          1.166666666666665,
+          0.0,
+          1.0416666666666654
+        ],
+        "wettings": [
+          1,
+          0,
+          1
+        ]
+      },
+      "settings": {
+        "coating": "scratched",
+        "connector_protected": false,
+        "fluid": "seawater",
+        "powered": true,
+        "seal_breached": false,
+        "version": 1
+      },
+      "start_position_m": [
+        0.0,
+        2.9200000762939453,
+        6.0
+      ]
+    },
+    {
+      "displacement_m": [
+        0.027191832661628723,
+        -0.7671670913696289,
+        -62.194549560546875
+      ],
+      "end_position_m": [
+        0.027191832661628723,
+        2.1528329849243164,
+        -56.194549560546875
+      ],
+      "end_speed_mps": 3.812955617904663,
+      "entry_tick": 1239,
+      "exit": {
+        "position_m": [
+          0.09770303964614868,
+          0.6137433648109436,
+          -43.164039611816406
+        ],
+        "speed_mps": 1.5770289897918701,
+        "tick": 1380,
+        "water_l": 0.369754145607533
+      },
+      "first_fault_tick": 1253,
+      "immersion_ticks": 141,
+      "mean_wet_support_n": 1130.858755558095,
+      "peak_displaced_l": 2.427014112472534,
+      "peak_drag_n": 51.71402359008789,
+      "peak_free_flood_l": 0.8090046644210815,
+      "peak_lift_n": 24.40423583984375,
+      "peak_seam_depth_m": 0.04316306114196777,
+      "peak_wet_support_n": 3905.8603515625,
+      "result": {
+        "drained_l": 0.2154326278996657,
+        "evaporated_l": 0.0009016666666666616,
+        "exposure_index": [
+          0.0008050057870370316,
+          0.0,
+          0.0007888310185185136
+        ],
+        "fault_input": true,
+        "fault_input_s": 5.566666666666733,
+        "fluid": {
+          "chloride_g_kg": 19.0,
+          "conductivity_s_m": 5.0,
+          "density_kg_m3": 1025.0,
+          "drag": 0.8999999761581421,
+          "kind": "seawater",
+          "salinity_g_kg": 35.0,
+          "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+          "temperature_c": 20.0,
+          "version": 1
+        },
+        "ingress_l": 0.3704215660032539,
+        "interior_exposure_index": 0.0015787037037036963,
+        "interior_residue_g": 0.00486875,
+        "interior_wet_s": 5.6833333333334055,
+        "peak_water_l": 0.3704215660032539,
+        "residue_g": [
+          0.00486875,
+          0.0,
+          0.00486875
+        ],
+        "valid": true,
+        "water_kg": 0.15793944895267487,
+        "water_l": 0.15408727143691542,
+        "wet_s": [
+          1.1749999999999983,
+          0.0,
+          1.0499999999999987
+        ],
+        "wettings": [
+          1,
+          0,
+          1
+        ]
+      },
+      "settings": {
+        "coating": "scratched",
+        "connector_protected": false,
+        "fluid": "seawater",
+        "powered": true,
+        "seal_breached": true,
+        "version": 1
+      },
+      "start_position_m": [
+        0.0,
+        2.9200000762939453,
+        6.0
+      ]
+    },
+    {
+      "displacement_m": [
+        0.026433730497956276,
+        -0.7625105381011963,
+        -62.21784210205078
+      ],
+      "end_position_m": [
+        0.026433730497956276,
+        2.157489538192749,
+        -56.21784210205078
+      ],
+      "end_speed_mps": 3.8143813610076904,
+      "entry_tick": 1239,
+      "exit": {
+        "position_m": [
+          0.09655366092920303,
+          0.613759458065033,
+          -43.16431427001953
+        ],
+        "speed_mps": 1.5827871561050415,
+        "tick": 1379,
+        "water_l": 0.0
+      },
+      "first_fault_tick": 1253,
+      "immersion_ticks": 140,
+      "mean_wet_support_n": 1126.7797254289899,
+      "peak_displaced_l": 3.2354700565338135,
+      "peak_drag_n": 51.66709518432617,
+      "peak_free_flood_l": 0.0,
+      "peak_lift_n": 32.13671112060547,
+      "peak_seam_depth_m": 0.04317814111709595,
+      "peak_wet_support_n": 4090.536376953125,
+      "result": {
+        "drained_l": 0.0,
+        "evaporated_l": 0.0,
+        "exposure_index": [
+          0.00039859664351851395,
+          0.0,
+          0.0003905020254629586
+        ],
+        "fault_input": true,
+        "fault_input_s": 5.566666666666733,
+        "fluid": {
+          "chloride_g_kg": 9.5,
+          "conductivity_s_m": 2.5,
+          "density_kg_m3": 1012.5,
+          "drag": 0.8999999761581421,
+          "kind": "brackish",
+          "salinity_g_kg": 17.5,
+          "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+          "temperature_c": 20.0,
+          "version": 1
+        },
+        "ingress_l": 0.0,
+        "interior_exposure_index": 0.0,
+        "interior_residue_g": 0.0,
+        "interior_wet_s": 0.0,
+        "peak_water_l": 0.0,
+        "residue_g": [
+          0.0024046874999999997,
+          0.0,
+          0.0024046874999999997
+        ],
+        "valid": true,
+        "water_kg": 0.0,
+        "water_l": 0.0,
+        "wet_s": [
+          1.166666666666665,
+          0.0,
+          1.0416666666666654
+        ],
+        "wettings": [
+          1,
+          0,
+          1
+        ]
+      },
+      "settings": {
+        "coating": "scratched",
+        "connector_protected": false,
+        "fluid": "brackish",
+        "powered": true,
+        "seal_breached": false,
+        "version": 1
+      },
+      "start_position_m": [
+        0.0,
+        2.9200000762939453,
+        6.0
+      ]
+    },
+    {
+      "displacement_m": [
+        0.007671876810491085,
+        -0.7892165184020996,
+        -62.084190368652344
+      ],
+      "end_position_m": [
+        0.007671876810491085,
+        2.1307835578918457,
+        -56.084190368652344
+      ],
+      "end_speed_mps": 3.814923048019409,
+      "entry_tick": 1239,
+      "exit": {
+        "position_m": [
+          0.08995514363050461,
+          0.6135987639427185,
+          -43.16112518310547
+        ],
+        "speed_mps": 1.5534756183624268,
+        "tick": 1382,
+        "water_l": 0.37499811802161503
+      },
+      "first_fault_tick": 1254,
+      "immersion_ticks": 143,
+      "mean_wet_support_n": 1095.0557702337944,
+      "peak_displaced_l": 2.4223976135253906,
+      "peak_drag_n": 51.219120025634766,
+      "peak_free_flood_l": 0.8074658513069153,
+      "peak_lift_n": 24.06077003479004,
+      "peak_seam_depth_m": 0.043269991874694824,
+      "peak_wet_support_n": 4118.986328125,
+      "result": {
+        "drained_l": 0.21854425000451383,
+        "evaporated_l": 0.0008983333333333284,
+        "exposure_index": [
+          0.00039857494212962503,
+          0.0,
+          0.00038990162037036603
+        ],
+        "fault_input": true,
+        "fault_input_s": 5.558333333333399,
+        "fluid": {
+          "chloride_g_kg": 9.5,
+          "conductivity_s_m": 2.5,
+          "density_kg_m3": 1012.5,
+          "drag": 0.8999999761581421,
+          "kind": "brackish",
+          "salinity_g_kg": 17.5,
+          "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+          "temperature_c": 20.0,
+          "version": 1
+        },
+        "ingress_l": 0.37567646073448785,
+        "interior_exposure_index": 0.0007893518518518482,
+        "interior_residue_g": 0.0024046874999999997,
+        "interior_wet_s": 5.6833333333334055,
+        "peak_water_l": 0.37567646073448785,
+        "residue_g": [
+          0.0024046874999999997,
+          0.0,
+          0.0024046874999999997
+        ],
+        "valid": true,
+        "water_kg": 0.15818680822849274,
+        "water_l": 0.1562338773966349,
+        "wet_s": [
+          1.1916666666666649,
+          0.0,
+          1.058333333333332
+        ],
+        "wettings": [
+          1,
+          0,
+          1
+        ]
+      },
+      "settings": {
+        "coating": "scratched",
+        "connector_protected": false,
+        "fluid": "brackish",
+        "powered": true,
+        "seal_breached": true,
+        "version": 1
+      },
+      "start_position_m": [
+        0.0,
+        2.9200000762939453,
+        6.0
+      ]
+    },
+    {
+      "displacement_m": [
+        0.01901836320757866,
+        -0.6977407932281494,
+        -62.54834747314453
+      ],
+      "end_position_m": [
+        0.01901836320757866,
+        2.222259283065796,
+        -56.54834747314453
+      ],
+      "end_speed_mps": 3.8148810863494873,
+      "entry_tick": 1239,
+      "exit": {
+        "position_m": [
+          0.09601366519927979,
+          0.613886296749115,
+          -43.16743469238281
+        ],
+        "speed_mps": 1.6908425092697144,
+        "tick": 1376,
+        "water_l": 0.36025205650691516
+      },
+      "first_fault_tick": 1253,
+      "immersion_ticks": 137,
+      "mean_wet_support_n": 1077.4189617964473,
+      "peak_displaced_l": 2.427382707595825,
+      "peak_drag_n": 52.47690200805664,
+      "peak_free_flood_l": 0.8091275691986084,
+      "peak_lift_n": 23.812625885009766,
+      "peak_seam_depth_m": 0.04321861267089844,
+      "peak_wet_support_n": 1489.0135498046875,
+      "result": {
+        "drained_l": 0.2098158126875033,
+        "evaporated_l": 0.0009083333333333282,
+        "exposure_index": [
+          0.0007893518518518482,
+          0.0,
+          0.0007731481481481446
+        ],
+        "fault_input": true,
+        "fault_input_s": 5.566666666666733,
+        "fluid": {
+          "chloride_g_kg": 19.0,
+          "conductivity_s_m": 5.0,
+          "density_kg_m3": 1000.0,
+          "drag": 0.8999999761581421,
+          "kind": "seawater",
+          "salinity_g_kg": 35.0,
+          "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+          "temperature_c": 20.0,
+          "version": 1
+        },
+        "ingress_l": 0.3608996904247515,
+        "interior_exposure_index": 0.0015787037037036963,
+        "interior_residue_g": 0.00475,
+        "interior_wet_s": 5.6833333333334055,
+        "peak_water_l": 0.3608996904247515,
+        "residue_g": [
+          0.00475,
+          0.0,
+          0.00475
+        ],
+        "valid": true,
+        "water_kg": 0.150175541639328,
+        "water_l": 0.15017554440390893,
+        "wet_s": [
+          1.141666666666665,
+          0.0,
+          1.0166666666666655
+        ],
+        "wettings": [
+          1,
+          0,
+          1
+        ]
+      },
+      "settings": {
+        "coating": "scratched",
+        "connector_protected": false,
+        "density_kg_m3": 1000.0,
+        "fluid": "seawater",
+        "powered": true,
+        "seal_breached": true,
+        "version": 1
+      },
+      "start_position_m": [
+        0.0,
+        2.9200000762939453,
+        6.0
+      ]
+    },
+    {
+      "displacement_m": [
+        0.027191832661628723,
+        -0.7671670913696289,
+        -62.194549560546875
+      ],
+      "end_position_m": [
+        0.027191832661628723,
+        2.1528329849243164,
+        -56.194549560546875
+      ],
+      "end_speed_mps": 3.812955617904663,
+      "entry_tick": 1239,
+      "exit": {
+        "position_m": [
+          0.09770303964614868,
+          0.6137433648109436,
+          -43.164039611816406
+        ],
+        "speed_mps": 1.5770289897918701,
+        "tick": 1380,
+        "water_l": 0.369754145607533
+      },
+      "first_fault_tick": null,
+      "immersion_ticks": 141,
+      "mean_wet_support_n": 1130.858755558095,
+      "peak_displaced_l": 2.427014112472534,
+      "peak_drag_n": 51.71402359008789,
+      "peak_free_flood_l": 0.8090046644210815,
+      "peak_lift_n": 24.40423583984375,
+      "peak_seam_depth_m": 0.04316306114196777,
+      "peak_wet_support_n": 3905.8603515625,
+      "result": {
+        "drained_l": 0.2154326278996657,
+        "evaporated_l": 0.0009016666666666616,
+        "exposure_index": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "fault_input": false,
+        "fault_input_s": 0.0,
+        "fluid": {
+          "chloride_g_kg": 0.0,
+          "conductivity_s_m": 0.05000000074505806,
+          "density_kg_m3": 1025.0,
+          "drag": 0.8999999761581421,
+          "kind": "freshwater",
+          "salinity_g_kg": 0.0,
+          "source": "Catalog freshwater and saltwater, midpoint for brackish. C06 synthetic temperature, conductivity and chloride fraction (19/35), low confidence.",
+          "temperature_c": 20.0,
+          "version": 1
+        },
+        "ingress_l": 0.3704215660032539,
+        "interior_exposure_index": 0.0,
+        "interior_residue_g": 0.0,
+        "interior_wet_s": 5.6833333333334055,
+        "peak_water_l": 0.3704215660032539,
+        "residue_g": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "valid": true,
+        "water_kg": 0.15793944895267487,
+        "water_l": 0.15408727143691542,
+        "wet_s": [
+          1.1749999999999983,
+          0.0,
+          1.0499999999999987
+        ],
+        "wettings": [
+          1,
+          0,
+          1
+        ]
+      },
+      "settings": {
+        "coating": "scratched",
+        "connector_protected": false,
+        "density_kg_m3": 1025.0,
+        "fluid": "freshwater",
+        "powered": true,
+        "seal_breached": true,
+        "version": 1
+      },
+      "start_position_m": [
+        0.0,
+        2.9200000762939453,
+        6.0
+      ]
+    }
+  ],
+  "seed": 12345,
+  "version": 1,
+  "world": "forest",
+  "world_version": 1
+}

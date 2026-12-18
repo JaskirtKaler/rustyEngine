@@ -1,0 +1,1399 @@
+{
+  "climb": {
+    "first": {
+      "elapsed_ticks": 1920,
+      "failures": [],
+      "forward_mps": 3.8166797161102295,
+      "grade": 0.1978919953107834,
+      "loaded_wheels": 4,
+      "mission_tick": 1920,
+      "position_m": [
+        0.026483215391635895,
+        2.28524112701416,
+        -56.8759765625
+      ],
+      "rest_ticks": 0,
+      "sections": [
+        {
+          "cycles": 740.5,
+          "damage": 1.6655866434762532e-9,
+          "damage_if_ended": 2.515537318479196e-9,
+          "open_legs": 12,
+          "peak_mpa": 9.729013090364576
+        },
+        {
+          "cycles": 748.0,
+          "damage": 1.4578824162474678e-9,
+          "damage_if_ended": 1.9498594922567577e-9,
+          "open_legs": 7,
+          "peak_mpa": 5.884449321898664
+        },
+        {
+          "cycles": 739.0,
+          "damage": 1.255096518850797e-9,
+          "damage_if_ended": 1.566690386674104e-9,
+          "open_legs": 4,
+          "peak_mpa": 6.95836823553278
+        },
+        {
+          "cycles": 771.0,
+          "damage": 1.1136047166902096e-9,
+          "damage_if_ended": 1.9856816949406534e-9,
+          "open_legs": 13,
+          "peak_mpa": 9.06875522064873
+        },
+        {
+          "cycles": 1100.0,
+          "damage": 1.8480025914538659e-9,
+          "damage_if_ended": 4.279704001212852e-9,
+          "open_legs": 8,
+          "peak_mpa": 11.72056202592292
+        },
+        {
+          "cycles": 1088.0,
+          "damage": 2.02923326948453e-9,
+          "damage_if_ended": 3.608787505980786e-9,
+          "open_legs": 6,
+          "peak_mpa": 10.290472619075995
+        }
+      ],
+      "wheels": [
+        {
+          "bearing_wear": 0.00019581884647898418,
+          "friction_work_j": 379.9875266171951,
+          "motor_c": 88.01789914171944,
+          "next_limit_nm": 42.74999999999999,
+          "tread_loss_mm": 0.03799875266171951
+        },
+        {
+          "bearing_wear": 0.0002335361173977568,
+          "friction_work_j": 366.7429905266545,
+          "motor_c": 87.65394156357704,
+          "next_limit_nm": 42.74999999999999,
+          "tread_loss_mm": 0.03667429905266545
+        },
+        {
+          "bearing_wear": 0.00024210344516554705,
+          "friction_work_j": 334.5086884046932,
+          "motor_c": 88.14428401510537,
+          "next_limit_nm": 42.74999999999999,
+          "tread_loss_mm": 0.03345086884046932
+        },
+        {
+          "bearing_wear": 0.00028049982853005123,
+          "friction_work_j": 275.7590844248395,
+          "motor_c": 87.94373758711707,
+          "next_limit_nm": 42.74999999999999,
+          "tread_loss_mm": 0.02757590844248395
+        }
+      ]
+    },
+    "restart": {
+      "elapsed_ticks": 3120,
+      "failures": [],
+      "forward_mps": 0.0,
+      "grade": 0.0,
+      "loaded_wheels": 0,
+      "mission_tick": 0,
+      "position_m": [
+        0.0,
+        2.9200000762939453,
+        6.0
+      ],
+      "rest_ticks": 1200,
+      "sections": [
+        {
+          "cycles": 740.5,
+          "damage": 1.6655866434762532e-9,
+          "damage_if_ended": 2.515537318479196e-9,
+          "open_legs": 12,
+          "peak_mpa": 9.729013090364576
+        },
+        {
+          "cycles": 748.0,
+          "damage": 1.4578824162474678e-9,
+          "damage_if_ended": 1.9498594922567577e-9,
+          "open_legs": 7,
+          "peak_mpa": 5.884449321898664
+        },
+        {
+          "cycles": 739.0,
+          "damage": 1.255096518850797e-9,
+          "damage_if_ended": 1.566690386674104e-9,
+          "open_legs": 4,
+          "peak_mpa": 6.95836823553278
+        },
+        {
+          "cycles": 771.0,
+          "damage": 1.1136047166902096e-9,
+          "damage_if_ended": 1.9856816949406534e-9,
+          "open_legs": 13,
+          "peak_mpa": 9.06875522064873
+        },
+        {
+          "cycles": 1100.0,
+          "damage": 1.8480025914538659e-9,
+          "damage_if_ended": 4.279704001212852e-9,
+          "open_legs": 8,
+          "peak_mpa": 11.72056202592292
+        },
+        {
+          "cycles": 1088.0,
+          "damage": 2.02923326948453e-9,
+          "damage_if_ended": 3.608787505980786e-9,
+          "open_legs": 6,
+          "peak_mpa": 10.290472619075995
+        }
+      ],
+      "wheels": [
+        {
+          "bearing_wear": 0.00019581884647898418,
+          "friction_work_j": 379.9875266171951,
+          "motor_c": 37.9293235544014,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.03799875266171951
+        },
+        {
+          "bearing_wear": 0.0002335361173977568,
+          "friction_work_j": 366.7429905266545,
+          "motor_c": 37.83338537840753,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.03667429905266545
+        },
+        {
+          "bearing_wear": 0.00024210344516554705,
+          "friction_work_j": 334.5086884046932,
+          "motor_c": 37.96263824532705,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.03345086884046932
+        },
+        {
+          "bearing_wear": 0.00028049982853005123,
+          "friction_work_j": 275.7590844248395,
+          "motor_c": 37.90977478085,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.02757590844248395
+        }
+      ]
+    },
+    "second": {
+      "elapsed_ticks": 5040,
+      "failures": [],
+      "forward_mps": 3.8136258125305176,
+      "grade": 0.19789259135723114,
+      "loaded_wheels": 4,
+      "mission_tick": 1920,
+      "position_m": [
+        0.033217787742614746,
+        2.298552989959717,
+        -56.94517135620117
+      ],
+      "rest_ticks": 1200,
+      "sections": [
+        {
+          "cycles": 1491.0,
+          "damage": 3.658059309591332e-9,
+          "damage_if_ended": 5.200545756277786e-9,
+          "open_legs": 9,
+          "peak_mpa": 9.729013090364576
+        },
+        {
+          "cycles": 1509.5,
+          "damage": 3.097290820190373e-9,
+          "damage_if_ended": 3.675157447321139e-9,
+          "open_legs": 10,
+          "peak_mpa": 5.884449321898664
+        },
+        {
+          "cycles": 1481.5,
+          "damage": 2.5163488731873387e-9,
+          "damage_if_ended": 3.008244233885093e-9,
+          "open_legs": 9,
+          "peak_mpa": 6.95836823553278
+        },
+        {
+          "cycles": 1537.0,
+          "damage": 3.1755391828775157e-9,
+          "damage_if_ended": 3.952950132122971e-9,
+          "open_legs": 11,
+          "peak_mpa": 9.06875522064873
+        },
+        {
+          "cycles": 2187.0,
+          "damage": 5.128250637475874e-9,
+          "damage_if_ended": 7.414106742604922e-9,
+          "open_legs": 5,
+          "peak_mpa": 11.72056202592292
+        },
+        {
+          "cycles": 2162.0,
+          "damage": 4.699924218023881e-9,
+          "damage_if_ended": 6.045254529783106e-9,
+          "open_legs": 7,
+          "peak_mpa": 10.290472619075995
+        }
+      ],
+      "wheels": [
+        {
+          "bearing_wear": 0.0003996359982037983,
+          "friction_work_j": 726.8672020877922,
+          "motor_c": 89.99904627055011,
+          "next_limit_nm": 42.74999999999999,
+          "tread_loss_mm": 0.07268672020877921
+        },
+        {
+          "bearing_wear": 0.0004439473074972936,
+          "friction_work_j": 707.8480961455873,
+          "motor_c": 90.01069092031388,
+          "next_limit_nm": 42.74999999999999,
+          "tread_loss_mm": 0.07078480961455873
+        },
+        {
+          "bearing_wear": 0.0004647412477429858,
+          "friction_work_j": 655.0336730177005,
+          "motor_c": 90.3238380560417,
+          "next_limit_nm": 42.74999999999999,
+          "tread_loss_mm": 0.06550336730177005
+        },
+        {
+          "bearing_wear": 0.0005582042209327698,
+          "friction_work_j": 372.9203019652072,
+          "motor_c": 90.25461721317852,
+          "next_limit_nm": 42.74999999999999,
+          "tread_loss_mm": 0.03729203019652072
+        }
+      ]
+    }
+  },
+  "controls": {
+    "throttle": 1,
+    "turn": 0
+  },
+  "hard": {
+    "count": 1,
+    "drop": {
+      "height_m": 0.8,
+      "material": "granite",
+      "shape": "plate"
+    },
+    "end": {
+      "elapsed_ticks": 240,
+      "failures": [],
+      "forward_mps": -0.000057430905144428834,
+      "grade": -0.0,
+      "loaded_wheels": 4,
+      "mission_tick": 240,
+      "position_m": [
+        0.06388723105192184,
+        3.0998644828796387,
+        5.996876239776611
+      ],
+      "rest_ticks": 0,
+      "sections": [
+        {
+          "cycles": 74.0,
+          "damage": 1.4377940976460451e-11,
+          "damage_if_ended": 4.4857314045992974e-7,
+          "open_legs": 9,
+          "peak_mpa": 70.04823454196989
+        },
+        {
+          "cycles": 78.5,
+          "damage": 2.0239082585748867e-7,
+          "damage_if_ended": 4.2728295539056427e-7,
+          "open_legs": 6,
+          "peak_mpa": 68.65085738806751
+        },
+        {
+          "cycles": 72.5,
+          "damage": 1.981261272828082e-7,
+          "damage_if_ended": 4.349367750541374e-7,
+          "open_legs": 6,
+          "peak_mpa": 68.18071486223269
+        },
+        {
+          "cycles": 77.0,
+          "damage": 2.2082654592802746e-9,
+          "damage_if_ended": 4.430168248851693e-7,
+          "open_legs": 6,
+          "peak_mpa": 70.37432222836563
+        },
+        {
+          "cycles": 98.0,
+          "damage": 2.044751716776324e-9,
+          "damage_if_ended": 0.00001176949056555055,
+          "open_legs": 7,
+          "peak_mpa": 158.14842078044603
+        },
+        {
+          "cycles": 79.0,
+          "damage": 7.754271353411811e-9,
+          "damage_if_ended": 0.00001197132033721229,
+          "open_legs": 11,
+          "peak_mpa": 159.05939168187226
+        }
+      ],
+      "wheels": [
+        {
+          "bearing_wear": 0.0002270565094399864,
+          "friction_work_j": 22.0664718200778,
+          "motor_c": 20.0,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.0022066471820077803
+        },
+        {
+          "bearing_wear": 0.000020154154929124363,
+          "friction_work_j": 13.475738981864664,
+          "motor_c": 20.0,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.0013475738981864663
+        },
+        {
+          "bearing_wear": 0.000013100508566958687,
+          "friction_work_j": 7.9818002072957235,
+          "motor_c": 20.0,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.0007981800207295724
+        },
+        {
+          "bearing_wear": 4.325751682086765e-6,
+          "friction_work_j": 10.016831411692117,
+          "motor_c": 20.0,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.0010016831411692117
+        }
+      ]
+    },
+    "throttle": 0,
+    "ticks_each": 240
+  },
+  "heater_off": {
+    "elapsed_ticks": 1920,
+    "failures": [],
+    "forward_mps": 3.814066171646118,
+    "grade": 0.19789062440395355,
+    "loaded_wheels": 4,
+    "mission_tick": 1920,
+    "position_m": [
+      0.011460266076028347,
+      2.288630485534668,
+      -56.893497467041016
+    ],
+    "rest_ticks": 0,
+    "sections": [
+      {
+        "cycles": 757.5,
+        "damage": 1.7382315662778476e-9,
+        "damage_if_ended": 2.5595624886066696e-9,
+        "open_legs": 9,
+        "peak_mpa": 9.729013090364576
+      },
+      {
+        "cycles": 754.0,
+        "damage": 1.4094551981285145e-9,
+        "damage_if_ended": 1.900819457054496e-9,
+        "open_legs": 10,
+        "peak_mpa": 5.884449321898664
+      },
+      {
+        "cycles": 751.0,
+        "damage": 1.2713400508402866e-9,
+        "damage_if_ended": 1.5924633690765583e-9,
+        "open_legs": 5,
+        "peak_mpa": 7.114310354708692
+      },
+      {
+        "cycles": 763.0,
+        "damage": 1.2240795031152538e-9,
+        "damage_if_ended": 2.065995028048516e-9,
+        "open_legs": 8,
+        "peak_mpa": 9.06875522064873
+      },
+      {
+        "cycles": 1090.0,
+        "damage": 2.117320167472778e-9,
+        "damage_if_ended": 4.447300312382638e-9,
+        "open_legs": 5,
+        "peak_mpa": 11.72056202592292
+      },
+      {
+        "cycles": 1091.0,
+        "damage": 2.1856247945305515e-9,
+        "damage_if_ended": 3.5522586076001506e-9,
+        "open_legs": 6,
+        "peak_mpa": 10.290472619075995
+      }
+    ],
+    "wheels": [
+      {
+        "bearing_wear": 0.00019908351031046743,
+        "friction_work_j": 379.242560377659,
+        "motor_c": 20.0,
+        "next_limit_nm": 95.0,
+        "tread_loss_mm": 0.0379242560377659
+      },
+      {
+        "bearing_wear": 0.00022599111494317156,
+        "friction_work_j": 351.85342772857587,
+        "motor_c": 20.0,
+        "next_limit_nm": 95.0,
+        "tread_loss_mm": 0.035185342772857585
+      },
+      {
+        "bearing_wear": 0.00024664379910047183,
+        "friction_work_j": 324.7100266861257,
+        "motor_c": 20.0,
+        "next_limit_nm": 95.0,
+        "tread_loss_mm": 0.03247100266861257
+      },
+      {
+        "bearing_wear": 0.0002866439606704405,
+        "friction_work_j": 273.2565432316029,
+        "motor_c": 20.0,
+        "next_limit_nm": 95.0,
+        "tread_loss_mm": 0.02732565432316029
+      }
+    ]
+  },
+  "live_replay": {
+    "full_throttle": {
+      "elapsed_ticks": 960,
+      "failures": [],
+      "forward_mps": 5.111372470855713,
+      "grade": -0.10706017166376114,
+      "loaded_wheels": 4,
+      "mission_tick": 960,
+      "position_m": [
+        0.05344698205590248,
+        1.3332197666168213,
+        -29.752147674560547
+      ],
+      "rest_ticks": 0,
+      "sections": [
+        {
+          "cycles": 386.0,
+          "damage": 5.779700998443349e-10,
+          "damage_if_ended": 7.465199517039646e-10,
+          "open_legs": 4,
+          "peak_mpa": 5.230909107564466
+        },
+        {
+          "cycles": 377.5,
+          "damage": 5.392968366683207e-10,
+          "damage_if_ended": 8.252127772432297e-10,
+          "open_legs": 7,
+          "peak_mpa": 5.884449321898664
+        },
+        {
+          "cycles": 379.5,
+          "damage": 5.558056641393333e-10,
+          "damage_if_ended": 7.004011684519552e-10,
+          "open_legs": 6,
+          "peak_mpa": 5.46026422688893
+        },
+        {
+          "cycles": 383.5,
+          "damage": 5.819614147091714e-10,
+          "damage_if_ended": 7.335314016109056e-10,
+          "open_legs": 5,
+          "peak_mpa": 6.264694808745674
+        },
+        {
+          "cycles": 578.0,
+          "damage": 2.549215451445107e-10,
+          "damage_if_ended": 9.108576696287675e-10,
+          "open_legs": 7,
+          "peak_mpa": 8.201765006517126
+        },
+        {
+          "cycles": 559.0,
+          "damage": 4.666628611859221e-10,
+          "damage_if_ended": 1.202762646100327e-9,
+          "open_legs": 4,
+          "peak_mpa": 9.058547428100988
+        }
+      ],
+      "wheels": [
+        {
+          "bearing_wear": 0.00009256568701417327,
+          "friction_work_j": 88.21397572209955,
+          "motor_c": 70.63733040221044,
+          "next_limit_nm": 67.76498288281681,
+          "tread_loss_mm": 0.008821397572209955
+        },
+        {
+          "bearing_wear": 0.00011797397804494662,
+          "friction_work_j": 87.3512109257794,
+          "motor_c": 70.79745857139957,
+          "next_limit_nm": 67.48609298814574,
+          "tread_loss_mm": 0.00873512109257794
+        },
+        {
+          "bearing_wear": 0.00010019188563497641,
+          "friction_work_j": 8.398578594160089,
+          "motor_c": 70.82808151793053,
+          "next_limit_nm": 67.43275802293766,
+          "tread_loss_mm": 0.0008398578594160089
+        },
+        {
+          "bearing_wear": 0.00011602553824747612,
+          "friction_work_j": 7.976609956611747,
+          "motor_c": 70.67574427106265,
+          "next_limit_nm": 67.6980787278992,
+          "tread_loss_mm": 0.0007976609956611747
+        }
+      ]
+    },
+    "full_throttle_to_goal": {
+      "elapsed_ticks": 2679,
+      "failures": [],
+      "forward_mps": 3.815471887588501,
+      "grade": 0.19789129495620728,
+      "loaded_wheels": 4,
+      "mission_tick": 2679,
+      "position_m": [
+        0.012592320330440998,
+        2.11954402923584,
+        -56.02796173095703
+      ],
+      "rest_ticks": 0,
+      "sections": [
+        {
+          "cycles": 1136.5,
+          "damage": 1.8690869303044926e-9,
+          "damage_if_ended": 2.5610390027840796e-9,
+          "open_legs": 3,
+          "peak_mpa": 9.53515815236658
+        },
+        {
+          "cycles": 1103.0,
+          "damage": 1.5389174758069719e-9,
+          "damage_if_ended": 1.9377725849272353e-9,
+          "open_legs": 4,
+          "peak_mpa": 6.1633512521490355
+        },
+        {
+          "cycles": 1172.0,
+          "damage": 1.440684524844858e-9,
+          "damage_if_ended": 1.8534267564785421e-9,
+          "open_legs": 3,
+          "peak_mpa": 7.704306707252615
+        },
+        {
+          "cycles": 1169.0,
+          "damage": 1.3431715351747005e-9,
+          "damage_if_ended": 2.1037294873993857e-9,
+          "open_legs": 4,
+          "peak_mpa": 8.908039704415362
+        },
+        {
+          "cycles": 1625.0,
+          "damage": 1.620134862950712e-9,
+          "damage_if_ended": 4.304507472556807e-9,
+          "open_legs": 8,
+          "peak_mpa": 12.047736421194614
+        },
+        {
+          "cycles": 1577.0,
+          "damage": 1.7303623148972274e-9,
+          "damage_if_ended": 3.385639138601732e-9,
+          "open_legs": 10,
+          "peak_mpa": 10.621878966483491
+        }
+      ],
+      "wheels": [
+        {
+          "bearing_wear": 0.00019913208286596586,
+          "friction_work_j": 503.55384813652057,
+          "motor_c": 77.30378944634533,
+          "next_limit_nm": 56.15423338094854,
+          "tread_loss_mm": 0.05035538481365206
+        },
+        {
+          "bearing_wear": 0.00024144877192736815,
+          "friction_work_j": 461.393437059205,
+          "motor_c": 77.31999826058593,
+          "next_limit_nm": 56.1260030294795,
+          "tread_loss_mm": 0.046139343705920495
+        },
+        {
+          "bearing_wear": 0.00025633286531063457,
+          "friction_work_j": 574.9075825788927,
+          "motor_c": 77.49871702709571,
+          "next_limit_nm": 55.81473451114163,
+          "tread_loss_mm": 0.057490758257889275
+        },
+        {
+          "bearing_wear": 0.00027782819407852277,
+          "friction_work_j": 523.9488350787127,
+          "motor_c": 77.38846019152015,
+          "next_limit_nm": 56.00676516643573,
+          "tread_loss_mm": 0.05239488350787127
+        }
+      ]
+    },
+    "neutral_780_ticks": {
+      "elapsed_ticks": 1740,
+      "failures": [],
+      "forward_mps": 0.004108825698494911,
+      "grade": -0.09205350279808044,
+      "loaded_wheels": 4,
+      "mission_tick": 1740,
+      "position_m": [
+        0.0610923171043396,
+        1.0472890138626099,
+        -32.608951568603516
+      ],
+      "rest_ticks": 0,
+      "sections": [
+        {
+          "cycles": 764.0,
+          "damage": 7.105041405535961e-10,
+          "damage_if_ended": 8.38661534511531e-10,
+          "open_legs": 8,
+          "peak_mpa": 5.793585554017984
+        },
+        {
+          "cycles": 733.5,
+          "damage": 7.253109692593463e-10,
+          "damage_if_ended": 9.1484885152896e-10,
+          "open_legs": 8,
+          "peak_mpa": 6.1633512521490355
+        },
+        {
+          "cycles": 778.5,
+          "damage": 6.857942256515035e-10,
+          "damage_if_ended": 8.123946414638102e-10,
+          "open_legs": 9,
+          "peak_mpa": 5.46026422688893
+        },
+        {
+          "cycles": 778.5,
+          "damage": 6.48737972658263e-10,
+          "damage_if_ended": 8.179242109284295e-10,
+          "open_legs": 8,
+          "peak_mpa": 6.264694808745674
+        },
+        {
+          "cycles": 1124.0,
+          "damage": 2.604362005400791e-10,
+          "damage_if_ended": 9.181268719770507e-10,
+          "open_legs": 14,
+          "peak_mpa": 8.201765006517126
+        },
+        {
+          "cycles": 1055.0,
+          "damage": 4.697012530236751e-10,
+          "damage_if_ended": 1.2082368085578822e-9,
+          "open_legs": 14,
+          "peak_mpa": 9.058547428100988
+        }
+      ],
+      "wheels": [
+        {
+          "bearing_wear": 0.00011551111083412238,
+          "friction_work_j": 99.54367104365407,
+          "motor_c": 41.28542130506232,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.009954367104365407
+        },
+        {
+          "bearing_wear": 0.0001471070625742865,
+          "friction_work_j": 99.81963221314793,
+          "motor_c": 41.35273124255169,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.009981963221314793
+        },
+        {
+          "bearing_wear": 0.0001002344113896154,
+          "friction_work_j": 235.09351343596526,
+          "motor_c": 41.36560360990074,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.023509351343596527
+        },
+        {
+          "bearing_wear": 0.00011609827234720644,
+          "friction_work_j": 217.12500554263252,
+          "motor_c": 41.30156858960484,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.021712500554263253
+        }
+      ]
+    }
+  },
+  "loop_10s_rest": {
+    "first": {
+      "elapsed_ticks": 600,
+      "failures": [],
+      "forward_mps": 4.351409912109375,
+      "grade": -0.029649661853909492,
+      "loaded_wheels": 3,
+      "mission_tick": 600,
+      "position_m": [
+        2.378270387649536,
+        2.915903091430664,
+        -8.03115463256836
+      ],
+      "rest_ticks": 0,
+      "sections": [
+        {
+          "cycles": 229.5,
+          "damage": 9.151152371288464e-9,
+          "damage_if_ended": 1.3758847380281515e-8,
+          "open_legs": 5,
+          "peak_mpa": 18.53729926635012
+        },
+        {
+          "cycles": 221.0,
+          "damage": 2.1891185238477246e-8,
+          "damage_if_ended": 5.722532772925782e-8,
+          "open_legs": 9,
+          "peak_mpa": 32.29184370974138
+        },
+        {
+          "cycles": 231.5,
+          "damage": 2.615672961321221e-9,
+          "damage_if_ended": 5.316846078242758e-9,
+          "open_legs": 7,
+          "peak_mpa": 13.101983488426441
+        },
+        {
+          "cycles": 207.0,
+          "damage": 1.451054038555204e-9,
+          "damage_if_ended": 6.617169083923265e-8,
+          "open_legs": 8,
+          "peak_mpa": 31.95468174435408
+        },
+        {
+          "cycles": 251.5,
+          "damage": 4.887530764669874e-8,
+          "damage_if_ended": 8.833720637606807e-8,
+          "open_legs": 9,
+          "peak_mpa": 25.05834827854184
+        },
+        {
+          "cycles": 263.5,
+          "damage": 6.186854797634552e-8,
+          "damage_if_ended": 2.5041478356492954e-7,
+          "open_legs": 7,
+          "peak_mpa": 34.027947665194155
+        }
+      ],
+      "wheels": [
+        {
+          "bearing_wear": 0.000524954599970409,
+          "friction_work_j": 332.56482221861916,
+          "motor_c": 40.025265604053175,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.033256482221861915
+        },
+        {
+          "bearing_wear": 0.0014461258268536768,
+          "friction_work_j": 845.8516534678417,
+          "motor_c": 45.794442414072854,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.08458516534678417
+        },
+        {
+          "bearing_wear": 0.00032080906249613356,
+          "friction_work_j": 181.93107252721612,
+          "motor_c": 50.19719969273891,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.01819310725272161
+        },
+        {
+          "bearing_wear": 0.0015922824463551369,
+          "friction_work_j": 368.67915006389234,
+          "motor_c": 50.59952719112996,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.03686791500638923
+        }
+      ]
+    },
+    "restart": {
+      "elapsed_ticks": 1800,
+      "failures": [],
+      "forward_mps": 0.0,
+      "grade": 0.0,
+      "loaded_wheels": 0,
+      "mission_tick": 0,
+      "position_m": [
+        0.0,
+        2.9200000762939453,
+        6.0
+      ],
+      "rest_ticks": 1200,
+      "sections": [
+        {
+          "cycles": 229.5,
+          "damage": 9.151152371288464e-9,
+          "damage_if_ended": 1.3758847380281515e-8,
+          "open_legs": 5,
+          "peak_mpa": 18.53729926635012
+        },
+        {
+          "cycles": 221.0,
+          "damage": 2.1891185238477246e-8,
+          "damage_if_ended": 5.722532772925782e-8,
+          "open_legs": 9,
+          "peak_mpa": 32.29184370974138
+        },
+        {
+          "cycles": 231.5,
+          "damage": 2.615672961321221e-9,
+          "damage_if_ended": 5.316846078242758e-9,
+          "open_legs": 7,
+          "peak_mpa": 13.101983488426441
+        },
+        {
+          "cycles": 207.0,
+          "damage": 1.451054038555204e-9,
+          "damage_if_ended": 6.617169083923265e-8,
+          "open_legs": 8,
+          "peak_mpa": 31.95468174435408
+        },
+        {
+          "cycles": 251.5,
+          "damage": 4.887530764669874e-8,
+          "damage_if_ended": 8.833720637606807e-8,
+          "open_legs": 9,
+          "peak_mpa": 25.05834827854184
+        },
+        {
+          "cycles": 263.5,
+          "damage": 6.186854797634552e-8,
+          "damage_if_ended": 2.5041478356492954e-7,
+          "open_legs": 7,
+          "peak_mpa": 34.027947665194155
+        }
+      ],
+      "wheels": [
+        {
+          "bearing_wear": 0.000524954599970409,
+          "friction_work_j": 332.56482221861916,
+          "motor_c": 25.27860270323572,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.033256482221861915
+        },
+        {
+          "bearing_wear": 0.0014461258268536768,
+          "friction_work_j": 845.8516534678417,
+          "motor_c": 26.799341199640523,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.08458516534678417
+        },
+        {
+          "bearing_wear": 0.00032080906249613356,
+          "friction_work_j": 181.93107252721612,
+          "motor_c": 27.95989541811508,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.01819310725272161
+        },
+        {
+          "bearing_wear": 0.0015922824463551369,
+          "friction_work_j": 368.67915006389234,
+          "motor_c": 28.065947795276223,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.03686791500638923
+        }
+      ]
+    },
+    "second": {
+      "elapsed_ticks": 2400,
+      "failures": [
+        {
+          "effective_tick": 2017,
+          "part_id": "frame_right",
+          "substep": 2,
+          "tick": 2016
+        },
+        {
+          "effective_tick": 2238,
+          "part_id": "frame_left",
+          "substep": 2,
+          "tick": 2237
+        }
+      ],
+      "forward_mps": 1.136959433555603,
+      "grade": 0.0033655595034360886,
+      "loaded_wheels": 2,
+      "mission_tick": 600,
+      "position_m": [
+        2.373915433883667,
+        2.924079179763794,
+        -2.6864371299743652
+      ],
+      "rest_ticks": 1200,
+      "sections": [
+        {
+          "cycles": 497.5,
+          "damage": 3.2250726484435627e-8,
+          "damage_if_ended": 5.1551651934587456e-8,
+          "open_legs": 5,
+          "peak_mpa": 28.88490761322041
+        },
+        {
+          "cycles": 487.5,
+          "damage": 5.9143871150556776e-8,
+          "damage_if_ended": 1.1469870430156265e-7,
+          "open_legs": 7,
+          "peak_mpa": 32.29184370974138
+        },
+        {
+          "cycles": 494.0,
+          "damage": 1.258429892738136e-8,
+          "damage_if_ended": 2.3726970759823433e-8,
+          "open_legs": 3,
+          "peak_mpa": 18.828383630527476
+        },
+        {
+          "cycles": 451.5,
+          "damage": 4.813078123056677e-8,
+          "damage_if_ended": 1.0984529841602497e-7,
+          "open_legs": 5,
+          "peak_mpa": 31.95468174435408
+        },
+        {
+          "cycles": 533.5,
+          "damage": 2.915373095234822e-7,
+          "damage_if_ended": 4.3443135969749056e-7,
+          "open_legs": 2,
+          "peak_mpa": 43.535597828154636
+        },
+        {
+          "cycles": 552.5,
+          "damage": 4.834641328781534e-7,
+          "damage_if_ended": 5.95002638902377e-7,
+          "open_legs": 7,
+          "peak_mpa": 41.59651415751795
+        }
+      ],
+      "wheels": [
+        {
+          "bearing_wear": 0.0011129158439549822,
+          "friction_work_j": 733.0385705543516,
+          "motor_c": 36.74234678143904,
+          "next_limit_nm": 0.0,
+          "tread_loss_mm": 0.07330385705543516
+        },
+        {
+          "bearing_wear": 0.002725294081991067,
+          "friction_work_j": 1627.5180617102224,
+          "motor_c": 33.77562013323622,
+          "next_limit_nm": 0.0,
+          "tread_loss_mm": 0.16275180617102222
+        },
+        {
+          "bearing_wear": 0.0011657774241892464,
+          "friction_work_j": 528.5525528695312,
+          "motor_c": 43.55781566486584,
+          "next_limit_nm": 0.0,
+          "tread_loss_mm": 0.05285525528695312
+        },
+        {
+          "bearing_wear": 0.0020269581966941845,
+          "friction_work_j": 573.5801826676951,
+          "motor_c": 34.7291452423216,
+          "next_limit_nm": 0.0,
+          "tread_loss_mm": 0.05735801826676951
+        }
+      ]
+    }
+  },
+  "loop_no_rest": {
+    "first": {
+      "elapsed_ticks": 600,
+      "failures": [],
+      "forward_mps": 4.351409912109375,
+      "grade": -0.029649661853909492,
+      "loaded_wheels": 3,
+      "mission_tick": 600,
+      "position_m": [
+        2.378270387649536,
+        2.915903091430664,
+        -8.03115463256836
+      ],
+      "rest_ticks": 0,
+      "sections": [
+        {
+          "cycles": 229.5,
+          "damage": 9.151152371288464e-9,
+          "damage_if_ended": 1.3758847380281515e-8,
+          "open_legs": 5,
+          "peak_mpa": 18.53729926635012
+        },
+        {
+          "cycles": 221.0,
+          "damage": 2.1891185238477246e-8,
+          "damage_if_ended": 5.722532772925782e-8,
+          "open_legs": 9,
+          "peak_mpa": 32.29184370974138
+        },
+        {
+          "cycles": 231.5,
+          "damage": 2.615672961321221e-9,
+          "damage_if_ended": 5.316846078242758e-9,
+          "open_legs": 7,
+          "peak_mpa": 13.101983488426441
+        },
+        {
+          "cycles": 207.0,
+          "damage": 1.451054038555204e-9,
+          "damage_if_ended": 6.617169083923265e-8,
+          "open_legs": 8,
+          "peak_mpa": 31.95468174435408
+        },
+        {
+          "cycles": 251.5,
+          "damage": 4.887530764669874e-8,
+          "damage_if_ended": 8.833720637606807e-8,
+          "open_legs": 9,
+          "peak_mpa": 25.05834827854184
+        },
+        {
+          "cycles": 263.5,
+          "damage": 6.186854797634552e-8,
+          "damage_if_ended": 2.5041478356492954e-7,
+          "open_legs": 7,
+          "peak_mpa": 34.027947665194155
+        }
+      ],
+      "wheels": [
+        {
+          "bearing_wear": 0.000524954599970409,
+          "friction_work_j": 332.56482221861916,
+          "motor_c": 40.025265604053175,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.033256482221861915
+        },
+        {
+          "bearing_wear": 0.0014461258268536768,
+          "friction_work_j": 845.8516534678417,
+          "motor_c": 45.794442414072854,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.08458516534678417
+        },
+        {
+          "bearing_wear": 0.00032080906249613356,
+          "friction_work_j": 181.93107252721612,
+          "motor_c": 50.19719969273891,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.01819310725272161
+        },
+        {
+          "bearing_wear": 0.0015922824463551369,
+          "friction_work_j": 368.67915006389234,
+          "motor_c": 50.59952719112996,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.03686791500638923
+        }
+      ]
+    },
+    "restart": {
+      "elapsed_ticks": 600,
+      "failures": [],
+      "forward_mps": 0.0,
+      "grade": 0.0,
+      "loaded_wheels": 0,
+      "mission_tick": 0,
+      "position_m": [
+        0.0,
+        2.9200000762939453,
+        6.0
+      ],
+      "rest_ticks": 0,
+      "sections": [
+        {
+          "cycles": 229.5,
+          "damage": 9.151152371288464e-9,
+          "damage_if_ended": 1.3758847380281515e-8,
+          "open_legs": 5,
+          "peak_mpa": 18.53729926635012
+        },
+        {
+          "cycles": 221.0,
+          "damage": 2.1891185238477246e-8,
+          "damage_if_ended": 5.722532772925782e-8,
+          "open_legs": 9,
+          "peak_mpa": 32.29184370974138
+        },
+        {
+          "cycles": 231.5,
+          "damage": 2.615672961321221e-9,
+          "damage_if_ended": 5.316846078242758e-9,
+          "open_legs": 7,
+          "peak_mpa": 13.101983488426441
+        },
+        {
+          "cycles": 207.0,
+          "damage": 1.451054038555204e-9,
+          "damage_if_ended": 6.617169083923265e-8,
+          "open_legs": 8,
+          "peak_mpa": 31.95468174435408
+        },
+        {
+          "cycles": 251.5,
+          "damage": 4.887530764669874e-8,
+          "damage_if_ended": 8.833720637606807e-8,
+          "open_legs": 9,
+          "peak_mpa": 25.05834827854184
+        },
+        {
+          "cycles": 263.5,
+          "damage": 6.186854797634552e-8,
+          "damage_if_ended": 2.5041478356492954e-7,
+          "open_legs": 7,
+          "peak_mpa": 34.027947665194155
+        }
+      ],
+      "wheels": [
+        {
+          "bearing_wear": 0.000524954599970409,
+          "friction_work_j": 332.56482221861916,
+          "motor_c": 40.025265604053175,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.033256482221861915
+        },
+        {
+          "bearing_wear": 0.0014461258268536768,
+          "friction_work_j": 845.8516534678417,
+          "motor_c": 45.794442414072854,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.08458516534678417
+        },
+        {
+          "bearing_wear": 0.00032080906249613356,
+          "friction_work_j": 181.93107252721612,
+          "motor_c": 50.19719969273891,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.01819310725272161
+        },
+        {
+          "bearing_wear": 0.0015922824463551369,
+          "friction_work_j": 368.67915006389234,
+          "motor_c": 50.59952719112996,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.03686791500638923
+        }
+      ]
+    },
+    "second": {
+      "elapsed_ticks": 1200,
+      "failures": [
+        {
+          "effective_tick": 817,
+          "part_id": "frame_right",
+          "substep": 2,
+          "tick": 816
+        },
+        {
+          "effective_tick": 1040,
+          "part_id": "frame_left",
+          "substep": 1,
+          "tick": 1039
+        }
+      ],
+      "forward_mps": 1.0721702575683594,
+      "grade": 0.0033730696886777878,
+      "loaded_wheels": 2,
+      "mission_tick": 600,
+      "position_m": [
+        2.3226072788238525,
+        2.9267570972442627,
+        -2.6654934883117676
+      ],
+      "rest_ticks": 0,
+      "sections": [
+        {
+          "cycles": 497.5,
+          "damage": 2.910102187323244e-8,
+          "damage_if_ended": 4.5428621174396385e-8,
+          "open_legs": 10,
+          "peak_mpa": 27.388266215530855
+        },
+        {
+          "cycles": 485.0,
+          "damage": 2.8222778605412672e-8,
+          "damage_if_ended": 1.1454816483167448e-7,
+          "open_legs": 11,
+          "peak_mpa": 32.29184370974138
+        },
+        {
+          "cycles": 500.0,
+          "damage": 1.4500317442573354e-8,
+          "damage_if_ended": 2.463208293014023e-8,
+          "open_legs": 6,
+          "peak_mpa": 18.26139847975608
+        },
+        {
+          "cycles": 468.0,
+          "damage": 2.1287985563079836e-8,
+          "damage_if_ended": 1.0474291501103112e-7,
+          "open_legs": 7,
+          "peak_mpa": 31.95468174435408
+        },
+        {
+          "cycles": 533.5,
+          "damage": 2.8966585207094633e-7,
+          "damage_if_ended": 4.1994708678274687e-7,
+          "open_legs": 7,
+          "peak_mpa": 42.151952748067764
+        },
+        {
+          "cycles": 550.5,
+          "damage": 4.7435204961754634e-7,
+          "damage_if_ended": 5.745845983163285e-7,
+          "open_legs": 13,
+          "peak_mpa": 40.4990996660329
+        }
+      ],
+      "wheels": [
+        {
+          "bearing_wear": 0.001038603354648438,
+          "friction_work_j": 725.3361848549216,
+          "motor_c": 44.783800491028096,
+          "next_limit_nm": 0.0,
+          "tread_loss_mm": 0.07253361848549215
+        },
+        {
+          "bearing_wear": 0.0027018841624673923,
+          "friction_work_j": 1625.49614547676,
+          "motor_c": 43.52803027448255,
+          "next_limit_nm": 0.0,
+          "tread_loss_mm": 0.162549614547676
+        },
+        {
+          "bearing_wear": 0.0011460290199803574,
+          "friction_work_j": 526.1438014395408,
+          "motor_c": 54.67645143169046,
+          "next_limit_nm": 0.0,
+          "tread_loss_mm": 0.05261438014395408
+        },
+        {
+          "bearing_wear": 0.0019417186234933974,
+          "friction_work_j": 572.4872747966097,
+          "motor_c": 46.29827065723296,
+          "next_limit_nm": 0.0,
+          "tread_loss_mm": 0.05724872747966096
+        }
+      ]
+    }
+  },
+  "robot": "rover_mk1",
+  "section_order": [
+    "joint_fl",
+    "joint_fr",
+    "joint_rl",
+    "joint_rr",
+    "frame_left",
+    "frame_right"
+  ],
+  "seed": 12345,
+  "small": {
+    "count": 8,
+    "drop": {
+      "height_m": 0.1,
+      "material": "granite",
+      "shape": "plate"
+    },
+    "end": {
+      "elapsed_ticks": 1920,
+      "failures": [],
+      "forward_mps": -0.000042649822717066854,
+      "grade": -0.0,
+      "loaded_wheels": 4,
+      "mission_tick": 240,
+      "position_m": [
+        0.008887264877557755,
+        3.0998620986938477,
+        5.9995927810668945
+      ],
+      "rest_ticks": 0,
+      "sections": [
+        {
+          "cycles": 446.0,
+          "damage": 1.6514367295190673e-7,
+          "damage_if_ended": 1.8771620496344737e-7,
+          "open_legs": 5,
+          "peak_mpa": 26.2483707010049
+        },
+        {
+          "cycles": 455.0,
+          "damage": 1.6849005464642853e-7,
+          "damage_if_ended": 1.926182169065174e-7,
+          "open_legs": 4,
+          "peak_mpa": 26.319799192901232
+        },
+        {
+          "cycles": 622.0,
+          "damage": 1.6432532045133487e-7,
+          "damage_if_ended": 1.879298559492075e-7,
+          "open_legs": 5,
+          "peak_mpa": 25.900341458270887
+        },
+        {
+          "cycles": 582.0,
+          "damage": 1.7212457178980642e-7,
+          "damage_if_ended": 1.956882667054259e-7,
+          "open_legs": 6,
+          "peak_mpa": 26.696128295303858
+        },
+        {
+          "cycles": 1022.0,
+          "damage": 4.428152049682025e-6,
+          "damage_if_ended": 5.038572067356939e-6,
+          "open_legs": 5,
+          "peak_mpa": 59.66359803261856
+        },
+        {
+          "cycles": 951.0,
+          "damage": 4.676260627387081e-6,
+          "damage_if_ended": 5.319868623842012e-6,
+          "open_legs": 4,
+          "peak_mpa": 60.65578335514255
+        }
+      ],
+      "wheels": [
+        {
+          "bearing_wear": 7.895429539231077e-7,
+          "friction_work_j": 25.72668915423115,
+          "motor_c": 20.0,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.002572668915423115
+        },
+        {
+          "bearing_wear": 1.5342485079307996e-7,
+          "friction_work_j": 5.222931519956658,
+          "motor_c": 20.0,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.0005222931519956658
+        },
+        {
+          "bearing_wear": 7.966963175672527e-8,
+          "friction_work_j": 5.036514465645233,
+          "motor_c": 20.0,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.0005036514465645233
+        },
+        {
+          "bearing_wear": 5.873834116467179e-7,
+          "friction_work_j": 15.21211768117793,
+          "motor_c": 20.0,
+          "next_limit_nm": 95.0,
+          "tread_loss_mm": 0.0015212117681177929
+        }
+      ]
+    },
+    "throttle": 0,
+    "ticks_each": 240
+  },
+  "tick_hz": 120,
+  "wheel_order": [
+    "FL",
+    "FR",
+    "RL",
+    "RR"
+  ],
+  "world": "forest",
+  "world_version": 1
+}
